@@ -15,7 +15,7 @@ export function LockGate({ children }: { children: React.ReactNode }) {
     if (busy.current) return;
     busy.current = true;
     try {
-      const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Deblochează Nutriție', cancelLabel: 'Anulează' });
+      const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Deblochează Cookday', cancelLabel: 'Anulează' });
       if (res.success) setUnlocked(true);
     } finally {
       busy.current = false;

@@ -64,7 +64,7 @@ export default function Familie() {
         <T v="small">Codul familiei</T>
         <T style={{ fontSize: 34, fontWeight: '800', letterSpacing: 6 }}>{family.code}</T>
         <Row wrap gap={8}>
-          <Btn small title="Trimite codul" icon="share-outline" onPress={() => { tick(); void Share.share({ message: `Intră în familia „${family.name}” din aplicația Nutriție: Profil → Familia pe mai multe telefoane → codul ${family.code}` }); }} />
+          <Btn small title="Trimite codul" icon="share-outline" onPress={() => { tick(); void Share.share({ message: `Intră în familia „${family.name}” din aplicația Cookday: Profil → Familia pe mai multe telefoane → codul ${family.code}` }); }} />
           <Btn small variant="secondary" title="Cod nou" icon="refresh" disabled={busy} onPress={() => run(renewCode)} />
         </Row>
         <T v="small" style={{ textAlign: 'center' }}>Cu codul intră oricine îl are. Dacă a ajuns unde nu trebuia, fă unul nou: cei din familie rămân.</T>

@@ -192,7 +192,7 @@ export default function Profile() {
       <Section title={Platform.OS === 'web' ? 'Siguranță' : 'Notificări și siguranță'}>
         {Platform.OS !== 'web' && <ToggleRow title="Când expiră alimentele" desc="Cu o zi înainte la 18:00 și în ziua expirării la 9:00."
           value={notifyExpiry} onChange={async (v) => {
-            if (v && !(await ensurePermission())) { Alert.alert('Notificările sunt oprite', 'Pornește-le din Setările telefonului → Nutriție → Notificări.'); return; }
+            if (v && !(await ensurePermission())) { Alert.alert('Notificările sunt oprite', 'Pornește-le din Setările telefonului → Cookday → Notificări.'); return; }
             setNotifyExpiry(v);
           }} />}
         <ToggleRow title="Blocare cu Face ID / amprentă" desc="Datele nu pleacă niciodată de pe telefon."
@@ -240,7 +240,7 @@ export default function Profile() {
             <TextInput value={fbText} onChangeText={setFbText} multiline placeholder="ex. mi-e greu să găsesc unde adaug o masă" placeholderTextColor={t.muted}
               style={{ minHeight: 120, borderRadius: 14, borderWidth: 1, borderColor: t.border, padding: 12, fontSize: 16, color: t.text, backgroundColor: t.card, textAlignVertical: 'top' }} />
             <Btn title="Trimite" icon="send" disabled={!fbText.trim()} onPress={() => {
-              Share.share({ message: `Părere despre Nutriție:\n\n${fbText.trim()}` }).then(() => { setFb(false); setFbText(''); }).catch(() => {});
+              Share.share({ message: `Părere despre Cookday:\n\n${fbText.trim()}` }).then(() => { setFb(false); setFbText(''); }).catch(() => {});
             }} />
           </Pressable>
         </Pressable>
