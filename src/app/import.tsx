@@ -80,7 +80,7 @@ export default function ImportRecipe() {
           )}
           {isIosWeb && !standalone && (
             <Notice tone="primary" icon="information-circle"
-              text="Dacă folosești Cookday de pe ecranul principal al iPhone-ului: copiază linkul, deschide aplicația și mergi la Rețete → + → Am primit o rețetă." />
+              text="Dacă folosești Nam-nam de pe ecranul principal al iPhone-ului: copiază linkul, deschide aplicația și mergi la Rețete → + → Am primit o rețetă." />
           )}
         </>
       )}

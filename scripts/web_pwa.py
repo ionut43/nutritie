@@ -17,7 +17,7 @@ for px in (180, 192, 512):
     icon.resize((px, px), Image.LANCZOS).save(os.path.join(out, f'icon-{px}.png'))
 
 json.dump({
-    'name': 'Cookday', 'short_name': 'Cookday', 'lang': 'ro',
+    'name': 'Nam-nam', 'short_name': 'Nam-nam', 'lang': 'ro',
     'start_url': base + '/', 'scope': base + '/', 'display': 'standalone',
     'background_color': '#EFE6D6', 'theme_color': '#EFE6D6',
     'icons': [{'src': f'{base}/icon-{px}.png', 'sizes': f'{px}x{px}', 'type': 'image/png'} for px in (192, 512)],
@@ -27,7 +27,7 @@ head = f'''
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Cookday">
+<meta name="apple-mobile-web-app-title" content="Nam-nam">
 <meta name="theme-color" content="#EFE6D6">
 <link rel="apple-touch-icon" href="{base}/icon-180.png">
 <link rel="manifest" href="{base}/manifest.json">
