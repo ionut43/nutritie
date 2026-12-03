@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { addDays, DAY_NAMES, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
 import { perServing } from '../logic/nutrition';
@@ -9,7 +10,7 @@ import { mealKey, mealLabel, mealMacros } from '../logic/planner';
 import type { PlannedMeal, WeekPlan } from '../logic/types';
 import { eatenKey, useStore } from '../store/useStore';
 import { success, tick } from './haptics';
-import { Btn, FoodImage, Row, T, useTheme } from './kit';
+import { Btn, Chip, FoodImage, Icon, Row, T, useTheme } from './kit';
 
 const portionText = (f: number) => {
   const whole = Math.floor(f);
@@ -20,12 +21,15 @@ const portionText = (f: number) => {
 };
 
 /** Ce poți face cu o masă: aceleași 4 acțiuni, mereu în același loc */
-export function MealSheet({ open, mainId, onClose }: { open: { plan: WeekPlan; meal: PlannedMeal } | null; mainId: string; onClose: () => void }) {
+export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: WeekPlan; meal: PlannedMeal } | null; mainId: string; onClose: () => void; onSay?: (text: string) => void }) {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { toggleEaten, skipMeal, toggleLock, members } = useStore();
+  const { toggleEaten, skipMeal, toggleLock, members, dislikeMeal } = useStore();
   const plan = useStore((s) => (open ? s.plans[open.plan.id] : undefined));
+  // „Nu-mi place”: întâi de ce, apoi (dacă e un ingredient) care
+  const [why, setWhy] = useState<null | 'menu' | 'ing'>(null);
+  useEffect(() => { setWhy(null); }, [open?.meal.day, open?.meal.slot, open?.plan.id]);
   if (!open || !plan) return null;
   const m = open.meal;
   const r = RECIPE[m.recipeId];
@@ -83,6 +87,17 @@ export function MealSheet({ open, mainId, onClose }: { open: { plan: WeekPlan; m
             })}
           </View>
         )}
+        {why ? (
+          <DislikeWhy step={why} recipeIng={(r?.ing ?? []).filter(([id]) => ING[id] && !ING[id].staple && !/^(ulei|apa|otet|zahar|faina)/.test(id)).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id]) => id)}
+            onBack={() => setWhy(why === 'ing' ? 'menu' : null)}
+            onPick={(reason, ingId) => {
+              if (reason === 'ingredient' && !ingId) { setWhy('ing'); return; }
+              tick();
+              const msg = dislikeMeal(plan.id, mealKey(m.day, m.slot), reason, ingId);
+              onClose();
+              if (msg) onSay?.(msg);
+            }} />
+        ) : <>
         {!past ? null : done ? (
           <Btn title="N-am mâncat-o" variant="secondary" icon="close" onPress={() => { tick(); skipMeal(plan.id, m.day, m.slot); onClose(); }} />
         ) : (
@@ -101,8 +116,55 @@ export function MealSheet({ open, mainId, onClose }: { open: { plan: WeekPlan; m
           <Btn title="Altă rețetă" variant="secondary" small style={{ flex: 1 }}
             onPress={() => go(() => router.push({ pathname: '/schimba', params: { planId: plan.id, key: mealKey(m.day, m.slot) } }))} />
         </Row>
+        {!done && (
+          <Pressable onPress={() => { tick(); setWhy('menu'); }} accessibilityRole="button" hitSlop={6}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 }}>
+            <Icon name="thumbs-down-outline" size={16} color={t.muted} />
+            <T v="small" color={t.muted}>Nu-mi place</T>
+          </Pressable>
+        )}
+        </>}
       </View>
     </Modal>
   );
 }
 
+
+/** de ce nu-ți place: fiecare răspuns schimbă altceva (felul, un ingredient, cât de greu e, sau doar acum) */
+function DislikeWhy({ step, recipeIng, onBack, onPick }: {
+  step: 'menu' | 'ing'; recipeIng: string[]; onBack: () => void; onPick: (why: 'fel' | 'ingredient' | 'greu' | 'azi', ingId?: string) => void;
+}) {
+  const t = useTheme();
+  if (step === 'ing') {
+    return (
+      <View style={{ gap: 12 }}>
+        <T v="h3">Ce ingredient nu-ți place?</T>
+        <Row wrap gap={8}>
+          {recipeIng.map((id) => <Chip key={id} label={ING[id]?.name ?? id} onPress={() => onPick('ingredient', id)} />)}
+        </Row>
+        <T v="small">Nu-l mai pun în nicio rețetă din plan.</T>
+        <Btn title="Înapoi" variant="ghost" small onPress={onBack} />
+      </View>
+    );
+  }
+  const Opt = ({ icon, title, hint, why }: { icon: React.ComponentProps<typeof Icon>['name']; title: string; hint: string; why: 'fel' | 'ingredient' | 'greu' | 'azi' }) => (
+    <Pressable onPress={() => onPick(why)} accessibilityRole="button"
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
+      <Icon name={icon} size={22} color={t.primary} />
+      <View style={{ flex: 1 }}>
+        <T style={{ fontWeight: '600' }}>{title}</T>
+        <T v="small">{hint}</T>
+      </View>
+    </Pressable>
+  );
+  return (
+    <View style={{ gap: 8 }}>
+      <T v="h3">De ce nu-ți place?</T>
+      <Opt icon="close-circle-outline" title="Nu-mi place felul ăsta" hint="Nu-l mai pun deloc, sub niciun nume" why="fel" />
+      <Opt icon="nutrition-outline" title="Nu-mi place un ingredient" hint="Alegi care, și nu-l mai pun nicăieri" why="ingredient" />
+      <Opt icon="time-outline" title="E prea complicat" hint="Pun acum ceva mai simplu și rapid" why="greu" />
+      <Opt icon="calendar-outline" title="Doar nu acum" hint="Pun altceva, dar felul rămâne pentru altă dată" why="azi" />
+      <Btn title="Înapoi" variant="ghost" small onPress={onBack} />
+    </View>
+  );
+}

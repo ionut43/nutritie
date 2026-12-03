@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { renameMemberId } from '../sync/docs';
 import { ING, setCustomIngredients } from '../data/ingredients';
-import { RECIPE, setCustomRecipes } from '../data/recipes';
+import { RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
 import { clearNutritionCache , perServing } from '../logic/nutrition';
 import { buildTaste, rejected, type Ratings } from '../logic/taste';
 import { addDays, fromISO, todayISO, toISO } from '../logic/dates';
@@ -12,7 +12,7 @@ import {
   generatePlan, replaceSessionRecipe, replaceSingleMeal, SLOT_ORDER, setLabelSlots, withShopping, type PlanInput,
   trimPlanSlots,
   mealMacros, mealParts, sessionMeals, sidesLabel,
-  refitPlan,
+  refitPlan, alternativesFor, dishFamily,
 } from '../logic/planner';
 import type {
   Cuisine,
@@ -146,6 +146,12 @@ interface State {
   deletePlan: (id: string) => void;
   replaceSession: (planId: string, sessionId: string, recipeId: string) => void;
   replaceMeal: (planId: string, key: string, recipeId: string) => void;
+  /**
+   * „Nu-mi place” pe o masă din plan. De ce contează: „fel” = felul ăsta nu mai apare (toate rețetele lui),
+   * „ingredient” = ingredientul ales nu mai apare, „greu” = altceva mai simplu acum, „azi” = doar altceva acum.
+   * Întoarce ce s-a schimbat, pentru mesaj.
+   */
+  dislikeMeal: (planId: string, key: string, why: 'fel' | 'ingredient' | 'greu' | 'azi', ingId?: string) => string;
 
   toggleShopItem: (planId: string, ingId: string) => void;
   buyItems: (planId: string, ingIds: string[], paid?: number) => void;
@@ -521,6 +527,37 @@ export const useStore = create<State>()(
           const np = replaceSingleMeal(p, key, recipeId, s.planInput(p.startISO, p.household, p.seed));
           return { plans: { ...s.plans, [planId]: np }, ratings: old ? bumpSkip(s.ratings, old) : s.ratings };
         }),
+
+        dislikeMeal: (planId, key, why, ingId) => {
+          const s = get();
+          const p = s.plans[planId];
+          const m = p?.meals.find((x) => `${x.day}|${x.slot}` === key);
+          const r = m ? RECIPE[m.recipeId] : undefined;
+          if (!p || !m || !r) return '';
+          if (why === 'fel') {
+            // tot felul (aripioare, ficăței…): toate rețetele lui, ca să nu revină sub alt nume
+            const fam = dishFamily(r);
+            const ids = RECIPES.filter((x) => x.meal.includes('principal') === r.meal.includes('principal') && dishFamily(x) === fam).map((x) => x.id);
+            set((st) => ({ disliked: [...new Set([...st.disliked, ...ids, r.id])], liked: st.liked.filter((x) => !ids.includes(x)) }));
+            get().refitPlans();
+            return ids.length > 1 ? `Nu mai pun ${fam} în plan (${ids.length} rețete).` : `Nu mai pun ${r.name.toLowerCase()} în plan.`;
+          }
+          if (why === 'ingredient' && ingId) {
+            const main = s.members.find((x) => x.isMain) ?? s.members[0];
+            if (main && !main.dislikes.includes(ingId)) get().upsertMember({ ...main, dislikes: [...main.dislikes, ingId] });
+            get().refitPlans();
+            return `Nu mai pun ${(ING[ingId]?.name ?? 'ingredientul').toLowerCase()} în plan.`;
+          }
+          // doar acum: o altă rețetă pentru masa asta (mai simplă, dacă era prea complicată)
+          const input = s.planInput(p.startISO, p.household, p.seed);
+          let alts = alternativesFor(p, { key }, input, 12);
+          if (why === 'greu') alts = alts.filter((x) => x.prep <= Math.min(35, r.prep - 10) && !x.tags?.includes('greu'));
+          const pick = alts[0] ?? alternativesFor(p, { key }, input, 3, true)[0];
+          if (!pick) return 'N-am găsit altceva potrivit pentru masa asta.';
+          get().replaceMeal(planId, key, pick.id);
+          if (why === 'greu') set((st) => ({ ratings: bumpSkip(bumpSkip(st.ratings, r.id), r.id) }));
+          return `Am pus ${pick.name.toLowerCase()} în loc.`;
+        },
 
         toggleShopItem: (planId, ingId) => set((s) => {
           const p = s.plans[planId];

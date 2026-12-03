@@ -10,7 +10,7 @@ import { RECIPE, RECIPES } from '../src/data/recipes';
 import { computeTargets } from '../src/logic/energy';
 import { fastAllows, hasEquipment, mergeRestrictions, perServing, proteinKind, recipeAllergens, recipeFits } from '../src/logic/nutrition';
 import {
-  alternativesFor, BUDGET_SLACK, familiarity, generatePlan, isSoup, mealKey, mealMacros, mealParts, replaceSessionRecipe,
+  alternativesFor, BUDGET_SLACK, dishFamily, familiarity, generatePlan, isSoup, mealKey, mealMacros, mealParts, replaceSessionRecipe,
   replaceSingleMeal, sessionMeals, trimPlanSlots, type PlanInput,
 } from '../src/logic/planner';
 import type { Member, Settings, Slot, WeekPlan } from '../src/logic/types';
@@ -204,6 +204,25 @@ for (const r of RECIPES) {
       const target = p2.meals[p2.meals.length - 1];
       const alt = alternativesFor(p2, { key: mealKey(target.day, target.slot) }, useStore.getState().planInput(p2.startISO, p2.household, p2.seed), 3)[0];
       if (alt) useStore.getState().replaceMeal(plan.id, mealKey(target.day, target.slot), alt.id);
+      // „Nu-mi place”: felul (toate rețetele lui) dispare din plan; „doar nu acum” schimbă doar masa
+      {
+        const pd = useStore.getState().plans[plan.id];
+        const mm = pd.meals.find((x: { day: number; slot: string; sessionId: string }) => x.day >= 2 && x.slot !== 'mic_dejun' && !pd.sessions.find((ss: { id: string; done?: boolean }) => ss.id === x.sessionId)?.done);
+        if (mm) {
+          const fam = dishFamily(RECIPE[mm.recipeId]);
+          useStore.getState().dislikeMeal(plan.id, mealKey(mm.day, mm.slot), 'fel');
+          const after = useStore.getState().plans[plan.id];
+          check(!after.meals.some((x: { day: number; recipeId: string; sessionId: string }) => x.day >= 2 && RECIPE[x.recipeId].meal.includes('principal') && dishFamily(RECIPE[x.recipeId]) === fam && !after.sessions.find((ss: { id: string; done?: boolean }) => ss.id === x.sessionId)?.done), `${name}: „nu-mi place felul” a lăsat ${fam} în plan: ${after.meals.filter((x: { recipeId: string }) => dishFamily(RECIPE[x.recipeId]) === fam).map((x: { day: number; slot: string; recipeId: string }) => `${x.day}/${x.slot}/${x.recipeId}`).join(',')} disliked=${useStore.getState().disliked.length} ${(after.warnings ?? []).slice(-2).join('|')} today=${new Date().toISOString().slice(0, 10)}`);
+          const m2 = after.meals.find((x: { day: number; slot: string }) => x.day >= 3);
+          if (m2) {
+            const before = m2.recipeId;
+            useStore.getState().dislikeMeal(plan.id, mealKey(m2.day, m2.slot), 'azi');
+            const now = useStore.getState().plans[plan.id].meals.find((x: { day: number; slot: string }) => x.day === m2.day && x.slot === m2.slot);
+            check(!!now && now.recipeId !== before, `${name}: „doar nu acum” nu a schimbat masa`);
+          }
+          useStore.setState({ disliked: [] });
+        }
+      }
       const p3 = useStore.getState().plans[plan.id];
       const lk = p3.meals.find((x: { day: number }) => x.day === 3);
       useStore.getState().toggleLock(plan.id, lk.day, lk.slot);

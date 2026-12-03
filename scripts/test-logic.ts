@@ -188,7 +188,8 @@ t('înlocuire rețetă și alternative', () => {
 
 // ── Varietate, preferințe, magazine ──
 import { mergeRestrictions, proteinKind, recipeFits } from '../src/logic/nutrition';
-import { BUDGET_SLACK, mainsNeeded, swipeDeck } from '../src/logic/planner';
+import { BUDGET_SLACK, dishFamily, isCore, mainsNeeded, swipeDeck } from '../src/logic/planner';
+import { cardsOf } from '../src/logic/tasteTest';
 import { compareStores, detectStore, priceAt } from '../src/logic/stores';
 import { receiptTotal } from '../src/logic/receiptParser';
 import { macrosFor, searchFoods, foodFromRef, recentFoods, slotForHour } from '../src/logic/foods';
@@ -855,6 +856,36 @@ t('„Altă rețetă” în „Ca acasă”: feluri cunoscute, nu bucătării st
   }
   // ouăle scoțiene nu mai trec drept mâncare românească
   assert.notEqual(RECIPE.ll_chiftele_umplute_cu_oua_scotch_eggs?.cuisine, 'ro');
+});
+
+t('testul de gust: „Nu” scoate tot felul (sarmale, organe), „Rar” îl rărește; felurile de acasă și aceeași familie o dată pe săptămână', () => {
+  const picky = { ...me, taste: { sarmale: 'nu', ficatei: 'nu', paste: 'rar', aripioare: 'nu' } } as Member;
+  let paste = 0, weeks = 0, mainsAll = 0, core = 0;
+  for (const seed of [1, 2, 3, 4]) for (const budget of [350, 600]) {
+    const p = generatePlan({ ...base, members: [picky, partner], household: { memberIds: ['me', 'p'], guests: 0, applyFasting: false },
+      settings: { ...settings, slots: ['mic_dejun', 'pranz', 'cina'], budgetRon: budget, fasting: 'niciunul', mealStyle: 'acasa' }, seed });
+    weeks++;
+    const rs = [...new Set(p.meals.flatMap((m) => [m.recipeId, ...(m.sides ?? []).map((x) => x.recipeId)]))].map((id) => RECIPE[id]);
+    for (const r of rs) {
+      const cs = cardsOf(r).map((c) => c.id);
+      assert.ok(!cs.includes('sarmale') && !cs.includes('ficatei') && !cs.includes('aripioare'), `${r.name} a intrat deși a zis „Nu”`);
+      if (cs.includes('paste')) paste++;
+      if (r.meal.includes('principal') && !r.tags?.includes('garnitura')) { mainsAll++; if (isCore(r)) core++; }
+    }
+    // aceeași familie (aripioare, ficăței, cârnați…) cel mult o dată pe săptămână, la buget normal
+    if (budget === 600) {
+      const fams = p.meals.filter((m) => m.slot !== 'mic_dejun').map((m) => dishFamily(RECIPE[m.recipeId]));
+      const byFam: Record<string, Set<string>> = {};
+      for (const m of p.meals.filter((x) => x.slot !== 'mic_dejun')) (byFam[dishFamily(RECIPE[m.recipeId])] ??= new Set()).add(m.recipeId);
+      const dup = Object.entries(byFam).filter(([, ids]) => ids.size > 1);
+      assert.ok(dup.length === 0, `aceeași familie de două ori: ${dup.map(([f, ids]) => `${f}: ${[...ids].map((id) => RECIPE[id].name).join(' / ')}`).join('; ')} (${fams.length})`);
+    }
+  }
+  assert.ok(paste / weeks <= 1, `paste „rar” dar ${paste} în ${weeks} săptămâni`);
+  assert.ok(core / mainsAll >= 0.85, `doar ${core}/${mainsAll} feluri de acasă`);
+  assert.equal(dishFamily(RECIPE.ll_aripioare_la_friteuza_cu_aer_cald_gustoa), dishFamily(RECIPE.ll_aripioare_de_pui_la_gratar));
+  assert.notEqual(dishFamily(RECIPE.ciorba_fasole_alba), dishFamily(RECIPE.supa_pui_taitei));
+  console.log(`   paste: ${paste}/${weeks} săptămâni, de acasă ${core}/${mainsAll}`);
 });
 
 console.log(`\n${passed} teste trecute`);

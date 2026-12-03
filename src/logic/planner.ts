@@ -1,7 +1,7 @@
 import { ING } from '../data/ingredients';
 import { BREAKFAST_FAVORITES } from '../data/curation';
 import { HAS_PHOTO } from '../data/photo_ids';
-import { RECIPES, RECIPE } from '../data/recipes';
+import { BUILT_IN_IDS, RECIPES, RECIPE } from '../data/recipes';
 import { addDays, DAY_NAMES, fromISO, toISO, weekdayMon } from './dates';
 import { computeTargets } from './energy';
 import { fastLevel } from './fasting';
@@ -9,6 +9,7 @@ import { fastAllows, hasEquipment, mergeRestrictions, perServing, proteinKind, r
 import { priceAt, type StoreId, type StorePrices } from './stores';
 import { pantryTotals } from './pantry';
 import { tasteBonus, type TasteProfile } from './taste';
+import { houseTaste } from './tasteTest';
 import type {
   Cuisine,
   CookSession, FastLevel, Member, PantryItem, PlannedMeal, PortionShare, Recipe, RecipeMeal,
@@ -44,6 +45,8 @@ export interface PlanInput {
   storePrices?: StorePrices;
   /** rețete din săptămânile trecute: id → acum câte săptămâni (1 = săptămâna trecută) */
   history?: Record<string, number>;
+  /** bugetul nu ajunge cu felurile „de acasă”: se lărgește la toate felurile cunoscute (linte, paste simple…) */
+  widePool?: boolean;
   /** alese prin swipe pentru săptămâna asta (dreapta) și respinse (stânga) */
   wanted?: string[];
   skipped?: string[];
@@ -295,6 +298,8 @@ export function pickGarnish(r: Recipe, cands: Recipe[], style: string): Recipe |
   return ok.length ? ok[h % Math.min(2, ok.length)] : undefined;
 }
 /** rețetă „ca acasă”: românească sau un clasic european pe care îl știe toată lumea (șnițel, paste bolognese) */
+/** fel principal „de acasă” (vezi HOME_CORE); rețetele tale (adăugate sau din comunitate) contează ca de acasă */
+export const isCore = (r: Recipe) => !!r.tags?.includes('casa') || !BUILT_IN_IDS.has(r.id);
 export const isHomely = (r: Recipe) => !EXOTIC_NAME.test(plainName(r.name))
   && ((r.cuisine ?? 'eu') === 'ro' || (['eu', 'it', 'med'].includes(r.cuisine ?? 'eu') && familiarity(r) >= 0.85));
 /** feluri din alte bucătării, chiar dacă rețeta vine de pe un site românesc */
@@ -375,8 +380,11 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
   // urzicile și loboda se găsesc doar primăvara: nu le pun în plan în noiembrie
   const month = fromISO(input.startISO).getMonth() + 1;
   const inSeason = (r: Recipe) => !r.tags?.includes('primavara') || (month >= 3 && month <= 6) || input.liked.includes(r.id);
+  // testul de gust: ce a zis „Nu” cineva din casă nu intră (decât dacă ai cerut tu felul anume)
+  const ht = houseTaste(presentMembers(input.members, input.household));
   const fitting = recipes.filter(
-    (r) => recipeFits(r, rs) && hasEquipment(r, st.equipment) && !input.disliked.includes(r.id) && inSeason(r),
+    (r) => recipeFits(r, rs) && hasEquipment(r, st.equipment) && !input.disliked.includes(r.id) && inSeason(r)
+      && (!ht.banned(r) || !!input.wanted?.includes(r.id) || input.liked.includes(r.id)),
   );
   // rețetele exotice intră doar dacă le-ai cerut: bucătăria aleasă, o rețetă care ți-a plăcut sau pe care ai ales-o
   const optedIn = (r: Recipe) => input.liked.includes(r.id) || !!input.wanted?.includes(r.id) || (input.swipes?.[r.id] ?? 0) > 0
@@ -384,7 +392,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
   const familiarOnly = fitting.filter((r) => familiarity(r) >= 0.55 || optedIn(r));
   // „ca acasă” și „ușor”: rețete românești și clasicele pe care le știe toată lumea; restul doar dacă le-ai cerut
   const style = st.mealStyle ?? 'acasa';
-  const homely = familiarOnly.filter((r) => style === 'variat' || isHomely(r) || optedIn(r));
+  const homely = familiarOnly.filter((r) => style === 'variat' || optedIn(r) || (r.meal.includes('principal') && !input.widePool ? isCore(r) : isHomely(r)));
   const mainsIn = (xs: Recipe[]) => xs.filter((r) => r.meal.includes('principal')).length;
   const eligible = mainsIn(homely) >= 25 ? homely : mainsIn(familiarOnly) >= 25 ? familiarOnly : fitting;
   const variety = st.variety ?? 'mare';
@@ -484,6 +492,9 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     let s = rand() * (slot === 'mic_dejun' ? 3 : 1.5);
     if (input.liked.includes(r.id)) s += 2;
     s += tasteBonus(r, input.taste);
+    // testul de gust: „Rar” coboară mult (apare doar când nu e altceva), „Da” urcă puțin
+    if (ht.rare(r)) s -= 4;
+    s += Math.min(2, ht.yes(r)) * 0.7;
     // ce ai ales tu prin swipe intră sigur, chiar dacă e mai scump: depășirea de buget e semnalată
     // (cele care cer mult timp au prioritate în zilele în care ai timp, ca să încapă toate)
     const isWanted = kind === 'main' && !!input.wanted?.includes(r.id) && !newUse[r.id];
@@ -836,7 +847,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
       const all = () => eatersAt(people, m.slot).map((p) => ({ memberId: p.id, factor: 1 }));
       let left = want - 1.25 * ps.kcal; // felul principal rămâne cam o porție și ceva
       // 1) ciorbă, la prima masă principală a zilei, din oala zilei de gătit (ca acasă, în weekend la prânz: ciorbă și fel doi)
-      if (!isSoup(r) && m.slot === firstMain && (left >= 250 || (weekendLunch && left >= 180)) && soups.length) {
+      if (!isSoup(r) && m.slot === firstMain && (left >= 250 || (weekendLunch && left >= 100)) && soups.length) {
         const level = fastDays[m.day];
         const pot = pots.find((x) => x.s.day === cd && x.uses < soupDays && m.day - cd <= x.r.keepsDays && fastAllows(level, x.r) && x.r.id !== r.id && proteinKind(x.r) !== proteinKind(r));
         let soup: { s: CookSession; r: Recipe } | undefined = pot;
@@ -926,7 +937,12 @@ export function generatePlan(input: PlanInput): WeekPlan {
     // departe de buget: sar o treaptă (mai puține încercări, pe telefon contează)
     if (p.cost > budget * 1.4 && i < ws.length - 2) i++;
   }
-  const plan = bestPlan!;
+  let plan = bestPlan!;
+  // felurile de acasă nu încap în buget: încerc și cu restul felurilor cunoscute (mai ieftine), înainte să zic că nu se poate
+  if (plan.cost > budget + BUDGET_SLACK && !input.widePool && (input.settings.mealStyle ?? 'acasa') !== 'variat') {
+    const wide = generatePlan({ ...input, widePool: true });
+    if (wide.cost < plan.cost) return wide;
+  }
   if (plan.cost > budget + BUDGET_SLACK) {
     plan.warnings.unshift(`Cu ${budget} lei nu ies toate mesele săptămânii: cel mai ieftin plan costă ${Math.round(plan.cost)} lei. Crește bugetul sau scade numărul de mese pe zi.`);
   } else if (plan.cost > budget) {
@@ -1039,13 +1055,14 @@ export function alternativesFor(plan: WeekPlan, mealKeyOrSession: { sessionId?: 
   const st = input.settings;
   const style = st.mealStyle ?? 'acasa';
   const chose = (r: Recipe) => st.cuisines?.[r.cuisine ?? 'eu'] === 1 || !!input.weekCuisines?.includes(r.cuisine ?? 'eu');
+  const htAlt = houseTaste(presentMembers(input.members, plan.household));
   const fits = (input.recipes ?? RECIPES)
     .filter((r) => r.id !== current && !r.hidden && r.meal.includes(type) && recipeFits(r, rs) && (relax || hasEquipment(r, input.settings.equipment))
-      && !input.disliked.includes(r.id)
+      && !input.disliked.includes(r.id) && !htAlt.banned(r)
       && meals.every((m) => fastAllows(plan.fastDays[m.day], r))
       && (relax || maxAge <= r.keepsDays || !!r.freezable));
   // dacă ai destule feluri de acasă, nu-ți mai arăt mâncăruri exotice la schimbat
-  const homely = style === 'variat' ? fits : fits.filter((r) => isHomely(r) || chose(r) || familiarity(r) >= 0.7);
+  const homely = style === 'variat' ? fits : fits.filter((r) => chose(r) || input.liked.includes(r.id) || (type === 'principal' ? isCore(r) : isHomely(r) || familiarity(r) >= 0.7));
   const pool = homely.length >= Math.min(6, fits.length) ? homely : fits;
   return pool
     .map((r) => {
@@ -1097,13 +1114,14 @@ export function swipeDeck(input: PlanInput, n = 30): Recipe[] {
     input.household.applyFasting ? fastLevel(addDays(start, d), st.fasting, st.fishOnDispensation) : 'none');
   const fastCount = levels.filter((l) => l !== 'none').length;
   const fastAt: FastLevel | undefined = fastCount >= 4 ? (levels.filter((l) => l === 'strict').length >= fastCount / 2 ? 'strict' : levels.find((l) => l !== 'none')) : undefined;
-  const fitting = recipes.filter((r) => r.meal.includes('principal') && !r.tags?.includes('desert')
+  const htDeck = houseTaste(presentMembers(input.members, input.household));
+  const fitting = recipes.filter((r) => r.meal.includes('principal') && !r.tags?.includes('desert') && !htDeck.banned(r)
     && recipeFits(r, rs) && hasEquipment(r, st.equipment) && !input.disliked.includes(r.id) && r.prep <= maxPrep
     && (!fastAt || fastAllows(fastAt, r)));
   const chosen = (r: Recipe) => st.cuisines?.[r.cuisine ?? 'eu'] === 1 || !!input.weekCuisines?.includes(r.cuisine ?? 'eu');
   const fam0 = fitting.filter((r) => familiarity(r) >= 0.55 || chosen(r));
   // „ca acasă”: îți arăt felurile de acasă (bucătăriile alese de tine rămân)
-  const homely = (st.mealStyle ?? 'acasa') === 'variat' ? fam0 : fam0.filter((r) => isHomely(r) || chosen(r));
+  const homely = (st.mealStyle ?? 'acasa') === 'variat' ? fam0 : fam0.filter((r) => isCore(r) || chosen(r));
   const fam = homely.length >= n ? homely : fam0;
   const eligible = fam.length >= n ? fam : fitting;
   const rand = mulberry32(input.seed ^ 0x5bd1e995);
