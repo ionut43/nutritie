@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Nutriție",
+    "name": "Cookday",
     "slug": "nutritie",
     "version": "1.4.0",
     "orientation": "portrait",
@@ -15,7 +15,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#2E6A4E",
+        "backgroundColor": "#EFE6D6",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -59,7 +59,7 @@
         "expo-notifications",
         {
           "enableRemoteNotifications": false,
-          "color": "#2E6A4E"
+          "color": "#2F3B34"
         }
       ],
       [
@@ -88,7 +88,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#2E6A4E"
+          "backgroundColor": "#EFE6D6"
         }
       ]
     ],

@@ -70,7 +70,7 @@ export function shareLink(r: Recipe, customIngredients: Ingredient[]): string {
 export function shareText(r: Recipe, link: string): string {
   const who = r.author ? `, făcută de ${r.author}` : '';
   const when = momentsOf(r).map((m) => MOMENT_LABEL[m].toLowerCase()).join(', ');
-  return `${r.name}${who} (${when}). Deschide linkul ca s-o pui în aplicația Nutriție:\n${link}`;
+  return `${r.name}${who} (${when}). Deschide linkul ca s-o pui în aplicația Cookday:\n${link}`;
 }
 
 /** citește o rețetă dintr-un link sau din codul lipit; întoarce null dacă nu e o rețetă validă */
