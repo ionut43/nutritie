@@ -102,6 +102,7 @@ export default function RootLayout() {
         <Stack.Screen name="cheltuieli" options={{ title: 'Cheltuieli' }} />
         <Stack.Screen name="magazine" options={{ title: 'Magazinele tale' }} />
         <Stack.Screen name="preferinte" options={{ title: 'Ce mănânc' }} />
+        <Stack.Screen name="gusturi" options={{ title: 'Ce-ți place' }} />
         <Stack.Screen name="profil" options={{ headerShown: false }} />
         <Stack.Screen name="problema" options={{ title: 'Raportează o problemă' }} />
         <Stack.Screen name="bucatarii" options={{ headerShown: false, presentation: 'modal' }} />

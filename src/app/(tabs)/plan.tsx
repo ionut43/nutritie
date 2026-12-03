@@ -229,7 +229,7 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
         </Row>
       </View>
 
-      {main && <MealSheet open={open ? { plan, meal: open } : null} mainId={main.id} onClose={() => setOpen(null)} />}
+      {main && <MealSheet open={open ? { plan, meal: open } : null} mainId={main.id} onClose={() => setOpen(null)} onSay={(x) => Alert.alert('Gata', x)} />}
     </View>
   );
 }

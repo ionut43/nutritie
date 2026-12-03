@@ -112,9 +112,11 @@ export default function Today() {
   const check = (r: Extract<DayRow, { kind: 'plan' }>) => {
     if (!plan) return;
     const was = r.state === 'done';
-    toggleEaten(plan.id, r.meal.day, r.meal.slot);
+    // debifat din cerc: o atingere greșită, masa redevine „de mâncat” (și iar mare, dacă e următoarea);
+    // „n-am mâncat-o” rămâne în fereastra mesei
+    toggleEaten(plan.id, r.meal.day, r.meal.slot, was);
     const name = RECIPE[r.meal.recipeId]?.name ?? 'Masa';
-    if (was) { tick(); say(`Am scos ${name.toLowerCase()} din ziua de azi.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot)); }
+    if (was) { tick(); say(`Am scos ${name.toLowerCase()} din ce ai mâncat azi.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot)); }
     else { success(); say(`Notat: ${name.toLowerCase()}.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot, r.state === 'todo')); }
   };
 
@@ -187,6 +189,17 @@ export default function Today() {
           </View>
         )}
 
+        {isToday && !Object.keys(main.taste ?? {}).length && (
+          <Pressable onPress={() => router.push('/gusturi')} style={[st.banner, { backgroundColor: t.primarySoft }]}>
+            <Icon name="happy-outline" color={t.primary} size={24} />
+            <View style={{ flex: 1 }}>
+              <T v="h3" color={t.primary}>Ce-ți place? Un minut</T>
+              <T v="small" color={t.text}>Răspunzi „Da”, „Rar” sau „Nu” la câteva feluri și planul nu-ți mai pune ce nu mănânci.</T>
+            </View>
+            <Icon name="chevron-forward" color={t.primary} />
+          </Pressable>
+        )}
+
         {isToday && showRecap && (
           <Pressable onPress={() => router.push('/recap')} style={[st.banner, { backgroundColor: t.primarySoft }]}>
             <T v="h3" color={t.primary} style={{ flex: 1 }}>Săptămâna trecută, pe scurt</T>
@@ -253,7 +266,7 @@ export default function Today() {
         </View>
       )}
 
-      <MealSheet open={open} mainId={main.id} onClose={() => setOpen(null)} />
+      <MealSheet open={open} mainId={main.id} onClose={() => setOpen(null)} onSay={(x) => say(x)} />
     </SafeAreaView>
   );
 }

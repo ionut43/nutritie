@@ -150,6 +150,7 @@ export default function Profile() {
         <Card style={{ gap: 0, paddingVertical: 4 }}>
           <LinkRow icon="person" title="Date personale, activitate, obiectiv" onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} />
           <Divider />
+          <LinkRow icon="happy-outline" title="Ce-ți place (testul de gust)" onPress={() => router.push('/gusturi')} />
           <LinkRow icon="heart" title="Ce mănânc și ce nu" onPress={() => router.push('/preferinte')} />
           <Divider />
           <LinkRow icon="calendar" title="Plan: zile de gătit, mese, varietate, buget" onPress={() => router.push('/setari')} />

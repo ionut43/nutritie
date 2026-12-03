@@ -144,6 +144,8 @@ export interface Member {
   dislikes: string[]; // ingredient ids
   /** ce nu mănânci (pește, porc, ciuperci…) */
   avoid?: AvoidKind[];
+  /** testul de gust: carte → „da” / „rar” / „nu” (vezi logic/tasteTest.ts) */
+  taste?: Record<string, 'da' | 'rar' | 'nu'>;
   /** activitate detaliată (dacă lipsește, se folosește `activity`) */
   job?: JobActivity;
   trainDays?: number;

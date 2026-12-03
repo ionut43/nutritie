@@ -136,8 +136,10 @@ export default function Onboarding() {
     // bugetul: dacă nu l-ai schimbat, iau ce costă de obicei un plan cu carne pentru tine
     const s2 = settings.budgetRon === DEFAULT_SETTINGS.budgetRon ? { ...settings, budgetRon: suggestedBudget } : settings;
     complete([me, ...others.map((o, i) => ({ ...o, name: o.name.trim() || `Persoana ${i + 2}` }))], { ...s2, slotsAsked: true }, {});
+    // primul lucru după profil: testul de gust (un minut), ca primul plan să fie deja pe gustul tău
+    // apoi felurile săptămânii (de acolo iese primul plan)
     router.replace('/');
-    setTimeout(() => router.push('/alege'), 50);
+    setTimeout(() => router.push({ pathname: '/gusturi', params: { first: '1' } }), 50);
   };
 
   return (

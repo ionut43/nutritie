@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useKeepAwake } from 'expo-keep-awake';
+import { useSafeKeepAwake as useKeepAwake } from './keepAwake';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { AISLE_LABEL, AISLE_ORDER, ING } from '../data/ingredients';
