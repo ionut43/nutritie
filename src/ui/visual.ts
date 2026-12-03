@@ -4,10 +4,11 @@ import type { Cuisine } from '../logic/types';
 export const CUISINE_LABEL: Record<Cuisine, string> = {
   ro: 'Românească', eu: 'Europeană', it: 'Italiană', med: 'Mediteraneană', or: 'Orientală', as: 'Asiatică',
   in: 'Indiană', mx: 'Mexicană', us: 'Americană',
+  fr: 'Franțuzească', es: 'Spaniolă', gr: 'Grecească', hu: 'Ungurească', de: 'Nemțească', tr: 'Turcească', ru: 'Rusească', uk: 'Britanică',
 };
 
 /** rețeta cu poza care reprezintă cel mai bine bucătăria (pentru alegerea gusturilor) */
-export const CUISINE_SAMPLE: Record<Cuisine, string> = {
+export const CUISINE_SAMPLE: Partial<Record<Cuisine, string>> = {
   ro: 'sarmale', eu: 'stroganoff_vita', it: 'lasagna_carne', med: 'salata_greceasca_pui', or: 'shaorma_pui',
   as: 'pui_kung_pao', in: 'pui_tandoori', mx: 'chili_con_carne', us: 'burger_vita_ou',
 };

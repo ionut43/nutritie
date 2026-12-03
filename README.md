@@ -87,7 +87,7 @@ Versiunile noi: în SideStore, **+** → noul `Nutritie.ipa`. Se instalează pes
 | 📅 Plan | Gătești în zilele alese, resturile acoperă zilele următoare, ce nu ține se congelează. Nu repetă felurile din ultimele 4 săptămâni, nu pune aceeași carne la mese consecutive, „cât de variat” e reglabil |
 | 🍽️ Mese pe zi | Alegi 2–5 mese; suma calorică a fiecărei zile din plan iese cât ținta ta (±5%). Schimbarea se aplică și planului de acum: mesele în plus dispar, porțiile celorlalte cresc |
 | 👍👎 Gusturi | Notezi mesele după ce le mănânci; aplicația învață ce ingrediente, ce carne și ce bucătării îți plac |
-| 🍲 813 rețete, 765 cu poze reale + rețetele tale | Rețete din toată lumea (TheMealDB, UniTools), cu text în română. Planul pune mai ales feluri familiare; cele exotice doar dacă alegi bucătăria lor. La mesele mari, felul principal vine cu ciorbă, pâine sau salată, ca acasă. Majoritatea cu carne (pui, porc, vită, miel), plus pește, vegetariene și de post. Caloriile, macro-urile, fibrele, zaharurile, sarea, alergenii, dieta și postul se calculează automat |
+| 🍲 1500 de rețete + rețetele tale | Rețete din toată lumea (TheMealDB, UniTools) și ~690 de rețete românești după Laura Laurențiu și e-retete.ro (ingredientele lor, pașii scriși de noi, cu link la rețeta completă și la video-ul de YouTube). Planul pune mai ales feluri familiare; cele exotice doar dacă alegi bucătăria lor. La mesele mari, felul principal vine cu ciorbă, pâine sau salată, ca acasă. Majoritatea cu carne (pui, porc, vită, miel), plus pește, vegetariene și de post. Caloriile, macro-urile, fibrele, zaharurile, sarea, alergenii, dieta și postul se calculează automat |
 | 🏪 Magazine | Alegi unde cumperi (Lidl, Kaufland, Mega Image, Carrefour, Penny, Profi, Auchan, Selgros, Freshful). Lista săptămânii e pentru un singur magazin, cu comparația costului la celelalte. Prețurile de pe bonuri se țin minte separat pe magazin |
 | 💸 Cheltuieli | Suma de pe bon sau confirmată la final de listă; grafic pe săptămâni și pe magazine, rezumat în fiecare luni |
 | ❤️ Alegi prin swipe | Rețete una câte una: dreapta vreau, stânga nu. Din alegeri se fac planul și lista; swipe-urile învață gustul |
@@ -115,7 +115,8 @@ Versiunile noi: în SideStore, **+** → noul `Nutritie.ipa`. Se instalează pes
 
 ```bash
 npm install
-npm test               # 35 de teste: calorii, suma zilei în țintă, mese fără ore, text liber, post, planificator, varietate, magazine, jurnal, OCR, recunoaștere
+npm test               # 52 de teste + 200 de planuri la întâmplare + fuzz pe parsere (bon, text, linkuri) + 2.500 de acțiuni la întâmplare în aplicație
+npm run fuzz           # fuzz mare: 150 de case × 150 de acțiuni (plan, schimb, bifez, cumpăr, gătesc, membri, bonuri, backup…)
 npx tsc --noEmit       # verificare TypeScript
 npx expo start --web   # previzualizare rapidă în browser (fără cameră, OCR, Face ID)
 ```
@@ -125,7 +126,7 @@ npx expo start --web   # previzualizare rapidă în browser (fără cameră, OCR
 Structură:
 - `src/app/`: ecranele
 - `src/logic/`: logica, testată în `scripts/test-logic.ts`
-- `src/data/`: ingrediente (USDA), rețete (`retete/importate.ts` e generat de `scripts/recipes/build_import.py` din `scripts/recipes/ro/*.txt`), vectori CLIP
+- `src/data/`: ingrediente (USDA), rețete (`retete/importate.ts` e generat de `scripts/recipes/build_import.py` din `scripts/recipes/ro/*.txt`; `retete/romanesti.ts` de `scripts/recipes/build_ro.py` din `scripts/recipes/ro_src/*.txt`), vectori CLIP
 - `modules/nutri-ocr/`: modulul nativ: OCR (Apple Vision / Google ML Kit) și recunoașterea pozelor (ONNX Runtime 1.30)
 - `.github/workflows/build.yml`: build-urile gratuite
 
@@ -133,10 +134,19 @@ Pentru o rețetă nouă inclusă în aplicație:
 1. Adaug-o într-unul din fișierele din `src/data/retete/` (cu numele în engleză și, dacă are, indexul pozei din `mealdb_ids.ts`).
 2. `npx tsx scripts/dump_data.ts > data.json`, apoi `python3 scripts/build_photos.py data.json <folder poze>` și `python3 scripts/build_vision.py data.json <folder model CLIP>`.
 
-Doar fotografii reale de mâncare (nicio imagine generată); rețetele fără poză au o plăcuță cu numele. Pozele: [TheMealDB](https://www.themealdb.com) (gratuit pentru uz personal; pentru publicare în magazine e nevoie de licența lor).
+Doar fotografii reale de mâncare (nicio imagine generată); rețetele fără poză au o plăcuță cu numele. Pozele: [TheMealDB](https://www.themealdb.com) (gratuit pentru uz personal; pentru publicare în magazine e nevoie de licența lor). La rețetele românești: miniatura video-ului de YouTube al rețetei sau fotografii cu licență Creative Commons de pe [Openverse](https://openverse.org), verificate una câte una (autorul și licența apar pe pagina rețetei). Pozele site-urilor de rețete nu sunt folosite.
 
 ## Prețurile de azi
 
 - În aplicație: Cumpărături → „Prețuri de azi” (alegi orașul sau sectorul). Telefonul ia direct de la monitorulpreturilor.info prețurile din magazinele de pe o rază de 1,5 km, pentru produsele potrivite fiecărui ingredient (`src/data/price_products.json`, căutările în `scripts/prices/mapping.py`).
 - Pe GitHub: workflow-ul „Prețuri de azi” rulează lunea și pune prețurile în `src/data/prices_live.json`, folosite până le iei tu din aplicație.
 - Serverul nu trimite certificatul intermediar Sectigo; Android îl primește prin `plugins/withPriceCert.js`, doar pentru domeniul acela.
+
+## Familia pe mai multe telefoane și rețetele publice (Supabase)
+
+- Serverul: proiectul Supabase „Baza de date nutrition” (plan gratuit). Structura și regulile de acces sunt în `supabase/schema.sql` (se rulează în SQL Editor; se poate rula din nou fără să strice nimic).
+- Telefoanele intră fără email și parolă (Authentication → Allow anonymous sign-ins); familia se leagă cu un cod de 6 caractere.
+- Se împart: planurile (cu lista), cămara, membrii, setările casei, rețetele și ingredientele voastre (`src/sync/docs.ts`). Jurnalul, greutatea și preferințele rămân pe telefon.
+- Fiecare telefon are toate datele; serverul doar le duce între telefoane (`src/sync/family.ts`), în timp real.
+- Rețete de la alții: tabelul `public_recipes` (oricine citește, autorul publică/șterge, 5 raportări o ascund).
+- Cheia din `src/sync/config.ts` e cea „publishable” (publică). Cheia secretă și parola bazei de date nu stau în proiect.

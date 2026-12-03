@@ -13,9 +13,10 @@ import { recipeOfEntry, slotOfEntry as slotOf } from '../../logic/foods';
 import { daysLeft } from '../../logic/pantry';
 import { mealLabel, mealMacros, sessionMeals, sidesLabel, SLOT_ORDER } from '../../logic/planner';
 import { UpdateBanner } from '../../ui/UpdateBanner';
-import type { FoodLogEntry, PlannedMeal, Slot, WeekPlan } from '../../logic/types';
+import { RefitBanner } from '../../ui/RefitBanner';
+import type { FoodLogEntry, Member, PlannedMeal, Slot, WeekPlan } from '../../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../../store/useStore';
-import { Btn, DISPLAY, DISPLAY_X, FoodImage, Icon, Row, T, useTheme } from '../../ui/kit';
+import { Btn, Chip, DISPLAY, DISPLAY_X, FoodImage, Icon, Row, T, useTheme } from '../../ui/kit';
 import { MealSheet } from '../../ui/MealSheet';
 import { Avatar } from '../../ui/shared';
 import { MealArc } from '../../ui/MealArc';
@@ -76,6 +77,8 @@ export default function Today() {
   for (const slot of SLOT_ORDER) {
     const m = plan?.meals.find((x) => x.day === day && x.slot === slot);
     const slotExtras = extras.filter((f) => f.slot === slot);
+    // la masa asta nu e acasă (serviciu, școală): nu apare în ziua lui
+    if (m && plan && !m.shares.some((x) => x.memberId === main.id)) continue;
     if (m && plan) {
       const key = eatenKey(main.id, m.day, m.slot);
       const state = plan.eaten.includes(key) ? 'done' : slotExtras.length ? 'replaced' : plan.skipped?.includes(key) ? 'skipped' : 'todo';
@@ -86,14 +89,12 @@ export default function Today() {
   for (const e of extras.filter((f) => !f.slot || !SLOT_ORDER.includes(f.slot as Slot))) rows.push({ kind: 'extra', entry: e });
   const next = rows.find((r) => r.kind === 'plan' && r.state === 'todo') as Extract<DayRow, { kind: 'plan' }> | undefined;
   const kcalOf = (m: PlannedMeal) => mealMacros(m, main.id).kcal;
-  const ghost = rows.reduce((a, r) => a + (r.kind === 'plan' && r.state === 'todo' ? kcalOf(r.meal) : 0), 0);
+  const todo = rows.filter((r): r is Extract<DayRow, { kind: 'plan' }> => r.kind === 'plan' && r.state === 'todo');
 
   // bucățile arcului: ce ai mâncat azi, în ordinea meselor
   const pieces = [...log]
     .sort((a, b) => SLOT_ORDER.indexOf(slotOf(a) ?? 'cina') - SLOT_ORDER.indexOf(slotOf(b) ?? 'cina'))
     .map((f) => ({ kcal: f.kcal, recipe: recipeOfEntry(f, plans), color: f.mealKey ? t.primary : t.arcMid, entry: f }));
-  const eatenKcal = pieces.reduce((a, p) => a + p.kcal, 0);
-  const ate = Math.round(eatenKcal);
 
   const pendingY = pendingMeals(yesterdayISO);
   const cookToday = plan ? plan.sessions.filter((s) => s.day === day && !s.done && !s.nocook && sessionMeals(plan, s.id).length > 1) : [];
@@ -126,21 +127,27 @@ export default function Today() {
           </Pressable>
         </Row>
 
+        {members.length > 1 && plan && <FamilyDay plan={plan} day={day} members={members} onOpen={(meal) => setOpen({ plan, meal })} />}
+
         <UpdateBanner />
+        <RefitBanner />
 
         <View style={{ alignItems: 'center', gap: 12 }}>
-          <MealArc target={tg.kcal} pieces={pieces} ghost={ghost} size={300} stroke={22}
+          <MealArc target={tg.kcal} pieces={pieces} size={320} stroke={24} upcoming={todo.map((r) => ({ kcal: kcalOf(r.meal), recipe: RECIPE[r.meal.recipeId] }))}
+            onUpcoming={(i) => todo[i] && check(todo[i])}
             onPiece={(i) => { const e = pieces[i].entry; if (e.planId && e.mealKey && plan) { const r = rows.find((x) => x.kind === 'plan' && eatenKey(main.id, x.meal.day, x.meal.slot) === e.mealKey); if (r && r.kind === 'plan') setOpen({ plan, meal: r.meal }); } }} />
+          <Row gap={18} style={{ alignSelf: 'stretch', justifyContent: 'center' }}>
+            <MacroBar label="Proteine" value={log.reduce((a, f) => a + f.p, 0)} max={tg.protein} color={t.primary} />
+            <MacroBar label="Carbohidrați" value={log.reduce((a, f) => a + f.c, 0)} max={tg.carbs} color={t.arcMid} />
+            <MacroBar label="Grăsimi" value={log.reduce((a, f) => a + f.f, 0)} max={tg.fat} color={t.warn} />
+          </Row>
           <Pressable onPress={() => router.push('/adauga')} accessibilityRole="button"
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 12, paddingRight: 18, borderRadius: 22,
               backgroundColor: t.primary, borderBottomWidth: 3, borderBottomColor: t.rim, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
             <Icon name="add" color={t.onPrimary} size={22} />
             <T color={t.onPrimary} style={{ fontFamily: DISPLAY, fontSize: 16 }}>Adaugă o masă</T>
           </Pressable>
-          <Row gap={22}>
-            <Legend color={t.primary} label={`mâncat ${ate.toLocaleString('ro-RO')}`} />
-            {ghost > 0 && <Legend color={t.arcGhost} label={`urmează ${Math.round(ghost).toLocaleString('ro-RO')}`} />}
-          </Row>
+          {todo.length > 0 && <T v="small" color={t.muted} style={{ textAlign: 'center' }}>Ai mâncat? Atinge poza cu „+” de pe arc.</T>}
           {postOn && fi.level !== 'none' && <T v="small" color={t.accent}>{fi.reason}</T>}
         </View>
 
@@ -232,12 +239,53 @@ export default function Today() {
   );
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+/** ce mănâncă fiecare din casă azi: aceleași feluri, porții diferite; cine nu e acasă la o masă */
+function FamilyDay({ plan, day, members, onOpen }: { plan: WeekPlan; day: number; members: Member[]; onOpen: (m: PlannedMeal) => void }) {
+  const t = useTheme();
+  const [who, setWho] = useState<string | null>(null);
+  const meals = SLOT_ORDER.map((s) => plan.meals.find((m) => m.day === day && m.slot === s)).filter((m): m is PlannedMeal => !!m);
+  const first = (m: Member) => m.name.trim().split(' ')[0] || 'Membru';
+  const sel = members.find((m) => m.id === who);
   return (
-    <Row gap={6}>
-      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
-      <T v="small">{label}</T>
-    </Row>
+    <View style={{ gap: 8 }}>
+      <Row wrap gap={8}>
+        <T v="small" style={{ fontWeight: '700' }}>Ce mănâncă azi</T>
+        {members.filter((m) => !m.isMain).map((m) => (
+          <Chip key={m.id} label={first(m)} icon="person" selected={m.id === who} onPress={() => { tick(); setWho(m.id === who ? null : m.id); }} />
+        ))}
+      </Row>
+      {sel && (
+        <View style={[st.card, { borderColor: t.border, backgroundColor: t.card, gap: 6 }]}>
+          {meals.map((m) => {
+            const sh = m.shares.find((x) => x.memberId === sel.id);
+            return (
+              <Pressable key={m.slot} onPress={() => onOpen(m)}>
+                <T v="small">
+                  <T v="small" style={{ fontWeight: '700' }}>{mealLabel(m.slot)}: </T>
+                  {sh ? `${RECIPE[m.recipeId]?.name ?? ''}${sidesLabel(m) ? ` ${sidesLabel(m)}` : ''}, ${Math.round(mealMacros(m, sel.id).kcal)} kcal` : 'nu e acasă'}
+                </T>
+              </Pressable>
+            );
+          })}
+          <T v="small" color={t.muted}>Aceleași feluri ca tine, în porția potrivită pentru {first(sel)}. Atinge o masă ca să vezi porțiile.</T>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** cât ai strâns azi dintr-un macro: o bară subțire care se umple */
+function MacroBar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
+  const t = useTheme();
+  const f = max > 0 ? Math.min(1, value / max) : 0;
+  return (
+    <View style={{ flex: 1, maxWidth: 104, gap: 4 }}>
+      <T v="small" numberOfLines={1}>{label}</T>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: t.arcTrack, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.round(f * 100)}%`, height: 6, borderRadius: 3, backgroundColor: color }} />
+      </View>
+      <T v="small" style={{ fontVariant: ['tabular-nums'] }}><T v="small" color={t.text} style={{ fontWeight: '700' }}>{Math.round(value)}</T> / {Math.round(max)} g</T>
+    </View>
   );
 }
 
@@ -256,18 +304,68 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
     : row.state === 'skipped' ? `${label}, n-ai mâncat-o` : next ? `${label}, urmează` : label;
   const extra = cooking ? ', de gătit azi' : leftover ? (row.meal.frozen ? ', din congelator' : ', e deja gătită') : '';
   const dim = row.state === 'replaced' || row.state === 'skipped';
+  const done = row.state === 'done';
+  const checkLabel = done ? 'Nu am mâncat-o' : 'Am mâncat-o';
+  // masa care urmează: mare, cu poza întreagă și butonul la îndemână
+  if (next && !done) {
+    return (
+      <Squish onPress={onOpen} style={{ backgroundColor: t.card, borderRadius: 22, borderWidth: 2, borderColor: t.primary, overflow: 'hidden' }}>
+        {r?.img ? (
+          <View>
+            <FoodImage recipe={r} width="100%" height={150} radius={0} />
+            <View style={{ position: 'absolute', left: 10, top: 10 }}><NextChip label={label} /></View>
+          </View>
+        ) : null}
+        <View style={{ padding: 12, gap: 10 }}>
+          <Row gap={12} style={{ alignItems: 'center' }}>
+            {!r?.img && <FoodImage recipe={r} size={72} radius={16} />}
+            <View style={{ flex: 1, gap: 2, alignItems: 'flex-start' }}>
+              {!r?.img && <NextChip label={label} />}
+              <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 18 }}>{r?.name}</T>
+              {sidesTxt ? <T v="small" numberOfLines={1} color={t.text}>{sidesTxt}</T> : null}
+              <T v="small">{kcal.toLocaleString('ro-RO')} kcal{f !== 1 ? `, porția ×${nf(f)}` : ''}{extra}</T>
+            </View>
+          </Row>
+          <EatButton onPress={onCheck} />
+        </View>
+      </Squish>
+    );
+  }
   return (
-    <Squish onPress={onOpen} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: t.card, borderRadius: 18,
-      borderWidth: next ? 2 : StyleSheet.hairlineWidth * 2, borderColor: next ? t.primary : t.border, padding: next ? 9 : 10, opacity: dim ? 0.55 : 1 }}>
+    <Squish onPress={onOpen} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: done ? t.accentSoft : t.card, borderRadius: 18,
+      borderWidth: StyleSheet.hairlineWidth * 2, borderColor: done ? t.accentSoft : t.border, padding: 10, opacity: dim ? 0.55 : 1 }}>
       <FoodImage recipe={r} size={64} radius={14} />
       <View style={{ flex: 1, gap: 1 }}>
-        <T v="small" color={row.state === 'done' ? t.accent : next ? t.primary : t.muted} style={{ fontWeight: '600' }}>{status}</T>
+        <T v="small" color={done ? t.accent : t.muted} style={{ fontWeight: '600' }}>{status}</T>
         <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 16, textDecorationLine: dim ? 'line-through' : 'none' }}>{r?.name}</T>
         {sidesTxt ? <T v="small" numberOfLines={1} color={t.text}>{sidesTxt}</T> : null}
         <T v="small">{kcal.toLocaleString('ro-RO')} kcal{f !== 1 ? `, porția ×${nf(f)}` : ''}{extra}</T>
       </View>
-      <CheckDot done={row.state === 'done'} active={next} onPress={onCheck} label={row.state === 'done' ? 'Nu am mâncat-o' : 'Am mâncat-o'} />
+      <CheckDot done={done} active={next} onPress={onCheck} label={checkLabel} />
     </Squish>
+  );
+}
+
+function NextChip({ label }: { label: string }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: t.primary, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
+      <Icon name="time-outline" size={13} color={t.onPrimary} />
+      <T v="small" color={t.onPrimary} style={{ fontWeight: '700' }}>{label}, urmează</T>
+    </View>
+  );
+}
+
+/** butonul mare de pe masa care urmează */
+function EatButton({ onPress }: { onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel="Am mâncat-o"
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23,
+        backgroundColor: t.accent, borderBottomWidth: 3, borderBottomColor: t.accentSoft, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+      <Icon name="checkmark-circle" size={22} color="#fff" />
+      <T color="#fff" style={{ fontFamily: DISPLAY, fontSize: 16 }}>Am mâncat-o</T>
+    </Pressable>
   );
 }
 
@@ -290,27 +388,30 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
   );
 }
 
-/** cercul din dreapta mesei: îl atingi și masa e notată, cu o mică săritură */
+/** cercul din dreapta mesei: „+” punctat (ca locurile de pe arc); atins, se face bifă verde cu un inel care se împrăștie */
 function CheckDot({ done, active, onPress, label }: { done: boolean; active: boolean; onPress: () => void; label: string }) {
   const t = useTheme();
   const scale = useState(() => new Animated.Value(1))[0];
-  const fill = useState(() => new Animated.Value(done ? 1 : 0))[0];
+  const ring = useState(() => new Animated.Value(0))[0];
+  const first = useRef(true);
   useEffect(() => {
-    Animated.timing(fill, { toValue: done ? 1 : 0, duration: 180, useNativeDriver: false }).start();
+    if (first.current) { first.current = false; return; }
     if (done) {
-      scale.setValue(0.6);
-      Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
+      scale.setValue(0.6); ring.setValue(0);
+      Animated.parallel([
+        Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
+        Animated.timing(ring, { toValue: 1, duration: 520, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      ]).start();
     }
   }, [done]);
-  const bg = fill.interpolate({ inputRange: [0, 1], outputRange: [t.bg, t.accent] });
-  const border = fill.interpolate({ inputRange: [0, 1], outputRange: [active ? t.primary : t.muted, t.accent] });
   return (
     <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label}
-      style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View style={{ transform: [{ scale }] }}>
-        <Animated.View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: border, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
-          {done && <Icon name="checkmark" size={22} color="#fff" />}
-        </Animated.View>
+      style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: t.accent,
+        opacity: ring.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.7, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.9] }) }] }} />
+      <Animated.View style={{ transform: [{ scale }], width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+        borderWidth: 2, borderStyle: done ? 'solid' : 'dashed', borderColor: done ? t.accent : active ? t.primary : t.muted, backgroundColor: done ? t.accent : 'transparent' }}>
+        <Icon name={done ? 'checkmark' : 'add'} size={22} color={done ? '#fff' : active ? t.primary : t.muted} />
       </Animated.View>
     </Pressable>
   );

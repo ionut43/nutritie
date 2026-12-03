@@ -18,7 +18,7 @@ export type AnimalKind = 'carne' | 'peste' | 'lactate' | 'oua' | 'miere';
 export type MeatKind = 'pui' | 'curcan' | 'porc' | 'vita' | 'miel' | 'organe' | 'peste' | 'fructe_mare';
 
 /** Bucătăria rețetei */
-export type Cuisine = 'ro' | 'eu' | 'it' | 'med' | 'or' | 'as' | 'in' | 'mx' | 'us';
+export type Cuisine = 'ro' | 'eu' | 'it' | 'med' | 'or' | 'as' | 'in' | 'mx' | 'us' | 'fr' | 'es' | 'gr' | 'hu' | 'de' | 'tr' | 'ru' | 'uk';
 
 export interface Ingredient {
   /** de bază (ulei, orez, făină…): presupun că le ai, dacă nu spui altfel */
@@ -92,10 +92,22 @@ export interface Recipe {
   credit?: string;
   /** cât de familiară e pentru cineva din România, 0–1 (lipsă = după bucătărie) */
   familiar?: number;
+  /** video-ul rețetei pe YouTube (id-ul de 11 caractere); imaginea lui ține loc de poză */
+  video?: string;
+  /** de unde e rețeta (ingredientele); pașii din aplicație sunt rezumați, rețeta completă e la sursă */
+  source?: { name: string; url: string };
   /** rețetă adăugată de utilizator */
   custom?: boolean;
   /** cale locală către poza făcută de utilizator */
   photo?: string;
+  /** cine a făcut rețeta (rețetele tale și cele primite) */
+  author?: string;
+  /** ștearsă de tine, dar păstrată pentru mesele din planurile în care a fost (nu mai apare nicăieri) */
+  hidden?: boolean;
+  /** id-ul rețetei publicate la „Rețete de la alții” (dacă ai publicat-o) */
+  publicId?: string;
+  /** pentru ce moment al zilei e (rețetele tale): mic dejun, prânz, cină, gustare, desert */
+  moments?: ('mic_dejun' | 'pranz' | 'cina' | 'gustare' | 'desert')[];
 }
 
 /** ce nu mănânci (preferință, nu alergie) */
@@ -147,12 +159,19 @@ export interface Member {
   highProtein?: boolean;
   /** ajustare manuală din urmărirea greutății */
   kcalAdjust: number;
+  /** mesele la care nu e acasă (mănâncă la serviciu, la școală): planul nu-i pune porție */
+  away?: Slot[];
 }
 
 export type Slot = 'mic_dejun' | 'gustare1' | 'pranz' | 'gustare2' | 'cina';
 
 export type FastPref = 'niciunul' | 'miercuri_vineri' | 'posturile_mari' | 'toate';
 export type FastLevel = 'none' | 'no_meat' | 'fish_ok' | 'strict';
+
+export type MealStyle = 'acasa' | 'variat' | 'usor';
+/** cât de des același fel: proaspăt = fiecare masă alt fel; mare = cel mult de 2 ori… */
+export type Variety = 'proaspat' | 'mare' | 'echilibrat' | 'rar';
+export type SlotPref = 'orice' | 'ciorba' | 'fel' | 'usor';
 
 export interface Settings {
   equipment: Equipment[];
@@ -167,7 +186,16 @@ export interface Settings {
   fasting: FastPref;
   fishOnDispensation: boolean;
   /** cât de des accepți același fel: mare = maxim 2 mese, echilibrat = 3, rar = gătești mult odată */
-  variety?: 'mare' | 'echilibrat' | 'rar';
+  variety?: Variety;
+  /** felurile laborioase (sarmale, musaca, lasagna, colțunași): doar în weekend (implicit), oricând sau deloc */
+  effort?: 'weekend' | 'oricand' | 'simplu';
+  /** câte zile mănânci din aceeași oală de ciorbă: 1 = o dată și gata; implicit 2 */
+  soupDays?: 1 | 2 | 3;
+  /** ce vrei la o anumită masă (de ex. la prânz ciorbă, seara ceva ușor); lipsă = orice */
+  slotPrefs?: Partial<Record<Slot, SlotPref>>;
+  /** cum mâncați: „acasa” = ca acasă (ciorbă la prânz, carne cu garnitură seara, rețete românești),
+   *  „variat” = bucătării din toată lumea, „usor” = mese mai ușoare (supe, salate, carne slabă cu legume) */
+  mealStyle?: MealStyle;
   /** cât de des carne la mesele principale */
   meatStyle?: 'des' | 'echilibrat' | 'rar';
   /** bucătării preferate (+1) sau evitate (-1) */
@@ -262,6 +290,8 @@ export interface WeekPlan {
   skipped?: string[];
   /** mesele fixate cu lacătul („zi|masă”) */
   locked?: string[];
+  /** când a fost bifat sau debifat ultima oară fiecare produs de pe listă (pentru familia pe mai multe telefoane) */
+  shopAt?: Record<string, number>;
 }
 
 export interface PantryItem { id: string; ingId: string; g: number; expiresISO: string }
@@ -280,6 +310,13 @@ export interface FoodLogEntry {
 }
 
 /** o cumpărătură (din bon, din listă sau scrisă de mână) */
-export interface SpendEntry { id: string; dateISO: string; store: StoreId; amount: number; source: 'bon' | 'lista' | 'manual'; note?: string }
+export interface SpendEntry {
+  id: string; dateISO: string; store: StoreId; amount: number; source: 'bon' | 'lista' | 'manual'; note?: string;
+  /** din `amount`, cât n-a fost mâncare (detergent, hârtie, vase…), de pe bon */
+  nonFood?: number;
+}
+
+/** cât s-a dat pe mâncare dintr-o cheltuială (fără ce nu se mănâncă) */
+export const foodSpent = (e: Pick<SpendEntry, 'amount' | 'nonFood'>) => Math.max(0, e.amount - (e.nonFood ?? 0));
 
 export interface WeightEntry { dateISO: string; kg: number; memberId?: string }

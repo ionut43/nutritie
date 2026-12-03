@@ -26,6 +26,7 @@ FOOD = [
     'a photo of food on a plate', 'a photo of a meal', 'a close-up photo of a dish of food', 'a bowl of soup',
     'a photo of fruit', 'a photo of a snack', 'a photo of a drink in a glass', 'a sandwich', 'a plate of pasta',
     'a photo of dessert', 'a photo of vegetables', 'a photo of meat on a plate', 'food in a takeaway box',
+    'a photo of candy and sweets', 'a bag of snacks or candy', 'a cup of coffee',
 ]
 NOT = [
     'a screenshot of a phone chat conversation', 'a screenshot of an app', 'a screenshot of text messages', 'a document with text',

@@ -24,28 +24,43 @@ const PIECES: Record<string, number> = { 'g:g_mici': 4, 'g:g_nuggets': 6, 'g:g_a
 const stems = (w: string) => [w, w.replace(/(urile|ului|ele|ile|uri|lor|ii|ul|le|i|e|a)$/, '')].filter((x, i, a) => x.length >= 3 && a.indexOf(x) === i);
 
 function bestMatch(words: string[]): FoodItem | undefined {
-  // încerc tot textul, apoi tot mai puține cuvinte de la sfârșit, apoi fiecare cuvânt
+  // încerc tot textul, apoi tot mai puține cuvinte de la sfârșit, apoi fiecare cuvânt la forma de bază.
+  // „2 covrigi” e un covrig, nu rețeta „Covrigi pufoși cu unt”: alimentele simple au întâietate față de rețete
+  let recipe: FoodItem | undefined;
   for (let n = words.length; n >= 1; n--) {
     const hit = searchFoods(words.slice(0, n).join(' '), 1)[0];
-    if (hit) return hit;
+    if (hit && !hit.ref.startsWith('r:')) return hit;
+    recipe ??= hit;
   }
   for (const w of words) {
     for (const x of stems(w)) {
       const hit = searchFoods(x, 1)[0];
-      if (hit) return hit;
+      if (hit && !hit.ref.startsWith('r:')) return hit;
+      recipe ??= hit;
     }
   }
-  return undefined;
+  return recipe;
 }
 
 export function parseMealText(text: string): ParsedFood[] {
-  const parts = norm(text).split(/\s*(?:,|\+|;|\bsi\b|\bplus\b|\bapoi\b)\s*/).filter((p) => p.length > 1);
+  const parts = norm(text).split(/\s*(?:(?<!\d),|,(?!\d)|\+|;|\bsi\b|\bplus\b|\bapoi\b)\s*/).filter((p) => p.length > 1);
   const out: ParsedFood[] = [];
   for (const part of parts) {
     let q = 1;
     let size = 1;
+    let grams: number | undefined;
     const words: string[] = [];
-    for (const w of part.split(/\s+/)) {
+    // „500 g de pui”, „300g pui”, „0,5 l lapte”, „1 kg cartofi”: cantitatea în grame (cel mult 3 kg, peste e o greșeală de scris)
+    const unitRx = /^(\d+(?:[.,]\d+)?)\s*(g|gr|grame|gram|kg|kile|kilograme|ml|l|litri|litru)$/;
+    const toks = part.replace(/(\d)\s+(g|gr|grame|gram|kg|kile|kilograme|ml|l|litri|litru)\b/g, '$1$2').split(/\s+/);
+    for (const w of toks) {
+      const u = unitRx.exec(w);
+      if (u && !words.length) {
+        const v = Number(u[1].replace(',', '.'));
+        const g = /^k/.test(u[2]) || /^l/.test(u[2]) ? v * 1000 : v;
+        if (g > 0) grams = Math.min(3000, g);
+        continue;
+      }
       const num = Number(w.replace(',', '.'));
       if (!Number.isNaN(num) && num > 0 && num < 50 && !words.length) { q = num; continue; }
       if (QTY[w] !== undefined && !words.length) { q = QTY[w]; continue; }
@@ -58,7 +73,9 @@ export function parseMealText(text: string): ParsedFood[] {
     const item = bestMatch(words);
     if (!item) continue;
     const per = PIECES[item.ref];
-    const amount = item.per === 'portie' ? (per ? q / per : q) * size : (item.piece ? item.piece * q : item.amount * q) * size;
+    const amount = grams !== undefined
+      ? (item.per === 'portie' ? grams / (item.portionG ?? 250) : grams)
+      : item.per === 'portie' ? (per ? q / per : q) * size : (item.piece ? item.piece * q : item.amount * q) * size;
     out.push({ text: part, item, amount, kcal: Math.round(macrosFor(item, amount).kcal) });
   }
   return out;
