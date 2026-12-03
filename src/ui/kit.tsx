@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { ING } from '../data/ingredients';
 import { RECIPE_PHOTO } from '../data/photos';
+import { NO_THUMB } from '../data/curation';
 import type { Aisle, Recipe } from '../logic/types';
 import { tick } from './haptics';
 import { Illo, type IlloName } from './illustrations';
@@ -107,12 +108,24 @@ function seasonal(base: Theme, dark: boolean): Theme {
   return { ...base, primary: p, primarySoft: soft, rim, protein: p, arcMid: base.arcMid, arcGhost: soft, arcPreview: soft };
 }
 
+/** „Tematica Alexia”: sfeclă pe noapte — roz-mov pe fundal închis, mereu (salvată din anotimpul de iarnă) */
+const alexia: Theme = {
+  bg: '#0E1420', card: '#172031', text: '#EEF1F6', muted: '#A39AB4', border: '#2A2740',
+  primary: '#E07AAE', primarySoft: '#3A1D2E', onPrimary: '#1A0E16', rim: '#B85C8A',
+  accent: '#7DBB72', accentSoft: '#1B2E1C', warn: '#E2A84A', warnSoft: '#33291A', danger: '#FF7A63', dangerSoft: '#3A1D19',
+  heat: '#FF7A5E', heatSoft: '#3A1F1A',
+  chip: '#1F2A3F', protein: '#E07AAE', carbs: '#E8C25A', fat: '#FF7A5E', fiber: '#7DBB72', ink: '#EEF1F6',
+  shadow: 'rgba(0,0,0,0.4)',
+  arcMid: '#9C6BC4', arcGhost: '#3A1D2E', arcPreview: '#5E3150', arcTrack: '#1F2A3F',
+};
+
 const THEMES: Record<ThemeId, { light: Theme; dark: Theme }> = {
   email: { light, dark },
   horezu: { light: horezuLight, dark: horezuDark },
   piata: { light: board, dark: board },
   caiet: { light: paperLight, dark: paperDark },
   anotimp: { light: seasonal(light, false), dark: seasonal(dark, true) },
+  alexia: { light: alexia, dark: alexia },
 };
 export const THEME_LIST: { id: ThemeId; name: string; desc: string }[] = [
   { id: 'email', name: 'Oala emailată', desc: 'Cobalt pe alb, curată' },
@@ -120,6 +133,7 @@ export const THEME_LIST: { id: ThemeId; name: string; desc: string }[] = [
   { id: 'piata', name: 'Tablă de piață', desc: 'Verde de tablă, scris de cretă' },
   { id: 'caiet', name: 'Caiet de rețete', desc: 'Hârtie, cerneală, scris de mână' },
   { id: 'anotimp', name: 'Anotimpul', desc: 'Culoarea legumei de sezon' },
+  { id: 'alexia', name: 'Tematica Alexia', desc: 'Roz-mov pe fundal închis' },
 ];
 export const themePreview = (id: ThemeId, darkMode = false) => (darkMode ? THEMES[id].dark : THEMES[id].light);
 export { DISPLAY, DISPLAY_X, setThemeId, themeFont, type ThemeId } from './themeState';
@@ -132,7 +146,7 @@ export function useTheme(): Theme {
 export function useIsDark() {
   const id = useSyncExternalStore(subscribeTheme, getThemeId, getThemeId);
   const scheme = useColorScheme();
-  return id === 'piata' || scheme === 'dark';
+  return id === 'piata' || id === 'alexia' || scheme === 'dark';
 }
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -530,7 +544,7 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   const src = recipe ? (recipe.photo ? { uri: recipe.photo } : RECIPE_PHOTO[recipe.id]) : undefined;
   if (src) return <Image source={src} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
   // rețetele cu video: imaginea video-ului de pe YouTube, ca la un link (se încarcă de pe internet)
-  if (recipe?.video) return <VideoThumb id={recipe.video} big={(typeof w === 'number' ? w : 300) > 160} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
+  if (recipe?.video && !NO_THUMB.has(recipe.id)) return <VideoThumb id={recipe.video} big={(typeof w === 'number' ? w : 300) > 160} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
   // fără poză reală nu inventăm una: o plăcuță tipografică, colorată după felul mâncării
   const tones = [[t.primarySoft, t.primary], [t.accentSoft, t.accent], [t.heatSoft, t.heat], [t.warnSoft, t.warn]];
   const k = recipe ? [...recipe.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % tones.length : 0;

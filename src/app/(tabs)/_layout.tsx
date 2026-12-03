@@ -26,7 +26,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Azi', tabBarIcon: icon('sunny', 'sunny-outline') }} />
-      <Tabs.Screen name="calorii" options={{ title: 'Calorii', tabBarIcon: icon('speedometer', 'speedometer-outline') }} />
+      <Tabs.Screen name="calorii" options={{ href: null }} />
       <Tabs.Screen name="plan" options={{ title: 'Săptămâna', tabBarIcon: icon('calendar', 'calendar-outline') }} />
       <Tabs.Screen name="retete" options={{ title: 'Rețete', tabBarIcon: icon('book', 'book-outline') }} />
       <Tabs.Screen name="lista" options={{ title: 'Acasă', tabBarIcon: icon('home', 'home-outline') }} />

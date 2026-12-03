@@ -6,7 +6,7 @@ import { LEGUME } from './retete/legume';
 import { PESTE_PASTE } from './retete/peste_paste';
 import { PUI } from './retete/pui';
 import { ROMANESTI } from './retete/romanesti';
-import { CUISINE_DEFAULT, CUISINE_FIX, LESS_COMMON_INGREDIENTS, NOT_FAMILIAR, PLAIN_NAME, SIDE_DISH, SPRING_ONLY } from './curation';
+import { BAD_VIDEO, CUISINE_DEFAULT, CUISINE_FIX, LESS_COMMON_INGREDIENTS, NOT_FAMILIAR, PLAIN_NAME, SIDE_DISH, SPRING_ONLY } from './curation';
 import { SIMPLE } from './retete/simple';
 import { EXTRA_CREDIT } from './photos_extra_credit';
 
@@ -55,10 +55,12 @@ function withGarnish(r: Recipe, name: string): string {
 
 const RAW: Recipe[] = [...CARNE, ...PUI, ...PESTE_PASTE, ...LEGUME, ...DIMINEATA_DESERT, ...SIMPLE, ...IMPORTATE, ...ROMANESTI, ...SIDES];
 // numele pe înțeles și cât de cunoscut e felul (vezi curation.ts)
-const BUILT_IN: Recipe[] = RAW.map((r0) => {
+const BUILT_IN: Recipe[] = RAW.map((r00) => {
+  let r0 = r00;
   // bucătăria corectată (vezi CUISINE_FIX): un fel străin de pe un site românesc nu mai trece drept românesc,
   // iar „cât de cunoscut” scade la cel al bucătăriei lui adevărate
   const fix = CUISINE_FIX[r0.id];
+  if (BAD_VIDEO.has(r0.id)) { const { video: _v, ...rest } = r0; r0 = rest as Recipe; }
   const r = fix ? { ...r0, cuisine: fix, familiar: Math.min(r0.familiar ?? 1, CUISINE_DEFAULT[fix] ?? 0.6) } : r0;
   let familiar = r.familiar;
   let rare = false;

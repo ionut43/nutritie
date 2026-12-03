@@ -4,8 +4,8 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
-import { addDays, DAY_NAMES, fromISO, todayISO, toISO, weekdayMon } from '../../logic/dates';
-import { computeTargets } from '../../logic/energy';
+import { addDays, DAY_NAMES, DAY_SHORT, fromISO, todayISO, toISO, weekdayMon } from '../../logic/dates';
+import { computeTargets, dailyBase, exerciseKcal } from '../../logic/energy';
 import { fastInfo } from '../../logic/fasting';
 import { fmtRon, nf } from '../../logic/format';
 import { perServing } from '../../logic/nutrition';
@@ -16,10 +16,10 @@ import { UpdateBanner } from '../../ui/UpdateBanner';
 import { RefitBanner } from '../../ui/RefitBanner';
 import type { FoodLogEntry, Member, PlannedMeal, Slot, WeekPlan } from '../../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../../store/useStore';
-import { Btn, Chip, DISPLAY, DISPLAY_X, FoodImage, Icon, Row, T, useTheme } from '../../ui/kit';
+import { Btn, Chip, DISPLAY, DISPLAY_X, Divider, FoodImage, Icon, IconBtn, Row, T, useTheme } from '../../ui/kit';
 import { MealSheet } from '../../ui/MealSheet';
 import { Avatar } from '../../ui/shared';
-import { MealArc } from '../../ui/MealArc';
+import { MealArc, MiniArc } from '../../ui/MealArc';
 import { MealsPerDay } from '../../ui/forms';
 import { success, tick } from '../../ui/haptics';
 
@@ -59,14 +59,18 @@ export default function Today() {
   };
 
   const today = todayISO();
+  // ziua pe care o privești: azi, sau o zi trecută (săgețile de sus sau săptămâna de jos)
+  const [sel, setSel] = useState(today);
+  const isToday = sel === today;
   const yesterdayISO = toISO(addDays(fromISO(today), -1));
   const myLog = useMemo(() => foodLog.filter((f) => ownedBy(main?.id, mainMemberId, f.memberId)), [foodLog, main?.id, mainMemberId]);
   if (!main) return null;
 
   const now = new Date();
   const tg = computeTargets(main);
-  const log = myLog.filter((f) => f.dateISO === today);
-  const found = planForDate(plans, today);
+  const log = myLog.filter((f) => f.dateISO === sel);
+  const found = planForDate(plans, sel);
+  const selDate = fromISO(sel);
   const plan = found?.plan;
   const day = found?.day ?? -1;
   const fi = fastInfo(now, settings.fasting, settings.fishOnDispensation);
@@ -119,8 +123,20 @@ export default function Today() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 90, gap: 22 }} showsVerticalScrollIndicator={false}>
         <Row style={{ justifyContent: 'space-between' }}>
           <View style={{ gap: 2 }}>
-            <T v="small">{DAY_NAMES[weekdayMon(now)]}, {now.getDate()} {MONTHS[now.getMonth()]}</T>
-            <T v="h1" style={{ fontFamily: DISPLAY_X }}>{main.name.trim() ? `Bună, ${main.name.trim().split(' ')[0]}` : 'Bună!'}</T>
+            <Row gap={2}>
+              <Pressable onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={8} accessibilityLabel="Ziua de dinainte" style={{ paddingRight: 4 }}>
+                <Icon name="chevron-back" size={16} color={t.muted} />
+              </Pressable>
+              <T v="small">{DAY_NAMES[weekdayMon(selDate)]}, {selDate.getDate()} {MONTHS[selDate.getMonth()]}</T>
+              {!isToday && (
+                <Pressable onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={8} accessibilityLabel="Ziua următoare" style={{ paddingLeft: 4 }}>
+                  <Icon name="chevron-forward" size={16} color={t.muted} />
+                </Pressable>
+              )}
+            </Row>
+            {isToday
+              ? <T v="h1" style={{ fontFamily: DISPLAY_X }}>{main.name.trim() ? `Bună, ${main.name.trim().split(' ')[0]}` : 'Bună!'}</T>
+              : <Pressable onPress={() => setSel(today)} accessibilityRole="button"><T v="h1" style={{ fontFamily: DISPLAY_X }}>{sel === yesterdayISO ? 'Ieri' : `${DAY_SHORT[weekdayMon(selDate)]} ${selDate.getDate()}`} <T v="small" color={t.primary}>înapoi la azi</T></T></Pressable>}
           </View>
           <Pressable onPress={() => router.push('/profil')} accessibilityLabel="Profilul și setările" hitSlop={10}>
             <Avatar name={main.name} color={t.primary} size={40} />
@@ -137,21 +153,21 @@ export default function Today() {
             onUpcoming={(i) => todo[i] && check(todo[i])}
             onPiece={(i) => { const e = pieces[i].entry; if (e.planId && e.mealKey && plan) { const r = rows.find((x) => x.kind === 'plan' && eatenKey(main.id, x.meal.day, x.meal.slot) === e.mealKey); if (r && r.kind === 'plan') setOpen({ plan, meal: r.meal }); } }} />
           <Row gap={18} style={{ alignSelf: 'stretch', justifyContent: 'center' }}>
-            <MacroBar label="Proteine" value={log.reduce((a, f) => a + f.p, 0)} max={tg.protein} color={t.primary} />
-            <MacroBar label="Carbohidrați" value={log.reduce((a, f) => a + f.c, 0)} max={tg.carbs} color={t.arcMid} />
-            <MacroBar label="Grăsimi" value={log.reduce((a, f) => a + f.f, 0)} max={tg.fat} color={t.warn} />
+            <MacroBar label="Proteine" value={log.reduce((a, f) => a + f.p, 0)} max={tg.protein} color={t.protein} />
+            <MacroBar label="Carbohidrați" value={log.reduce((a, f) => a + f.c, 0)} max={tg.carbs} color={t.carbs} />
+            <MacroBar label="Grăsimi" value={log.reduce((a, f) => a + f.f, 0)} max={tg.fat} color={t.fat} />
           </Row>
-          <Pressable onPress={() => router.push('/adauga')} accessibilityRole="button"
+          <Pressable onPress={() => router.push(isToday ? '/adauga' : { pathname: '/adauga', params: { date: sel } })} accessibilityRole="button"
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 12, paddingRight: 18, borderRadius: 22,
               backgroundColor: t.primary, borderBottomWidth: 3, borderBottomColor: t.rim, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
             <Icon name="add" color={t.onPrimary} size={22} />
-            <T color={t.onPrimary} style={{ fontFamily: DISPLAY, fontSize: 16 }}>Adaugă o masă</T>
+            <T color={t.onPrimary} style={{ fontFamily: DISPLAY, fontSize: 16 }}>{isToday ? 'Adaugă o masă' : 'Adaugă o masă în ziua asta'}</T>
           </Pressable>
           {todo.length > 0 && <T v="small" color={t.muted} style={{ textAlign: 'center' }}>Ai mâncat? Atinge poza cu „+” de pe arc.</T>}
-          {postOn && fi.level !== 'none' && <T v="small" color={t.accent}>{fi.reason}</T>}
+          {isToday && postOn && fi.level !== 'none' && <T v="small" color={t.accent}>{fi.reason}</T>}
         </View>
 
-        {pendingY.length > 0 && (
+        {isToday && pendingY.length > 0 && (
           <View style={[st.card, { borderColor: t.border, backgroundColor: t.card }]}>
             <T v="h3">Ieri: ai mâncat ce era în plan?</T>
             <T v="small">{pendingY.map((m) => RECIPE[m.recipeId]?.name.toLowerCase()).filter(Boolean).join(', ')}</T>
@@ -163,7 +179,7 @@ export default function Today() {
           </View>
         )}
 
-        {!settings.slotsAsked && (
+        {isToday && !settings.slotsAsked && (
           <View style={[st.card, { borderColor: t.border, backgroundColor: t.card }]}>
             <T v="h3">Câte mese mănânci pe zi?</T>
             <T v="small">Alege câte mănânci de fapt și potrivesc planul pe loc, cu tot cu porții și listă.</T>
@@ -171,18 +187,18 @@ export default function Today() {
           </View>
         )}
 
-        {showRecap && (
+        {isToday && showRecap && (
           <Pressable onPress={() => router.push('/recap')} style={[st.banner, { backgroundColor: t.primarySoft }]}>
             <T v="h3" color={t.primary} style={{ flex: 1 }}>Săptămâna trecută, pe scurt</T>
             <Icon name="chevron-forward" color={t.primary} />
           </Pressable>
         )}
 
-        {!plan && <StartCard onSwipe={() => router.push('/bucatarii')} />}
+        {isToday && !plan && <StartCard onSwipe={() => router.push('/bucatarii')} />}
 
         {plan && rows.length > 0 && (
           <View style={{ gap: 10 }}>
-            <T v="h3">Mesele de azi</T>
+            <T v="h3">{isToday ? 'Mesele de azi' : 'Mesele zilei'}</T>
             {rows.map((r) => r.kind === 'plan'
               ? <MealCard key={`p${r.meal.slot}`} row={r} next={r === next} mainId={main.id} plan={plan}
                   cooking={cookToday.some((c) => c.id === r.meal.sessionId)} onCheck={() => check(r)} onOpen={() => setOpen({ plan, meal: r.meal })} />
@@ -190,7 +206,7 @@ export default function Today() {
           </View>
         )}
 
-        {cookToday.map((s) => {
+        {isToday && cookToday.map((s) => {
           const r = RECIPE[s.recipeId];
           if (!r || !plan) return null;
           return (
@@ -203,7 +219,7 @@ export default function Today() {
           );
         })}
 
-        {needNext && (
+        {isToday && needNext && (
           <Pressable onPress={() => router.push({ pathname: '/bucatarii', params: { start: nextMonday } })} style={[st.banner, { backgroundColor: t.primarySoft }]}>
             <View style={{ flex: 1 }}>
               <T v="h3" color={t.primary}>Ce mănânci săptămâna viitoare?</T>
@@ -213,7 +229,10 @@ export default function Today() {
           </Pressable>
         )}
 
-        {pantryOn && expiring.length > 0 && (
+        <WeekStrip log={myLog} target={tg.kcal} sel={sel} today={today} onPick={setSel} />
+        <TargetCard main={main} log={log} />
+
+        {isToday && pantryOn && expiring.length > 0 && (
           <Pressable onPress={() => router.push({ pathname: '/lista', params: { tab: 'camara' } })} style={[st.banner, { backgroundColor: t.warnSoft }]}>
             <T v="small" color={t.text} style={{ flex: 1 }}>
               Se strică în curând: {expiring.slice(0, 3).map((p) => ING[p.ingId]?.name.toLowerCase()).join(', ')}{expiring.length > 3 ? ' și altele' : ''}.
@@ -271,6 +290,107 @@ function FamilyDay({ plan, day, members, onOpen }: { plan: WeekPlan; day: number
         </View>
       )}
     </View>
+  );
+}
+
+/** săptămâna ca șapte semicercuri mici: atingi o zi și o vezi sus, cu mesele ei */
+function WeekStrip({ log, target, sel, today, onPick }: { log: FoodLogEntry[]; target: number; sel: string; today: string; onPick: (iso: string) => void }) {
+  const t = useTheme();
+  const monday = addDays(fromISO(sel), -weekdayMon(fromISO(sel)));
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const iso = toISO(addDays(monday, i));
+    return { iso, kcal: log.filter((f) => f.dateISO === iso).reduce((a, f) => a + f.kcal, 0) };
+  });
+  const past = week.filter((w) => w.iso < today && w.kcal > 0);
+  const avg = past.length ? Math.round(past.reduce((a, w) => a + w.kcal, 0) / past.length) : 0;
+  const overDays = past.filter((w) => w.kcal > target * 1.05).length;
+  return (
+    <View style={{ gap: 10 }}>
+      <T v="h3">Săptămâna</T>
+      <Row style={{ backgroundColor: t.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border, paddingVertical: 12, paddingHorizontal: 6, justifyContent: 'space-between' }}>
+        {week.map((w, i) => {
+          const future = w.iso > today;
+          const over = w.kcal > target * 1.05;
+          const on = w.iso === sel;
+          return (
+            <Pressable key={w.iso} disabled={future} onPress={() => { tick(); onPick(w.iso); }} accessibilityRole="button" accessibilityLabel={`${DAY_NAMES[i]}, ${Math.round(w.kcal)} kcal`}
+              style={{ flex: 1, alignItems: 'center', gap: 4, minHeight: 44 }}>
+              <MiniArc value={w.kcal} max={target} size={40} stroke={5} color={over ? t.warn : on ? t.primary : t.arcMid} dashed={future} />
+              <T style={{ fontSize: 13, fontFamily: on ? DISPLAY_X : undefined }} color={on ? t.primary : t.muted}>{DAY_SHORT[i].slice(0, 1)}</T>
+              <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: on ? t.primary : 'transparent' }} />
+            </Pressable>
+          );
+        })}
+      </Row>
+      {past.length > 0 && (
+        <T v="small">În medie {avg.toLocaleString('ro-RO')} kcal pe zi.{overDays ? ` Peste țintă ${overDays === 1 ? 'într-o zi' : `în ${overDays} zile`}.` : ' Nicio zi peste țintă.'}</T>
+      )}
+    </View>
+  );
+}
+
+/** ținta pe zi: cât arzi, cât mănânci, de unde vine cifra și restul (fibre, sare, zahăr) — strânsă, se deschide la atingere */
+function TargetCard({ main, log }: { main: Member; log: FoodLogEntry[] }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const tg = computeTargets(main);
+  const sum = log.reduce((a, f) => ({ kcal: a.kcal + f.kcal, fib: a.fib + (f.fib ?? 0), sug: a.sug + (f.sug ?? 0), salt: a.salt + (f.salt ?? 0) }), { kcal: 0, fib: 0, sug: 0, salt: 0 });
+  const move = main.job ? Math.round(tg.bmr * (dailyBase(main) - 1)) : tg.tdee - tg.bmr;
+  const sport = main.job ? Math.round(exerciseKcal(main)) : 0;
+  const diff = tg.kcal - tg.tdee;
+  const hair = StyleSheet.hairlineWidth * 2;
+  return (
+    <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }}
+      style={{ backgroundColor: t.card, borderRadius: 18, borderWidth: hair, borderColor: t.border, padding: 14, gap: 12 }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T v="h3">Ținta ta</T>
+        <Row gap={6}>
+          <T v="small">{open ? 'Mai puțin' : 'De unde vine ținta'}</T>
+          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={t.muted} />
+        </Row>
+      </Row>
+      <Row>
+        <Stat label="ținta pe zi" value={tg.kcal} />
+        <View style={{ width: hair, alignSelf: 'stretch', backgroundColor: t.border }} />
+        <Stat label="ai mâncat" value={Math.round(sum.kcal)} color={t.primary} />
+        <View style={{ width: hair, alignSelf: 'stretch', backgroundColor: t.border }} />
+        <Stat label="arzi pe zi" value={tg.tdee} />
+      </Row>
+      <T v="small">Fibre {Math.round(sum.fib)} din {tg.fiber} g, sare {nf(sum.salt)} din maximum {tg.saltMax} g, zaharuri {Math.round(sum.sug)} g.</T>
+      {open && (
+        <View style={{ gap: 8 }}>
+          <Divider />
+          <Line label="Metabolism (corpul în repaus)" value={tg.bmr} />
+          <Line label="Mișcarea de zi cu zi" value={move} />
+          {sport > 0 && <Line label="Sport, în medie pe zi" value={sport} />}
+          <Divider />
+          <Line label="Arzi într-o zi" value={tg.tdee} bold />
+          {diff !== 0 && <Line label={diff < 0 ? 'Deficit, ca să slăbești' : 'Surplus, ca să crești'} value={diff} sign />}
+          <Line label="Ținta ta" value={tg.kcal} bold color={t.primary} />
+          {diff < 0 && <T v="small">Un deficit de {Math.abs(diff)} kcal pe zi înseamnă cam {nf(Math.abs(diff) * 7 / 7700)} kg pe săptămână.</T>}
+          <T v="small">Calculat pentru {main.sex === 'm' ? 'bărbat' : 'femeie'}, {tg.age} ani, {main.heightCm} cm, {nf(main.weightKg)} kg, cu formula {tg.method}.</T>
+          {tg.warnings.map((w) => <T key={w} v="small" color={t.danger}>{w}</T>)}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <T v="h2" color={color} style={{ fontVariant: ['tabular-nums'] }}>{value.toLocaleString('ro-RO')}</T>
+      <T v="small">{label}</T>
+    </View>
+  );
+}
+
+function Line({ label, value, bold, sign, color }: { label: string; value: number; bold?: boolean; sign?: boolean; color?: string }) {
+  return (
+    <Row style={{ justifyContent: 'space-between' }}>
+      <T color={color} style={bold ? { fontFamily: DISPLAY } : undefined}>{label}</T>
+      <T color={color} style={{ fontFamily: bold ? DISPLAY : undefined, fontVariant: ['tabular-nums'] }}>{sign && value > 0 ? '+' : ''}{value.toLocaleString('ro-RO')} kcal</T>
+    </Row>
   );
 }
 

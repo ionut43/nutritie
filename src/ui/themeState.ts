@@ -2,7 +2,7 @@
  * Tema aleasă (fără dependențe de React Native, ca să o poată schimba și magazinul de date).
  * Fontul titlurilor e o legătură ES: când se schimbă tema, toți cei care îl importă îl văd nou.
  */
-export type ThemeId = 'email' | 'horezu' | 'piata' | 'caiet' | 'anotimp';
+export type ThemeId = 'email' | 'horezu' | 'piata' | 'caiet' | 'anotimp' | 'alexia';
 
 const FONTS: Record<ThemeId, [string, string]> = {
   email: ['Bricolage-700', 'Bricolage-800'],
@@ -10,6 +10,7 @@ const FONTS: Record<ThemeId, [string, string]> = {
   piata: ['CabinSketch-700', 'CabinSketch-700'],
   caiet: ['Kalam-700', 'Kalam-700'],
   anotimp: ['Bricolage-700', 'Bricolage-800'],
+  alexia: ['Bricolage-700', 'Bricolage-800'],
 };
 
 export let DISPLAY = 'Bricolage-700';

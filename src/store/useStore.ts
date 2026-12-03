@@ -471,11 +471,13 @@ export const useStore = create<State>()(
           // „Alt plan” pentru aceeași săptămână: alte feluri decât cele de acum (în afară de ce ai ales sau fixat tu)
           const keep = new Set([...(picks?.wanted ?? []), ...(picks?.locked ?? []).map((l) => l.recipeId)]);
           const current = Object.values(get().plans).find((p) => p.startISO === startISO);
-          const previousRecipeIds = current ? [...new Set(current.meals.map((m) => m.recipeId))].filter((id) => !keep.has(id)) : [];
+          // tot ce ai văzut deja pentru săptămâna asta (nu doar planul de acum), ca „Alt plan” să nu sară între aceleași două
+          const previousRecipeIds = current ? [...new Set([...current.meals.map((m) => m.recipeId), ...(current.seenBefore ?? [])])].filter((id) => !keep.has(id)).slice(0, 30) : [];
           const plan = {
             ...generatePlan({ ...get().planInput(startISO, household, seed, store), previousRecipeIds, wanted: picks?.wanted, skipped: picks?.skipped, weekCuisines: picks?.cuisines, locked: picks?.locked }),
             wanted: picks?.wanted, cuisines: picks?.cuisines,
             locked: picks?.locked?.map((l) => `${l.day}|${l.slot}`),
+            seenBefore: previousRecipeIds.length ? previousRecipeIds : undefined,
           };
           if (picks?.cuisines?.length) set((s) => ({ settings: { ...s.settings, lastWeekCuisines: picks.cuisines } }));
           set((s) => {
