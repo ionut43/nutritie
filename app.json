@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Cookday",
+    "name": "Nam-nam",
     "slug": "nutritie",
     "version": "1.4.0",
     "orientation": "portrait",
@@ -11,6 +11,11 @@
       "bundleIdentifier": "ro.cosmin.nutritie",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
       }
     },
     "android": {

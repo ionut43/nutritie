@@ -25,8 +25,8 @@ async function register(): Promise<boolean> {
   const cred = (await navigator.credentials.create({
     publicKey: {
       challenge: rnd(32),
-      rp: { name: 'Cookday' },
-      user: { id: rnd(16), name: 'nutritie', displayName: 'Cookday' },
+      rp: { name: 'Nam-nam' },
+      user: { id: rnd(16), name: 'nutritie', displayName: 'Nam-nam' },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60_000,
