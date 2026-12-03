@@ -51,9 +51,12 @@ for r in data['recipes']:
     ids.append(r['id'])
     T.append(text(f"a photo of {r['en']}, a type of food"))
     I.append(image(os.path.join(ROOT, 'assets', 'food', 'r', r['id'] + ('.webp' if os.path.exists(os.path.join(ROOT, 'assets', 'food', 'r', r['id'] + '.webp')) else '.jpg'))) if r.get('img') else np.zeros(512, np.float32))
+# alimentele simple (un fruct, jeleuri, o cafea): media mai multor formulări, ca să nu depindă de un singur cuvânt
 for g in data['generic']:
     ids.append(g['id'])
-    T.append(text(g['en'] + ', a type of food'))
+    en = g['en'][11:] if g['en'].startswith('a photo of ') else g['en']
+    e = sum(text(t) for t in (en + ', a type of food', 'a photo of ' + en, 'a close-up photo of ' + en))
+    T.append(e / np.linalg.norm(e))
     I.append(np.zeros(512, np.float32))
 
 

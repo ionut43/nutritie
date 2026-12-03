@@ -12,11 +12,31 @@ export interface ReceiptItem {
   grams?: number;
   /** ingredientul propus */
   ingId?: string;
+  /** ce fel de produs e: mâncare (în cămară), altă mâncare/băutură (dulciuri, suc) sau nu e mâncare (detergent, hârtie, vase) */
+  kind: ItemKind;
+}
+
+export type ItemKind = 'aliment' | 'altele' | 'nealimentar';
+
+/*
+ * Pe același bon sunt și lucruri care nu se mănâncă: ele nu intră în cămară și nu se socotesc la mâncare.
+ * Cuvintele sunt cele de pe bonurile din România (prescurtate cum le scriu casele de marcat).
+ */
+const NON_FOOD = /(DETERG|ARIEL|PERSIL|\bDERO\b|BONUX|\bDASH\b|\bTIDE\b|BALSAM.*RUF|LENOR|COCCOLINO|SILAN|CALGON|VANISH|FAIRY|\bPUR\b.*(VASE|BALSAM|GEL)|\bJAR\b.*VASE|PRONTO|DOMESTOS|CIF\b|MR\.? ?PROPER|\bCLOR|INALBITOR|ODORIZ|SPRAY.*(CASA|MOBIL|GEAM|INSECT|PARFUM|CAMERA)|INSECTIC|HARTIE.*(IGIEN|COPT)|H\.? ?IGIEN|PROSOP.*HART|ROLA.*HART|SERVET|BATISTE|SAPUN|SAMPON|SHAMPOO|GEL.*DUS|DEODOR|ANTIPERSP|PASTA.*DINTI|PERIUT|COLGATE|BLEND-?A|SENSODYNE|SCUTEC|PAMPERS|HUGGIES|ABSORB|TAMPOAN|ALWAYS|DISCHETE|BETISOARE|LAME|GILLETTE|SPUMA.*RAS|CREMA.*(MAINI|FATA|CORP)|BURETE|LAVET|MOP|\bMATURA\b|SACI?\b.*(MENAJ|GUNOI)|SAC.*GUNOI|PUNGA|SACOSA|FOLIE.*(ALIM|ALUMIN)|CASOLET|PAHAR.*PLAST|FARFURI.*(UNIC|CARTON|PLAST)|TACAMURI|BATERI|ACUMULATOR|\bBEC\b|LUMANAR|CHIBRIT|BRICHET|TIGARI|TIGARETE|\bIQOS|HEETS|TERREA|NISIP.*PISIC|ASTERNUT|HRANA.*(PISIC|CAINI|CAINE)|WHISKAS|PEDIGREE|FRISKIES|PURINA|FELIX|SHEBA|ROYAL CANIN|OALA|TIGAIE|CRATITA|CUTIT|SPATULA|POLONIC|RAZATOARE|CASEROL|RECIPIENT|CUTIE.*DEPOZ|GARANTIE|SGR|AMBALAJ)/;
+/** băuturi: sunt mâncare, dar nu ingrediente („SUC PORTOCALE” nu e portocale) */
+const DRINK = /(\bSUC\b|NECTAR|\bAPA\b|AQUA|BORSEC|DORNA|COLA\b|PEPSI|FANTA|SPRITE|SCHWEPPES|ENERGIZ|RED ?BULL|\bBERE\b|\bVIN\b|CAFEA|ESPRESSO|NESCAFE|\bCEAI\b|LIMONAD|SMOOTHIE)/;
+
+export function itemKind(name: string, ingId?: string): ItemKind {
+  const n = norm(name);
+  if (NON_FOOD.test(n)) return 'nealimentar';
+  // ce nu e ingredient de gătit dar nici detergent (dulciuri, suc, cafea, salam): tot mâncare, doar că nu intră în cămară
+  return ingId ? 'aliment' : 'altele';
 }
 
 const PRICE_END = /(-?\d{1,4}[.,]\d{2})\s*[A-Z]?\s*$/;
 const QTY = /(?:^|\s)(\d{1,3}(?:[.,]\d{1,3})?)\s*(BUC|BC|KG|KGM)?\s*[X*]\s*(\d{1,4}[.,]\d{2})/;
-const SKIP = /(TOTAL|SUBTOTAL|TVA|CARD|NUMERAR|CASH|REST\b|BON FISCAL|C\.?I\.?F|COD FISCAL|NR\.?\s*BON|PLATA|DATA|ORA|CASIER|CASA|MULTUMIM|PUNCTE|SUMA|ACHITAT|VISA|MASTERCARD|LEI\s*$)/;
+// cuvinte întregi: „BRANZA DE CASA”, „FLORA” sau „PORTOCALE” sunt produse, nu „CASA 2”, „ORA 12:30”
+const SKIP = /\b(TOTAL|SUBTOTAL|TVA|CARD|NUMERAR|CASH|REST|BON FISCAL|C\.?I\.?F|COD FISCAL|NR\.?\s*BON|PLATA|DATA|ORA|CASIER|CASA\s*(?:NR|\d)|MULTUMIM|PUNCTE|SUMA|ACHITAT|VISA|MASTERCARD)\b|\bLEI\s*$/;
 
 /** denumiri de pe bonuri → ingredient (ordinea contează: întâi cele mai specifice) */
 const MAP: [RegExp, string][] = [
@@ -28,10 +48,10 @@ const MAP: [RegExp, string][] = [
   [/SOMON/, 'somon'], [/PASTRAV/, 'pastrav'], [/MACROU|SCRUMBIE/, 'macrou'], [/\bCOD\b|MERLUCIU|HEK|PANGASIUS/, 'cod'],
   [/CREVETI/, 'creveti'], [/SARDIN/, 'sardine'], [/\bTON\b/, 'ton'],
   [/\bOUA\b|\bOUE\b|OUA /, 'oua'], [/(LAPTE|BAUTURA).*(SOIA|SOYA)/, 'lapte_soia'], [/KEFIR|\bSANA\b|LAPTE BATUT/, 'kefir'],
-  [/IAURT.*GREC|GREEK/, 'iaurt_grec'], [/IAURT/, 'iaurt'], [/BR.*VACI/, 'branza_vaci'], [/RICOTTA/, 'ricotta'],
+  [/IAURT.*GREC|GREEK/, 'iaurt_grec'], [/IAURT/, 'iaurt'], [/BR.*VACI|BRANZA (DE )?CASA|BRANZA PROASPATA/, 'branza_vaci'], [/RICOTTA/, 'ricotta'],
   [/CREMA.*BRANZ|PHILADELPHIA|CREMA DE BR/, 'crema_branza'], [/TELEMEA|\bFETA\b/, 'telemea'],
   [/MOZZARELLA/, 'mozzarella'], [/PARMEZAN|PARMIGIANO|GRANA/, 'parmezan'], [/CASCAVAL|GOUDA|EDAM|CHEDDAR|SVAIT/, 'cascaval'],
-  [/SMANTANA/, 'smantana'], [/\bUNT\b/, 'unt'], [/LAPTE/, 'lapte'], [/TOFU/, 'tofu'],
+  [/SMANTANA/, 'smantana'], [/\bUNT\b|MARGARIN|\bFLORA\b|\bRAMA\b/, 'unt'], [/LAPTE/, 'lapte'], [/TOFU/, 'tofu'],
   [/ULEI.*MASLIN|OLIVE/, 'ulei_masline'], [/ULEI/, 'ulei'], [/FAINA/, 'faina'], [/OREZ/, 'orez'],
   [/PASTE|SPAGHET|PENNE|FUSILLI|TAGLIATELL|MACAROANE|FARFALLE|LASAGN/, 'paste'], [/OVAZ/, 'ovaz'], [/MALAI|MAMALIG/, 'malai'],
   [/BULGUR/, 'bulgur'], [/CUSCUS|COUSCOUS/, 'cuscus'], [/QUINOA/, 'quinoa'], [/HRISCA/, 'hrisca'], [/\bGRIS\b/, 'gris'], [/PESMET/, 'pesmet'],
@@ -72,13 +92,18 @@ function gramsFromName(n: string): number | undefined {
 export function parseReceipt(rows: string[]): ReceiptItem[] {
   const items: ReceiptItem[] = [];
   let pending: { qty: number; unit?: 'buc' | 'kg'; unitPrice: number } | null = null;
-  const finish = (it: ReceiptItem) => {
-    it.ingId = matchIngredient(it.name);
+  // OCR-ul desparte des coloanele: numele pe un rând, „2 x 6,49” pe următorul, totalul pe încă unul
+  let nameOnly: string | null = null;
+  let skipPrice: number | null = null;
+  const finish = (it: Omit<ReceiptItem, 'kind'> & { kind?: ItemKind }) => {
+    const nonFood = NON_FOOD.test(norm(it.name));
+    it.ingId = nonFood || (DRINK.test(norm(it.name)) && !/OTET/.test(norm(it.name))) ? undefined : matchIngredient(it.name);
+    it.kind = itemKind(it.name, it.ingId);
     const inName = gramsFromName(it.name);
     if (it.unit === 'kg' && it.qty) it.grams = Math.round(it.qty * 1000);
     else if (inName) it.grams = Math.round(inName * (it.qty ?? 1));
     else if (it.ingId) it.grams = Math.round(ING[it.ingId].pkg * (it.qty ?? 1));
-    items.push(it);
+    items.push(it as ReceiptItem);
   };
   const cleanName = (x: string) => x.replace(/[^A-Z0-9%.,\s-]/g, ' ').replace(/\b\d{5,}\b/g, '').replace(/\s{2,}/g, ' ').trim();
 
@@ -96,7 +121,15 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
       if (/[A-Z]{3,}/.test(before) && !SKIP.test(before)) {
         // totul pe un rând: „PIEPT PUI 0,856 KG X 32,99 28,24 B”
         finish({ raw, name: before, total: tp ? toNum(tp[1]) : Math.round(qty * info.unitPrice * 100) / 100, ...info });
-        pending = null;
+        pending = null; nameOnly = null;
+        continue;
+      }
+      if (nameOnly) {
+        // numele a fost pe rândul de deasupra: „PIEPT PUI” / „0,850 KG x 29,99 25,49”
+        const total = tp ? toNum(tp[1]) : Math.round(qty * info.unitPrice * 100) / 100;
+        finish({ raw, name: nameOnly, total, ...info });
+        skipPrice = tp ? null : total; // totalul poate veni singur pe rândul următor
+        nameOnly = null; pending = null;
         continue;
       }
       const last = items[items.length - 1];
@@ -107,18 +140,29 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
       } else pending = info;
       continue;
     }
-    if (SKIP.test(n)) { pending = null; continue; }
+    if (SKIP.test(n)) { pending = null; nameOnly = null; skipPrice = null; continue; }
     const p = PRICE_END.exec(n);
-    if (!p) continue;
+    if (!p) {
+      const nm = cleanName(n);
+      nameOnly = /[A-Z]{3,}/.test(nm) && nm.length <= 60 ? nm : null;
+      continue;
+    }
     const total = toNum(p[1]);
     const name = cleanName(n.slice(0, p.index));
+    if (!/[A-Z]{3,}/.test(name)) {
+      // un preț singur pe rând: totalul produsului de deasupra (dacă nu l-am luat deja)
+      if (skipPrice !== null && Math.abs(skipPrice - total) < 0.06) { skipPrice = null; continue; }
+      if (nameOnly && total > 0) { finish({ raw, name: nameOnly, total }); nameOnly = null; }
+      continue;
+    }
+    nameOnly = null; skipPrice = null;
     if (total < 0 || /DISCOUNT|REDUCERE|RED\.|PROMO/.test(name)) {
       const last = items[items.length - 1];
       if (last) last.total = Math.max(0, Math.round((last.total + total) * 100) / 100);
       continue;
     }
     if (!/[A-Z]{3,}/.test(name)) continue;
-    const it: ReceiptItem = { raw, name, total };
+    const it: Omit<ReceiptItem, 'kind'> = { raw, name, total };
     if (pending && Math.abs(pending.qty * pending.unitPrice - total) < 0.06 + total * 0.02) Object.assign(it, pending);
     pending = null;
     finish(it);
@@ -130,6 +174,15 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
 export function pricePerPackage(item: ReceiptItem): number | undefined {
   if (!item.ingId || !item.grams || item.total <= 0) return undefined;
   return Math.round(((item.total / item.grams) * ING[item.ingId].pkg) * 10) / 10;
+}
+
+/** cât din bon e mâncare și cât nu (detergent, hârtie, vase…); diferența până la total se socotește mâncare */
+export function splitReceipt(items: Pick<ReceiptItem, 'kind' | 'total'>[], paid?: number): { food: number; other: number; nonFood: number; total: number } {
+  const sum = (k: ItemKind) => Math.round(items.filter((i) => i.kind === k).reduce((a, i) => a + i.total, 0) * 100) / 100;
+  const nonFood = sum('nealimentar');
+  const total = paid && paid > 0 ? paid : Math.round(items.reduce((a, i) => a + i.total, 0) * 100) / 100;
+  const other = sum('altele');
+  return { food: Math.max(0, Math.round((total - nonFood) * 100) / 100), other, nonFood, total };
 }
 
 /** totalul de plată de pe bon (rândul TOTAL), dacă se poate citi */

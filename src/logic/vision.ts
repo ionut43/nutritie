@@ -80,6 +80,16 @@ export function rankLabels(img: ArrayLike<number>, labels: LabelSet, k = 5, allo
 }
 
 /**
+ * Doar variantele care chiar seamănă cu poza: cele mult sub prima (sub o cincime din ea) sunt zgomot
+ * și ar arăta lucruri fără legătură (o poză cu mandarine nu trebuie să propună și o mâncare oarecare).
+ */
+export function trimRanked<T extends { p: number }>(r: T[], max = 5): T[] {
+  if (!r.length) return r;
+  const floor = Math.max(0.04, r[0].p * 0.2);
+  return r.filter((x, i) => i === 0 || x.p >= floor).slice(0, max);
+}
+
+/**
  * Poarta „e mâncare?”: poza se compară cu câteva descrieri de mâncare și câteva de lucruri care nu sunt
  * (capturi de ecran, documente, oameni, camere). Întoarce probabilitatea că e mâncare.
  * Pe pozele de test: mâncarea ≥ 0,8, o captură de chat ~0.

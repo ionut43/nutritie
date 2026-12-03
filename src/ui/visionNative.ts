@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import embeddings from '../data/vision_embeddings.json';
 import gate from '../data/vision_gate.json';
-import { foodProbability, loadLabels, rankLabels, type LabelSet } from '../logic/vision';
+import { foodProbability, loadLabels, rankLabels, trimRanked, type LabelSet } from '../logic/vision';
 import { crumb } from './diag';
 import { clipEmbedWeb } from './VisionHost';
 
@@ -93,5 +93,5 @@ export async function recognizePlate(uri: string, allow?: (id: string) => boolea
   const pf = foodProbability(emb, gate as { food: number[][]; not: number[][] });
   crumb(`recunoaștere: mâncare ${Math.round(pf * 100)}%`);
   if (pf < 0.4) throw new Error('Nu pare să fie mâncare în poza asta. Fă o poză farfuriei, de aproape, sau caută ce ai mâncat.');
-  return rankLabels(emb, labels, 6, allow);
+  return trimRanked(rankLabels(emb, labels, 6, allow));
 }

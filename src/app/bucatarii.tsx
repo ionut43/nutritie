@@ -13,7 +13,7 @@ import { Btn, DISPLAY, FoodImage, Icon, IconBtn, Row, T, useTheme } from '../ui/
 import { CUISINE_LABEL, CUISINE_SAMPLE } from '../ui/visual';
 
 const ORDER: Cuisine[] = ['ro', 'it', 'med', 'as', 'or', 'eu', 'mx', 'us', 'in'];
-const DESC: Record<Cuisine, string> = {
+const DESC: Partial<Record<Cuisine, string>> = {
   ro: 'sarmale, ciorbe, tocănițe', it: 'paste, lasagna, risotto', med: 'grecească, la grătar, cu legume',
   as: 'wok, teriyaki, curry thai', or: 'shaorma, kebab, hummus', eu: 'șnițel, gulaș, stroganoff',
   mx: 'tacos, chili, burrito', us: 'burgeri, aripioare, BBQ', in: 'tikka masala, dal, tandoori',
@@ -67,7 +67,7 @@ export default function WeekCuisines() {
               accessibilityRole="checkbox" accessibilityState={{ checked: on }}
               style={({ pressed }) => ({ width: tile, gap: 6, opacity: pressed ? 0.85 : 1 })}>
               <View style={{ borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: on ? t.primary : 'transparent' }}>
-                <FoodImage recipe={RECIPE[CUISINE_SAMPLE[c]]} width="100%" height={tile * 0.78} radius={0} style={{ opacity: on ? 1 : 0.55 }} />
+                <FoodImage recipe={RECIPE[CUISINE_SAMPLE[c] ?? ""]} width="100%" height={tile * 0.78} radius={0} style={{ opacity: on ? 1 : 0.55 }} />
                 <View style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: on ? t.primary : 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}>
                   {on ? <Icon name="checkmark" color="#fff" size={18} /> : null}
                 </View>

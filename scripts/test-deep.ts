@@ -36,6 +36,7 @@ function member(id: string, isMain: boolean, child = false): Member {
 
 const fails: string[] = [];
 const check = (cond: boolean, msg: string) => { if (!cond && fails.length < 60) fails.push(msg); };
+const UNDER: Record<string, number> = {};
 const stats = { plans: 0, days: 0, dayOk: 0, weekP: 0, weekPOk: 0, overBudget: 0, warnedBudget: 0, exotic: 0, meals: 0, sides: 0, sweetsOver: 0 };
 
 function verifyPlan(name: string, input: PlanInput, p: WeekPlan) {
@@ -95,8 +96,13 @@ function verifyPlan(name: string, input: PlanInput, p: WeekPlan) {
       const k = day.reduce((a, m) => a + mealMacros(m, per.id).kcal, 0);
       wp += day.reduce((a, m) => a + mealMacros(m, per.id).p, 0);
       check(k <= tg.kcal * 1.06 + 5, `${name}: ${per.id} ziua ${d} ${Math.round(k)} > ${tg.kcal}`);
+      if (process.argv.includes("--over") && k > tg.kcal * 1.06 + 5) console.log(`OVER ${name} ${input.settings.slots.join(",")} ${JSON.stringify(input.settings.mealStyle)} ${day.map((m) => `${m.slot}:${RECIPE[m.recipeId].name}×${m.shares.find((x) => x.memberId === per.id)?.factor}[${Math.round(mealMacros(m, per.id).kcal)}] ${(m.sides ?? []).map((x) => RECIPE[x.recipeId].name + "×" + x.shares.find((y) => y.memberId === per.id)?.factor).join(",")}`).join(" | ")}`);
       check(Number.isFinite(k), `${name}: kcal NaN`);
-      if (input.settings.slots.length > 1) { stats.days++; if (k >= tg.kcal * 0.88) stats.dayOk++; }
+      if (input.settings.slots.length > 1) {
+        stats.days++;
+        if (k >= tg.kcal * 0.88) stats.dayOk++;
+        else if (process.argv.includes('--under')) for (const m of day) UNDER[RECIPE[m.recipeId].id] = (UNDER[RECIPE[m.recipeId].id] ?? 0) + 1;
+      }
       else if (process.argv.includes('--low') && d === 0) console.log(`LOW ${name} ${per.id} ${Math.round(k)}/${tg.kcal} sloturi ${input.settings.slots.join(',')} dietă ${per.diet} ${day.map((m) => `${RECIPE[m.recipeId].name}×${m.shares.find((x) => x.memberId === per.id)?.factor}`).join(' | ')}`);
     }
     if (per.isMain) { stats.weekP++; if (wp / 7 >= tg.protein * 0.75) stats.weekPOk++; }
@@ -152,6 +158,14 @@ for (const r of RECIPES) {
 
 // ── fluxurile din aplicație, prin store, pe câteva profiluri ──
 {
+  // magazinul lucrează cu „azi”: îl fixez în săptămâna planului de test, ca testul să nu depindă de ziua în care rulează
+  const RealDate = Date;
+  const NOW = new RealDate('2026-11-17T12:00:00').getTime();
+  class FixedDate extends RealDate {
+    constructor(...a: unknown[]) { if (a.length) super(...(a as [string])); else super(NOW); }
+    static now() { return NOW; }
+  }
+  (globalThis as Record<string, unknown>).Date = FixedDate;
   const mem: Record<string, string> = {};
   (globalThis as Record<string, unknown>).window = { localStorage: { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } } };
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -201,7 +215,7 @@ for (const r of RECIPES) {
       if (slots.length > 2) {
         useStore.getState().setMealSlots(['pranz', 'cina']);
         const p4 = Object.values(useStore.getState().plans)[0] as WeekPlan;
-        check(p4.meals.every((x) => x.slot === 'pranz' || x.slot === 'cina'), `${name}: au rămas mese vechi`);
+        check(p4.meals.every((x) => x.slot === "pranz" || x.slot === "cina"), `${name}: au rămas mese vechi ${JSON.stringify(slots)} ${[...new Set(p4.meals.map((x) => x.slot))]} planuri ${Object.keys(useStore.getState().plans).length}`);
       }
       // backup și restaurare
       const data = JSON.parse(JSON.stringify(exportData()));
@@ -212,11 +226,13 @@ for (const r of RECIPES) {
       check(false, `${name}: a căzut: ${(e as Error).stack?.split('\n').slice(0, 4).join(' ')}`);
     }
   }
+  (globalThis as Record<string, unknown>).Date = RealDate;
   console.log('fluxuri din aplicație: 25 de profiluri');
 }
 
 const pct = (a: number, b: number) => `${Math.round((100 * a) / Math.max(1, b))}%`;
 console.log(`${stats.plans} planuri (+ schimbări), ${stats.meals} mese, ${stats.sides} garnituri, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+if (process.argv.includes('--under')) console.log(Object.entries(UNDER).sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${RECIPE[k].name} (${k}) ${v}`).join('\n'));
 console.log(`zile cu cel puțin 88% din calorii: ${pct(stats.dayOk, stats.days)}; săptămâni cu proteine ≥75% din țintă: ${pct(stats.weekPOk, stats.weekP)}`);
 console.log(`planuri peste buget+${BUDGET_SLACK} (toate cu avertisment): ${stats.overBudget}; mese exotice nealese: ${pct(stats.exotic, stats.meals)}; planuri cu prea multe dulciuri: ${stats.sweetsOver}`);
 if (fails.length) {
