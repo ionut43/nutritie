@@ -227,6 +227,27 @@ function kindTargets(style: 'des' | 'echilibrat' | 'rar', eligible: Recipe[]): P
   return out;
 }
 
+/*
+ * „Felul” unei rețete, nu rețeta exactă: „Aripioare la air fryer” și „Aripioare de pui la cuptor” sunt
+ * pentru om același lucru (aripioare). Planul nu pune două din același fel într-o săptămână și le rotește
+ * între săptămâni și când ceri alt plan. Pentru numele care încep generic (ciorbă, piept, paste…) contează
+ * și al doilea cuvânt: ciorbă de fasole ≠ ciorbă de perișoare.
+ */
+const GENERIC_HEAD = new Set(['ciorba', 'supa', 'mancare', 'tocanita', 'salata', 'piept', 'pulpe', 'pulpa', 'friptura', 'cartofi', 'orez', 'pui',
+  'carne', 'iahnie', 'fasole', 'varza', 'muschi', 'cotlet', 'ceafa', 'file', 'peste', 'legume', 'omleta', 'clatite', 'tarta', 'placinta', 'budinca', 'chiftelute', 'bors', 'ciuperci', 'ardei', 'dovlecei', 'vinete', 'somon', 'cod', 'curcan', 'vita', 'porc', 'miel']);
+const SKIP_W = new Set(['de', 'cu', 'la', 'in', 'din', 'si', 'pe', 'a', 'al', 'ca', 'fara', 'mai', 'pentru']);
+const PASTA = /^(spaghete|penne|tagliatelle|fusilli|macaroane|fettuccine|linguine|rigatoni|farfalle)$/;
+const famCache = new Map<string, string>();
+export function dishFamily(r: Recipe): string {
+  const hit = famCache.get(r.id);
+  if (hit) return hit;
+  const w = r.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/)
+    .filter((x) => x && !SKIP_W.has(x)).map((x) => (PASTA.test(x) ? 'paste' : x));
+  const f = !w.length ? r.id : GENERIC_HEAD.has(w[0]) && w[1] ? `${w[0]} ${w[1]}` : w[0];
+  famCache.set(r.id, f);
+  return f;
+}
+
 /** câte mese principale poate acoperi aceeași rețetă gătită o dată */
 export const MAX_USES: Record<Variety, number> = { proaspat: 1, mare: 2, echilibrat: 3, rar: 5 };
 const CUISINE_DEFAULT: Partial<Record<string, number>> = { ro: 0.4, eu: 0.15, it: 0.15, med: 0.1 };
@@ -371,6 +392,13 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
   const kindUse: Partial<Record<ProteinKind, number>> = {};
   const mainKinds: ProteinKind[] = [];
   const history = input.history ?? {};
+  // de când n-ai mai avut felul ăsta (aripioare, ficăței…), oricare ar fi rețeta; ce era în planul de dinainte pentru săptămâna asta = 1
+  const famAgo: Record<string, number> = {};
+  const recById = new Map(recipes.map((r) => [r.id, r]));
+  const noteFam = (id: string, ago: number) => { const r = recById.get(id); if (!r) return; const f = dishFamily(r); famAgo[f] = Math.min(famAgo[f] ?? 9, ago); };
+  for (const [id, ago] of Object.entries(history)) noteFam(id, ago);
+  for (const id of input.previousRecipeIds) noteFam(id, 1);
+  const agoOf = (r: Recipe) => Math.min(history[r.id] ?? 9, input.previousRecipeIds.includes(r.id) ? 1 : 9, famAgo[dishFamily(r)] ?? 9) % 9;
   const dessertCap = st.dessertsPerWeek ?? 2;
   let desserts = 0;
   const fastDays: FastLevel[] = Array.from({ length: 7 }, (_, d) =>
@@ -389,6 +417,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
   const meals: PlannedMeal[] = [];
   const warnings: string[] = [];
   const newUse: Record<string, number> = {};
+  const weekFams = () => new Set(Object.keys(newUse).filter((id) => newUse[id] && recById.get(id)?.meal.includes('principal')).map((id) => dishFamily(recById.get(id)!)));
   let sid = 0;
 
   const dateOf = (d: number) => addDays(start, d);
@@ -463,13 +492,15 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     const sw = input.swipes?.[r.id];
     if (sw) s += sw > 0 ? 0.6 : -1.2;
     // varietate de la o săptămână la alta: ce ai mâncat recent coboară, ce n-ai încercat urcă puțin
-    const ago = history[r.id] ?? (input.previousRecipeIds.includes(r.id) ? 1 : 0);
+    const ago = agoOf(r);
     // rețetele tale de bază (cu „îmi place”) revin singure la 2–3 săptămâni, dar nu săptămână de săptămână
     if (input.liked.includes(r.id)) s += ago === 1 ? -3 : ago >= 2 ? 3 : 0;
     // același fel principal cel mult o dată la 2–3 săptămâni (nu chiftele de linte în fiecare plan)
     else if (ago > 0) s -= kind === 'main' ? ([0, 8, 5, 2, 1][ago] ?? 0) : 4 / ago;
     else if (!input.taste?.seen?.[r.id]) s += 0.6;
     s -= (newUse[r.id] ?? 0) * (kind === 'main' ? 6 : 0.4);
+    // același fel (aripioare, ficăței…) a doua oară în săptămână: mult mai jos; la buget foarte strâns poate reveni
+    if (kind === 'main' && variety !== 'rar' && !input.wanted?.includes(r.id) && weekFams().has(dishFamily(r)) && !newUse[r.id]) s -= 7;
     const pref = st.cuisines?.[r.cuisine ?? 'eu'];
     // rețete familiare, care îți vin să le gătești: cele exotice apar doar dacă alegi bucătăria lor sau ți-au plăcut
     // dimineața nu mai urc „clasicele” (terci, griș, orez cu lapte) peste restul: toate cele cunoscute au aceeași șansă
@@ -649,8 +680,8 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
             && effortOk(r, ws));
           // ce ai avut în ultimele 2 săptămâni nu revine (nici la buget mic), dacă rămân destule alte feluri; ce ai cerut tu, da
           const keepIt = (r: Recipe) => input.wanted?.includes(r.id) || input.locked?.some((l) => l.recipeId === r.id);
-          const fresh2 = newCands0.filter((r) => !(history[r.id] >= 1 && history[r.id] <= 2) || keepIt(r));
-          const fresh1 = newCands0.filter((r) => history[r.id] !== 1 || keepIt(r));
+          const fresh2 = newCands0.filter((r) => !(agoOf(r) >= 1 && agoOf(r) <= 2) || keepIt(r));
+          const fresh1 = newCands0.filter((r) => agoOf(r) !== 1 || keepIt(r));
           const newCands = fresh2.length >= 12 ? fresh2 : fresh1.length >= 12 ? fresh1 : newCands0;
           let chosen: { s: CookSession; r: Recipe; frozen: boolean } | undefined;
           // masa fixată cu lacătul rămâne exact aici

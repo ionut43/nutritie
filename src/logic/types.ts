@@ -214,7 +214,7 @@ export interface Settings {
   /** ziua cumpărăturilor: 0 = luni … 6 = duminică */
   shopDay?: number;
   /** tema aplicației */
-  theme?: 'email' | 'horezu' | 'piata' | 'caiet' | 'anotimp';
+  theme?: 'email' | 'horezu' | 'piata' | 'caiet' | 'anotimp' | 'alexia';
   /** „Funcții în plus” pornite sau oprite de tine */
   features?: Partial<Record<'post' | 'deserturi' | 'cantar' | 'familie' | 'preturi' | 'camara', boolean>>;
 }
@@ -269,6 +269,8 @@ export interface WeekPlan {
   wanted?: string[];
   /** bucătăriile alese pentru săptămâna asta */
   cuisines?: Cuisine[];
+  /** felurile din planurile de dinainte pentru aceeași săptămână („Alt plan” nu le repetă) */
+  seenBefore?: string[];
   id: string; // startISO
   /** magazinul pentru lista acestei săptămâni */
   store?: StoreId;

@@ -10,7 +10,7 @@ export function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (id
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {THEME_LIST.map((th) => {
-        const p = themePreview(th.id, darkMode && th.id !== 'piata');
+        const p = themePreview(th.id, darkMode && th.id !== 'piata' && th.id !== 'alexia');
         const on = value === th.id;
         return (
           <Pressable key={th.id} onPress={() => onChange(th.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}

@@ -71,7 +71,7 @@ export default function RootLayout() {
   }
   return (
     <SafeAreaProvider>
-      <StatusBar style="auto" />
+      <StatusBar style={themeId === 'piata' || themeId === 'alexia' ? 'light' : 'auto'} />
       <LockGate key={themeId}>
       <Stack
         screenOptions={{

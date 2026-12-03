@@ -81,3 +81,15 @@ export const BREAKFAST_FAVORITES = new Set<string>([
 
 /** doar primăvara (urzici, lobodă, leurdă, ștevie) */
 export const SPRING_ONLY = /urzic|lobod|leurd|ștevie|stevie/i;
+
+/*
+ * Video-uri verificate cu ochiul. Unele nu erau ale rețetei (borcane cu carne crudă la „carne de porc în suc
+ * propriu”, un desen animat la spaghete, sală de sport la batoane) sau nu mai există: le scot de tot.
+ * Altele sunt bune, dar imaginea lor arată un om în bucătărie sau carne crudă, nu mâncarea: rămâne
+ * video-ul la rețetă, dar nu folosesc imaginea lui ca poză a felului.
+ */
+export const BAD_VIDEO = new Set<string>(['er_carne_de_porc_in_suc_propriu', 'll_lucskos_reteta_ungureasca_de_zama_de_var', 'll_supa_crema_de_ciuperci',
+  'er_batoane_de_ciocolata_si_unt_de_arahide', 'll_placinta_simpla_cu_mere', 'll_spaghete_cu_chiftelute_reteta_de_spaghet', 'er_friptura_de_miel_in_pergament_cu_legume',
+  'll_supa_de_rosii', 'll_supa_de_mazare_cu_galuste', 'll_rulada_de_pui_dezosat']);
+export const NO_THUMB = new Set<string>(['ll_racitura_de_pui', 'll_povitica_cozonac_cu_foarte_multa_nuca_re', 'er_lahmacun', 'll_carnaciori_din_carne_de_pui',
+  'll_cotlet_de_porc_afumat_la_gratar', 'll_varza_a_la_cluj', 'll_placinta_cu_carne_de_pui', 'll_pastrav_afumat_la_gratar', 'll_spaghetti_alla_matriciana']);
