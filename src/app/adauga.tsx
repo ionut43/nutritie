@@ -14,6 +14,7 @@ import { eatenKey, ownedBy, planForDate, useActiveMember, useStore } from '../st
 import { success, tick } from '../ui/haptics';
 import { Btn, Card, Chip, DISPLAY, DISPLAY_X, Divider, Field, FoodImage, Icon, IconBtn, IngImage, NumberField, Row, T, useTheme } from '../ui/kit';
 import { Count, MealArc } from '../ui/MealArc';
+import { useSlotAsk, type SlotChoice } from '../ui/SlotAsk';
 
 type Mode = 'plan' | 'cauta';
 const PORTIONS = [0.5, 1, 1.5, 2];
@@ -26,13 +27,12 @@ const fmtP = (p: number) => (p === 0.5 ? '½' : p === 1.5 ? '1½' : String(p).re
 export default function AddFood() {
   const t = useTheme();
   const router = useRouter();
-  const params = useLocalSearchParams<{ slot?: Slot; date?: string }>();
-  const { settings, foodLog, favFoods, toggleFavFood, addFood, members, plans, toggleEaten } = useStore();
+  const params = useLocalSearchParams<{ slot?: Slot | 'desert'; date?: string }>();
+  const { foodLog, favFoods, toggleFavFood, addFood, members, plans, toggleEaten } = useStore();
   const main = useActiveMember();
   const mainMemberId = members.find((m) => m.isMain)?.id;
   const dateISO = params.date ?? todayISO();
   const isToday = dateISO === todayISO();
-  const slots = SLOT_ORDER.filter((s) => settings.slots.includes(s));
   const myLog = useMemo(() => foodLog.filter((f) => ownedBy(main?.id, mainMemberId, f.memberId)), [foodLog, main?.id, mainMemberId]);
   const recents = useMemo(() => recentFoods(myLog, 8), [myLog]);
   const favs = useMemo(() => favFoods.map((r) => foodFromRef(r)).filter(Boolean) as FoodItem[], [favFoods]);
@@ -52,7 +52,10 @@ export default function AddFood() {
   const planFactor = sel && main ? sel.shares.find((x) => x.memberId === main.id)?.factor ?? 1 : 1;
   const [portion, setPortion] = useState<number | null>(null);
   const por = portion ?? planFactor;
-  const [slot, setSlot] = useState<Slot>(params.slot ?? planMeals[0]?.slot ?? slots[slots.length - 1] ?? 'cina');
+  // de fiecare dată te întreabă ce masă a fost (nimic ales dinainte; doar butonul „Desert” de pe Azi vine cu desertul ales)
+  const [askSlot, slotSheet] = useSlotAsk(dateISO);
+  const preset = params.slot === 'desert' ? 'desert' as const : params.slot === 'mic_dejun' || params.slot === 'pranz' || params.slot === 'cina' ? params.slot : undefined;
+  const withSlot = (f: (c: SlotChoice) => void) => askSlot(f, preset);
   if (!main) return null;
 
   const tg = computeTargets(main);
@@ -65,11 +68,11 @@ export default function AddFood() {
   const left = Math.round(tg.kcal - eatenK - preview);
   const portions = [...new Set([...PORTIONS, Math.round(planFactor * 4) / 4])].sort((a, b) => a - b);
 
-  const add = (item: FoodItem, amount: number, approx?: boolean) => {
+  const add = (item: FoodItem, amount: number, c: SlotChoice, approx?: boolean) => {
     const m = macrosFor(item, amount);
     addFood({
       memberId: main.id, dateISO, label: item.per === 'portie' && amount !== 1 ? `${item.name} (${amountLabel(item, amount)})` : item.name,
-      kcal: m.kcal, p: m.p, c: m.c, f: m.f, fib: m.fib, sug: m.sug, salt: m.salt, slot, ref: item.ref, g: amount, approx,
+      kcal: m.kcal, p: m.p, c: m.c, f: m.f, fib: m.fib, sug: m.sug, salt: m.salt, ...c, ref: item.ref, g: amount, approx,
     });
   };
   const done = () => { success(); router.back(); };
@@ -138,9 +141,6 @@ export default function AddFood() {
           ) : (
             <View style={{ gap: 12 }}>
               <Field value={q} onChangeText={setQ} placeholder="ex. o shaorma mare și un ayran" icon="create-outline" autoFocus={!planMeals.length} />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-                {slots.map((s) => <Chip key={s} label={mealLabel(s)} selected={slot === s} onPress={() => setSlot(s)} />)}
-              </ScrollView>
 
               {parsed.length > 0 && (
                 <Card style={{ gap: 8 }}>
@@ -155,7 +155,7 @@ export default function AddFood() {
                       <T style={{ fontFamily: DISPLAY }}>≈ {x.kcal.toLocaleString('ro-RO')}</T>
                     </Row>
                   ))}
-                  <Btn title={`Adaugă, ≈ ${parsedKcal.toLocaleString('ro-RO')} kcal`} icon="add" onPress={() => { parsed.forEach((x) => add(x.item, x.amount, true)); done(); }} />
+                  <Btn title={`Adaugă, ≈ ${parsedKcal.toLocaleString('ro-RO')} kcal`} icon="add" onPress={() => withSlot((c) => { parsed.forEach((x) => add(x.item, x.amount, c, true)); done(); })} />
                 </Card>
               )}
 
@@ -163,8 +163,8 @@ export default function AddFood() {
                 results.length > 0 && <List title="Sau alege exact" items={results.map((item) => ({ item, amount: item.amount }))} onPick={setPicked} />
               ) : (
                 <>
-                  {favs.length > 0 && <List title="Favorite" items={favs.map((item) => ({ item, amount: item.amount }))} onPick={setPicked} onQuickAdd={(x) => { add(x.item, x.amount); done(); }} />}
-                  {recents.length > 0 && <List title="Mâncate des" items={recents} onPick={setPicked} onQuickAdd={(x) => { add(x.item, x.amount); done(); }} />}
+                  {favs.length > 0 && <List title="Favorite" items={favs.map((item) => ({ item, amount: item.amount }))} onPick={setPicked} onQuickAdd={(x) => withSlot((c) => { add(x.item, x.amount, c); done(); })} />}
+                  {recents.length > 0 && <List title="Mâncate des" items={recents} onPick={setPicked} onQuickAdd={(x) => withSlot((c) => { add(x.item, x.amount, c); done(); })} />}
                 </>
               )}
 
@@ -179,11 +179,12 @@ export default function AddFood() {
 
       <AmountSheet value={picked} onClose={() => setPicked(null)} fav={!!picked && favFoods.includes(picked.item.ref)}
         onFav={() => picked && toggleFavFood(picked.item.ref)}
-        onAdd={(amount) => { if (picked) add(picked.item, amount); setPicked(null); done(); }} />
+        onAdd={(amount) => { const it = picked; setPicked(null); if (it) withSlot((c) => { add(it.item, amount, c); done(); }); }} />
       <QuickKcal visible={quick} onClose={() => setQuick(false)} onAdd={(label, kcal, p) => {
-        addFood({ memberId: main.id, dateISO, label, kcal, p, c: 0, f: 0, slot, approx: true });
-        setQuick(false); done();
+        setQuick(false);
+        withSlot((c) => { addFood({ memberId: main.id, dateISO, label, kcal, p, c: 0, f: 0, ...c, approx: true }); done(); });
       }} />
+      {slotSheet}
     </SafeAreaView>
   );
 }

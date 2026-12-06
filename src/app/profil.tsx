@@ -23,7 +23,8 @@ import { ThemePicker } from '../ui/ThemePicker';
 
 const GOAL_SHORT = { slabire: 'Slăbesc', mentinere: 'Mă mențin', masa: 'Iau în greutate' } as const;
 
-export default function Profile() {
+/** „Eu”: profilul, ținta, greutatea și toate setările. E și fila „Setări” din bara de jos (fără butonul înapoi). */
+export function ProfileScreen({ tab }: { tab?: boolean }) {
   const t = useTheme();
   const router = useRouter();
   const { members, weightLog: allWeights, addWeight, removeWeight, adjustKcal, resetAll, lockEnabled, setLock, notifyExpiry, setNotifyExpiry, ratings, importData, lastBackupISO, spend, settings, setFeature, updateSettings, family } = useStore();
@@ -55,7 +56,7 @@ export default function Profile() {
 
   return (
     <Screen>
-      <Header onBack={() => router.back()} title="Eu" />
+      <Header onBack={tab ? undefined : () => router.back()} title={tab ? 'Setări' : 'Eu'} />
       <Card onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} style={{ gap: 14 }}>
         <Row gap={12}>
           <Avatar name={main.name} color={t.primary} size={52} />
@@ -356,4 +357,8 @@ function TasteCard({ ratings }: { ratings: Record<string, { up: number; down: nu
       </Card>
     </Section>
   );
+}
+
+export default function Profile() {
+  return <ProfileScreen />;
 }

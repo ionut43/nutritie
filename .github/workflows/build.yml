@@ -70,12 +70,15 @@ jobs:
       - name: Compilează (fără semnătură; Sideloadly o semnează cu Apple ID-ul tău)
         run: |
           set -o pipefail
-          xcodebuild -workspace ios/Nutritie.xcworkspace -scheme Nutritie -configuration Release \
+          # numele proiectului vine din numele aplicației (Nam-nam -> Namnam), așa că îl citim, nu-l scriem de mână
+          WS=$(ls -d ios/*.xcworkspace | head -n1); APP=$(basename "$WS" .xcworkspace)
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          xcodebuild -workspace "$WS" -scheme "$APP" -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 40
       - run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Nutritie.app Payload/
+          cp -R "build/Build/Products/Release-iphoneos/$APP.app" Payload/
           zip -qry Nutritie.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: Nutritie-iphone, path: Nutritie.ipa }

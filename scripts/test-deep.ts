@@ -197,8 +197,39 @@ for (const r of RECIPES) {
       useStore.getState().confirmDay('2026-11-18', 'none');
       // cumpărături, gătit, cămară
       const p1 = useStore.getState().plans[plan.id];
-      useStore.getState().buyItems(plan.id, p1.shopping.slice(0, 3).map((x: { ingId: string }) => x.ingId), 50);
-      for (const s of p1.sessions.slice(0, 2)) useStore.getState().cookSession(plan.id, s.id);
+      const bought = p1.shopping.slice(0, 3).map((x: { ingId: string }) => x.ingId);
+      useStore.getState().buyItems(plan.id, bought, 50);
+      {
+        // ce cumperi intră în cămară și iese de pe listă; cheltuiala se notează
+        const sb = useStore.getState();
+        for (const id of bought) check(sb.pantry.some((x: { ingId: string; g: number }) => x.ingId === id && x.g > 0) || !!ING[id]?.staple, `${name}: ${id} cumpărat dar nu e în cămară`);
+        const left = sb.plans[plan.id].shopping.filter((x: { ingId: string; packages: number }) => bought.includes(x.ingId) && x.packages > 0);
+        check(left.length === 0, `${name}: produse cumpărate rămase pe listă: ${left.map((x: { ingId: string }) => x.ingId)}`);
+        check(sb.spend.some((x: { amount: number }) => x.amount === 50), `${name}: cheltuiala de la listă lipsește`);
+      }
+      // bonul: produsele intră în cămară (cele de același fel se adună), prețurile devin reale, doar mâncarea la cheltuieli
+      {
+        const g0 = useStore.getState().pantry.filter((x: { ingId: string }) => x.ingId === 'lapte').reduce((a: number, x: { g: number }) => a + x.g, 0);
+        useStore.getState().applyReceipt([{ ingId: 'lapte', g: 1000, name: 'LAPTE 1,5% 1L', price: 6.5 }, { ingId: 'oua', g: 500, name: 'OUA M 10BUC', price: 13 }], 'lidl', 82.86, 8.99);
+        const sr = useStore.getState();
+        const g1 = sr.pantry.filter((x: { ingId: string }) => x.ingId === 'lapte').reduce((a: number, x: { g: number }) => a + x.g, 0);
+        check(Math.abs(g1 - g0 - 1000) < 1, `${name}: laptele de pe bon nu s-a adunat în cămară (${g0} → ${g1})`);
+        check(sr.storePrices?.lidl?.lapte === 6.5, `${name}: prețul de pe bon nu s-a salvat`);
+        const sp = sr.spend[sr.spend.length - 1];
+        check(sp.amount === 82.86 && sp.nonFood === 8.99 && sp.source === 'bon', `${name}: cheltuiala bonului greșită ${JSON.stringify(sp)}`);
+      }
+      for (const s of p1.sessions.slice(0, 2)) {
+        // gătitul scade din cămară ce a folosit rețeta
+        const r = RECIPE[s.recipeId];
+        const main = r.ing.find(([id]) => !ING[id]?.staple)?.[0];
+        if (main) useStore.getState().addPantry(main, 5000, 30);
+        const wasDone = !!useStore.getState().plans[plan.id].sessions.find((x: { id: string; done?: boolean }) => x.id === s.id)?.done;
+        const before = useStore.getState().pantry.filter((x: { ingId: string }) => x.ingId === main).reduce((a: number, x: { g: number }) => a + x.g, 0);
+        useStore.getState().cookSession(plan.id, s.id);
+        const after = useStore.getState().pantry.filter((x: { ingId: string }) => x.ingId === main).reduce((a: number, x: { g: number }) => a + x.g, 0);
+        if (main && !wasDone) check(after < before, `${name}: gătitul nu a scăzut ${main} din cămară (${before} → ${after})`);
+        check(!!useStore.getState().plans[plan.id].sessions.find((x: { id: string; done?: boolean }) => x.id === s.id)?.done, `${name}: gătirea nu e bifată`);
+      }
       // schimb o masă și o gătire, apoi lacăt și plan nou: masa fixată rămâne
       const p2 = useStore.getState().plans[plan.id];
       const target = p2.meals[p2.meals.length - 1];

@@ -6,8 +6,9 @@ import { LEGUME } from './retete/legume';
 import { PESTE_PASTE } from './retete/peste_paste';
 import { PUI } from './retete/pui';
 import { ROMANESTI } from './retete/romanesti';
-import { BAD_VIDEO, CUISINE_DEFAULT, CUISINE_FIX, HOME_CORE, LESS_COMMON_INGREDIENTS, NOT_FAMILIAR, PLAIN_NAME, SIDE_DISH, SPRING_ONLY } from './curation';
+import { BAD_VIDEO, CUISINE_DEFAULT, CUISINE_FIX, HOME_CORE, LESS_COMMON_INGREDIENTS, NOT_FAMILIAR, PLAIN_NAME, POPULAR, PREP_FIX, SIDE_DISH, SPRING_ONLY } from './curation';
 import { SIMPLE } from './retete/simple';
+import { STUDENTI } from './retete/studenti';
 import { EXTRA_CREDIT } from './photos_extra_credit';
 
 /*
@@ -53,7 +54,7 @@ function withGarnish(r: Recipe, name: string): string {
   return name;
 }
 
-const RAW: Recipe[] = [...CARNE, ...PUI, ...PESTE_PASTE, ...LEGUME, ...DIMINEATA_DESERT, ...SIMPLE, ...IMPORTATE, ...ROMANESTI, ...SIDES];
+const RAW: Recipe[] = [...CARNE, ...PUI, ...PESTE_PASTE, ...LEGUME, ...DIMINEATA_DESERT, ...SIMPLE, ...IMPORTATE, ...ROMANESTI, ...STUDENTI, ...SIDES];
 // numele pe înțeles și cât de cunoscut e felul (vezi curation.ts)
 const BUILT_IN: Recipe[] = RAW.map((r00) => {
   let r0 = r00;
@@ -77,10 +78,13 @@ const BUILT_IN: Recipe[] = RAW.map((r00) => {
   // „mai_rar”: linte, năut, bulgur, quinoa… (cine mănâncă de toate le vede rar)
   // „greu”: sarmale, musaca, lasagna, colțunași… (multă muncă, oricât de puține minute scrie sursa)
   const hard = !r.tags?.includes('greu') && LABORIOUS.test(name) && !/sandvi/i.test(name);
-  const core = HOME_CORE.has(r.id);
-  const tags = side || spring || rare || hard || core ? [...(r.tags ?? []), ...(side ? ['side'] : []), ...(spring ? ['primavara'] : []), ...(rare ? ['mai_rar'] : []), ...(hard ? ['greu'] : []), ...(core ? ['casa'] : [])] : r.tags;
+  // felurile populare (paste, wrap, chili…) sunt cunoscute de toată lumea, oricare le-ar fi bucătăria
+  const popular = POPULAR.has(r.id) || r.id.startsWith('st_');
+  if (popular) familiar = Math.max(familiar ?? now, 0.9);
+  const core = HOME_CORE.has(r.id) || popular;
+  const tags = side || spring || rare || hard || core ? [...(r.tags ?? []), ...(side ? ['side'] : []), ...(spring ? ['primavara'] : []), ...(rare ? ['mai_rar'] : []), ...(hard ? ['greu'] : []), ...(core ? ['casa'] : []), ...(popular ? ['popular'] : [])] : r.tags;
   // timpul real pentru felurile laborioase (sursele dau adesea doar timpul „la aragaz”)
-  const prep = hard ? Math.max(r.prep, /sarmal/i.test(name) ? 150 : 90) : r.prep;
+  const prep = PREP_FIX[r.id] ?? (hard ? Math.max(r.prep, /sarmal/i.test(name) ? 150 : 90) : r.prep);
   // poză Openverse găsită mai târziu pentru o rețetă clasică (cu autorul și licența)
   const photo = !r.img && EXTRA_CREDIT[r.id];
   if (photo) return { ...r, name, familiar, tags, prep, img: photo.img, credit: photo.credit };

@@ -311,6 +311,10 @@ export interface FoodLogEntry {
   g?: number;
   /** estimat (din poză, din text sau de la restaurant): se arată cu „≈” */
   approx?: boolean;
+  /** mâncat pe lângă masa din plan (nu în locul ei) */
+  extra?: boolean;
+  /** desert: se adaugă pe lângă mese, nu înlocuiește nimic */
+  desert?: boolean;
 }
 
 /** o cumpărătură (din bon, din listă sau scrisă de mână) */
