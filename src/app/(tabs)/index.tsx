@@ -8,7 +8,6 @@ import { addDays, DAY_NAMES, DAY_SHORT, fromISO, todayISO, toISO, weekdayMon } f
 import { computeTargets, dailyBase, exerciseKcal } from '../../logic/energy';
 import { fastInfo } from '../../logic/fasting';
 import { fmtRon, nf } from '../../logic/format';
-import { perServing } from '../../logic/nutrition';
 import { recipeOfEntry, slotOfEntry as slotOf } from '../../logic/foods';
 import { daysLeft } from '../../logic/pantry';
 import { mealLabel, mealMacros, sessionMeals, sidesLabel, SLOT_ORDER } from '../../logic/planner';
@@ -16,9 +15,8 @@ import { UpdateBanner } from '../../ui/UpdateBanner';
 import { RefitBanner } from '../../ui/RefitBanner';
 import type { FoodLogEntry, Member, PlannedMeal, Slot, WeekPlan } from '../../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../../store/useStore';
-import { Btn, Chip, DISPLAY, DISPLAY_X, Divider, FoodImage, Icon, IconBtn, Row, T, useTheme } from '../../ui/kit';
+import { Btn, Chip, DISPLAY, DISPLAY_X, Divider, FoodImage, Icon, Row, T, useTheme } from '../../ui/kit';
 import { MealSheet } from '../../ui/MealSheet';
-import { Avatar } from '../../ui/shared';
 import { MealArc, MiniArc } from '../../ui/MealArc';
 import { MealsPerDay } from '../../ui/forms';
 import { success, tick } from '../../ui/haptics';
@@ -80,17 +78,20 @@ export default function Today() {
   const extras = log.filter((f) => !f.mealKey);
   for (const slot of SLOT_ORDER) {
     const m = plan?.meals.find((x) => x.day === day && x.slot === slot);
-    const slotExtras = extras.filter((f) => f.slot === slot);
+    const slotExtras = extras.filter((f) => f.slot === slot && !f.desert);
+    // ce ai mâncat „pe lângă” nu ține locul mesei din plan
+    const instead = slotExtras.filter((f) => !f.extra);
     // la masa asta nu e acasă (serviciu, școală): nu apare în ziua lui
     if (m && plan && !m.shares.some((x) => x.memberId === main.id)) continue;
     if (m && plan) {
       const key = eatenKey(main.id, m.day, m.slot);
-      const state = plan.eaten.includes(key) ? 'done' : slotExtras.length ? 'replaced' : plan.skipped?.includes(key) ? 'skipped' : 'todo';
+      const state = plan.eaten.includes(key) ? 'done' : instead.length ? 'replaced' : plan.skipped?.includes(key) ? 'skipped' : 'todo';
       rows.push({ kind: 'plan', meal: m, state });
     }
     for (const e of slotExtras) rows.push({ kind: 'extra', slot, entry: e });
   }
-  for (const e of extras.filter((f) => !f.slot || !SLOT_ORDER.includes(f.slot as Slot))) rows.push({ kind: 'extra', entry: e });
+  for (const e of extras.filter((f) => !f.desert && (!f.slot || !SLOT_ORDER.includes(f.slot as Slot)))) rows.push({ kind: 'extra', entry: e });
+  const desserts = extras.filter((f) => f.desert);
   const next = rows.find((r) => r.kind === 'plan' && r.state === 'todo') as Extract<DayRow, { kind: 'plan' }> | undefined;
   const kcalOf = (m: PlannedMeal) => mealMacros(m, main.id).kcal;
   const todo = rows.filter((r): r is Extract<DayRow, { kind: 'plan' }> => r.kind === 'plan' && r.state === 'todo');
@@ -140,9 +141,6 @@ export default function Today() {
               ? <T v="h1" style={{ fontFamily: DISPLAY_X }}>{main.name.trim() ? `Bună, ${main.name.trim().split(' ')[0]}` : 'Bună!'}</T>
               : <Pressable onPress={() => setSel(today)} accessibilityRole="button"><T v="h1" style={{ fontFamily: DISPLAY_X }}>{sel === yesterdayISO ? 'Ieri' : `${DAY_SHORT[weekdayMon(selDate)]} ${selDate.getDate()}`} <T v="small" color={t.primary}>înapoi la azi</T></T></Pressable>}
           </View>
-          <Pressable onPress={() => router.push('/profil')} accessibilityLabel="Profilul și setările" hitSlop={10}>
-            <Avatar name={main.name} color={t.primary} size={40} />
-          </Pressable>
         </Row>
 
         {members.length > 1 && plan && <FamilyDay plan={plan} day={day} members={members} onOpen={(meal) => setOpen({ plan, meal })} />}
@@ -209,28 +207,39 @@ export default function Today() {
 
         {isToday && !plan && <StartCard onSwipe={() => router.push('/bucatarii')} />}
 
-        {plan && rows.length > 0 && (
-          <View style={{ gap: 10 }}>
-            <T v="h3">{isToday ? 'Mesele de azi' : 'Mesele zilei'}</T>
-            {rows.map((r) => r.kind === 'plan'
-              ? <MealCard key={`p${r.meal.slot}`} row={r} next={r === next} mainId={main.id} plan={plan}
-                  cooking={cookToday.some((c) => c.id === r.meal.sessionId)} onCheck={() => check(r)} onOpen={() => setOpen({ plan, meal: r.meal })} />
-              : <ExtraCard key={r.entry.id} entry={r.entry} onRemove={() => { removeFood(r.entry.id); tick(); }} />)}
+        {(rows.length > 0 || desserts.length > 0 || (plan && isToday)) && (
+          <View style={{ gap: 8 }}>
+            {groupRows(rows).map(({ slot, items }) => {
+              const replaced = items.find((r): r is Extract<DayRow, { kind: 'plan' }> => r.kind === 'plan' && r.state === 'replaced');
+              const kcal = items.reduce((a, r) => a + (r.kind === 'extra' ? r.entry.kcal : r.state === 'replaced' ? 0 : kcalOf(r.meal)), 0);
+              return (
+                <View key={slot ?? 'altele'} style={{ gap: 8 }}>
+                  <SlotHead slot={slot} kcal={kcal} />
+                  {items.map((r) => r.kind === 'plan'
+                    ? r.state === 'replaced' ? null
+                      : <MealCard key={`p${r.meal.slot}`} row={r} next={r === next} mainId={main.id} plan={plan!}
+                          cooking={cookToday.some((c) => c.id === r.meal.sessionId)} onCheck={() => check(r)} onOpen={() => setOpen({ plan: plan!, meal: r.meal })} />
+                    : <ExtraCard key={r.entry.id} entry={r.entry} onRemove={() => { removeFood(r.entry.id); tick(); }} />)}
+                  {replaced && plan && (
+                    <Pressable onPress={() => setOpen({ plan, meal: replaced.meal })} hitSlop={6}>
+                      <T v="small" style={{ paddingHorizontal: 4 }}>În loc de {RECIPE[replaced.meal.recipeId]?.name.toLowerCase()}</T>
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })}
+            {(isToday || desserts.length > 0) && (
+              <View style={{ gap: 8 }}>
+                <SlotHead desert kcal={desserts.reduce((a, f) => a + f.kcal, 0)} />
+                {desserts.map((e) => <ExtraCard key={e.id} entry={e} onRemove={() => { removeFood(e.id); tick(); }} />)}
+                <Pressable onPress={() => router.push({ pathname: '/adauga', params: isToday ? { slot: 'desert' } : { slot: 'desert', date: sel } })} accessibilityRole="button"
+                  style={({ pressed }) => ({ borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.border, borderRadius: 16, padding: 12, alignItems: 'center', opacity: pressed ? 0.6 : 1 })}>
+                  <T v="small">{desserts.length ? '+ Încă un desert' : '+ Ai mâncat ceva dulce? Adaugă aici'}</T>
+                </Pressable>
+              </View>
+            )}
           </View>
         )}
-
-        {isToday && cookToday.map((s) => {
-          const r = RECIPE[s.recipeId];
-          if (!r || !plan) return null;
-          return (
-            <Pressable key={s.id} onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(s.portions), planId: plan.id, sessionId: s.id } })}
-              style={[st.banner, { backgroundColor: t.primarySoft }]}>
-              <Icon name="flame" color={t.primary} size={22} />
-              <T v="small" color={t.text} style={{ flex: 1 }}>Azi gătești {r.name.toLowerCase()}: {s.portions} porții, {r.prep} minute. Ajunge și pentru zilele următoare.</T>
-              <Icon name="chevron-forward" color={t.primary} />
-            </Pressable>
-          );
-        })}
 
         {isToday && needNext && (
           <Pressable onPress={() => router.push({ pathname: '/bucatarii', params: { start: nextMonday } })} style={[st.banner, { backgroundColor: t.primarySoft }]}>
@@ -242,22 +251,10 @@ export default function Today() {
           </Pressable>
         )}
 
+        <DayNumbers main={main} log={log} spent={spentWeek} budget={settings.budgetRon} onBudget={() => router.push('/cheltuieli')}
+          expiring={isToday && pantryOn && expiring.length > 0 ? `${expiring.slice(0, 3).map((p) => ING[p.ingId]?.name.toLowerCase()).join(', ')}${expiring.length > 3 ? ' și altele' : ''}` : undefined}
+          onPantry={() => router.push({ pathname: '/lista', params: { tab: 'camara' } })} />
         <WeekStrip log={myLog} target={tg.kcal} sel={sel} today={today} onPick={setSel} />
-        <TargetCard main={main} log={log} />
-
-        {isToday && pantryOn && expiring.length > 0 && (
-          <Pressable onPress={() => router.push({ pathname: '/lista', params: { tab: 'camara' } })} style={[st.banner, { backgroundColor: t.warnSoft }]}>
-            <T v="small" color={t.text} style={{ flex: 1 }}>
-              Se strică în curând: {expiring.slice(0, 3).map((p) => ING[p.ingId]?.name.toLowerCase()).join(', ')}{expiring.length > 3 ? ' și altele' : ''}.
-            </T>
-            <Icon name="chevron-forward" color={t.warn} />
-          </Pressable>
-        )}
-
-        <Pressable onPress={() => router.push('/cheltuieli')} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <T v="small">Cheltuit săptămâna asta</T>
-          <T style={{ fontFamily: DISPLAY }}>{fmtRon(spentWeek)} <T v="small">din {fmtRon(settings.budgetRon)}</T></T>
-        </Pressable>
       </ScrollView>
 
       {toast && (
@@ -342,8 +339,48 @@ function WeekStrip({ log, target, sel, today, onPick }: { log: FoodLogEntry[]; t
   );
 }
 
-/** ținta pe zi: cât arzi, cât mănânci, de unde vine cifra și restul (fibre, sare, zahăr) — strânsă, se deschide la atingere */
-function TargetCard({ main, log }: { main: Member; log: FoodLogEntry[] }) {
+const SLOT_STYLE: Record<string, { icon: React.ComponentProps<typeof Icon>['name']; color: (t: ReturnType<typeof useTheme>) => string }> = {
+  mic_dejun: { icon: 'cafe-outline', color: (t) => t.warn },
+  gustare1: { icon: 'nutrition-outline', color: (t) => t.accent },
+  gustare2: { icon: 'nutrition-outline', color: (t) => t.accent },
+  pranz: { icon: 'restaurant-outline', color: (t) => t.heat },
+  cina: { icon: 'moon-outline', color: (t) => t.arcMid },
+  desert: { icon: 'ice-cream-outline', color: (t) => t.primary },
+  altele: { icon: 'fast-food-outline', color: (t) => t.muted },
+};
+
+/** rândurile zilei strânse pe mese, în ordinea zilei (ce n-are masă la final) */
+function groupRows(rows: DayRow[]): { slot?: Slot; items: DayRow[] }[] {
+  const out: { slot?: Slot; items: DayRow[] }[] = [];
+  for (const r of rows) {
+    const slot = r.kind === 'plan' ? r.meal.slot : r.slot;
+    const g = out.find((x) => x.slot === slot);
+    if (g) g.items.push(r); else out.push({ slot, items: [r] });
+  }
+  return out;
+}
+
+/** titlul unei mese: iconiță și culoare, o linie subțire și caloriile */
+function SlotHead({ slot, desert, kcal }: { slot?: Slot; desert?: boolean; kcal: number }) {
+  const t = useTheme();
+  const key = desert ? 'desert' : slot ?? 'altele';
+  const sty = SLOT_STYLE[key];
+  const c = sty.color(t);
+  const label = desert ? 'Desert' : slot ? mealLabel(slot) : 'Altele';
+  return (
+    <Row gap={8} style={{ marginTop: 12 }}>
+      <Icon name={sty.icon} size={17} color={c} />
+      <T style={{ fontFamily: DISPLAY_X, fontSize: 15 }} color={c}>{label}</T>
+      <View style={{ flex: 1, height: StyleSheet.hairlineWidth * 2, backgroundColor: t.border }} />
+      {kcal > 0 && <T v="small" style={{ fontVariant: ['tabular-nums'] }}>{Math.round(kcal).toLocaleString('ro-RO')} kcal</T>}
+    </Row>
+  );
+}
+
+/** ziua în cifre: fibre, sare, zaharuri, bugetul săptămânii; dedesubt ținta (cu „de unde vine”, la atingere) */
+function DayNumbers({ main, log, spent, budget, onBudget, expiring, onPantry }: {
+  main: Member; log: FoodLogEntry[]; spent: number; budget: number; onBudget: () => void; expiring?: string; onPantry: () => void;
+}) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
   const tg = computeTargets(main);
@@ -352,48 +389,60 @@ function TargetCard({ main, log }: { main: Member; log: FoodLogEntry[] }) {
   const sport = main.job ? Math.round(exerciseKcal(main)) : 0;
   const diff = tg.kcal - tg.tdee;
   const hair = StyleSheet.hairlineWidth * 2;
+  const sugMax = Math.round(tg.kcal * 0.1 / 4);
+  const cells: { label: string; value: string; f: number; color: string; onPress?: () => void }[] = [
+    { label: 'Fibre', value: `${Math.round(sum.fib)} din ${tg.fiber} g`, f: sum.fib / (tg.fiber || 1), color: t.fiber },
+    { label: 'Sare', value: `${nf(sum.salt)} din maximum ${tg.saltMax} g`, f: sum.salt / (tg.saltMax || 1), color: sum.salt > tg.saltMax ? t.danger : t.warn },
+    { label: 'Zaharuri', value: `${Math.round(sum.sug)} din ${sugMax} g`, f: sum.sug / (sugMax || 1), color: sum.sug > sugMax ? t.danger : t.carbs },
+    { label: 'Buget', value: `${fmtRon(spent)} din ${fmtRon(budget)}`, f: spent / (budget || 1), color: spent > budget ? t.danger : t.arcMid, onPress: onBudget },
+  ];
   return (
-    <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }}
-      style={{ backgroundColor: t.card, borderRadius: 18, borderWidth: hair, borderColor: t.border, padding: 14, gap: 12 }}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <T v="h3">Ținta ta</T>
-        <Row gap={6}>
-          <T v="small">{open ? 'Mai puțin' : 'De unde vine ținta'}</T>
-          <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={t.muted} />
-        </Row>
-      </Row>
-      <Row>
-        <Stat label="ținta pe zi" value={tg.kcal} />
-        <View style={{ width: hair, alignSelf: 'stretch', backgroundColor: t.border }} />
-        <Stat label="ai mâncat" value={Math.round(sum.kcal)} color={t.primary} />
-        <View style={{ width: hair, alignSelf: 'stretch', backgroundColor: t.border }} />
-        <Stat label="arzi pe zi" value={tg.tdee} />
-      </Row>
-      <T v="small">Fibre {Math.round(sum.fib)} din {tg.fiber} g, sare {nf(sum.salt)} din maximum {tg.saltMax} g, zaharuri {Math.round(sum.sug)} g.</T>
-      {open && (
-        <View style={{ gap: 8 }}>
-          <Divider />
-          <Line label="Metabolism (corpul în repaus)" value={tg.bmr} />
-          <Line label="Mișcarea de zi cu zi" value={move} />
-          {sport > 0 && <Line label="Sport, în medie pe zi" value={sport} />}
-          <Divider />
-          <Line label="Arzi într-o zi" value={tg.tdee} bold />
-          {diff !== 0 && <Line label={diff < 0 ? 'Deficit, ca să slăbești' : 'Surplus, ca să crești'} value={diff} sign />}
-          <Line label="Ținta ta" value={tg.kcal} bold color={t.primary} />
-          {diff < 0 && <T v="small">Un deficit de {Math.abs(diff)} kcal pe zi înseamnă cam {nf(Math.abs(diff) * 7 / 7700)} kg pe săptămână.</T>}
-          <T v="small">Calculat pentru {main.sex === 'm' ? 'bărbat' : 'femeie'}, {tg.age} ani, {main.heightCm} cm, {nf(main.weightKg)} kg, cu formula {tg.method}.</T>
-          {tg.warnings.map((w) => <T key={w} v="small" color={t.danger}>{w}</T>)}
+    <View style={{ gap: 10 }}>
+      <T v="h3" style={{ marginTop: 10 }}>Ziua în cifre</T>
+      <View style={{ backgroundColor: t.card, borderRadius: 18, borderWidth: hair, borderColor: t.border, padding: 14, gap: 14 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, columnGap: 16 }}>
+          {cells.map((c) => (
+            <Pressable key={c.label} disabled={!c.onPress} onPress={c.onPress} style={{ width: '46%', gap: 4 }}>
+              <T style={{ fontFamily: DISPLAY, fontSize: 15 }}>{c.label}</T>
+              <T v="small">{c.value}</T>
+              <View style={{ height: 6, borderRadius: 3, backgroundColor: t.arcTrack, overflow: 'hidden' }}>
+                <View style={{ width: `${Math.round(Math.min(1, c.f) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: c.color }} />
+              </View>
+            </Pressable>
+          ))}
         </View>
-      )}
-    </Pressable>
-  );
-}
-
-function Stat({ label, value, color }: { label: string; value: number; color?: string }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <T v="h2" color={color} style={{ fontVariant: ['tabular-nums'] }}>{value.toLocaleString('ro-RO')}</T>
-      <T v="small">{label}</T>
+        {expiring && (
+          <Pressable onPress={onPantry} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: t.warnSoft, borderRadius: 12, padding: 10 }}>
+            <Icon name="alert-circle-outline" size={18} color={t.warn} />
+            <T v="small" color={t.text} style={{ flex: 1 }}>Se strică în curând: {expiring}.</T>
+            <Icon name="chevron-forward" size={16} color={t.warn} />
+          </Pressable>
+        )}
+        <Divider />
+        <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ gap: 8 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T v="small">Ținta ta: <T v="small" color={t.text} style={{ fontWeight: '700' }}>{tg.kcal.toLocaleString('ro-RO')} kcal</T>, arzi {tg.tdee.toLocaleString('ro-RO')}</T>
+            <Row gap={4}>
+              <T v="small">{open ? 'Mai puțin' : 'De unde vine'}</T>
+              <Icon name={open ? 'chevron-up' : 'chevron-down'} size={16} color={t.muted} />
+            </Row>
+          </Row>
+          {open && (
+            <View style={{ gap: 8 }}>
+              <Line label="Metabolism (corpul în repaus)" value={tg.bmr} />
+              <Line label="Mișcarea de zi cu zi" value={move} />
+              {sport > 0 && <Line label="Sport, în medie pe zi" value={sport} />}
+              <Divider />
+              <Line label="Arzi într-o zi" value={tg.tdee} bold />
+              {diff !== 0 && <Line label={diff < 0 ? 'Deficit, ca să slăbești' : 'Surplus, ca să crești'} value={diff} sign />}
+              <Line label="Ținta ta" value={tg.kcal} bold color={t.primary} />
+              {diff < 0 && <T v="small">Un deficit de {Math.abs(diff)} kcal pe zi înseamnă cam {nf(Math.abs(diff) * 7 / 7700)} kg pe săptămână.</T>}
+              <T v="small">Calculat pentru {main.sex === 'm' ? 'bărbat' : 'femeie'}, {tg.age} ani, {main.heightCm} cm, {nf(main.weightKg)} kg, cu formula {tg.method}.</T>
+              {tg.warnings.map((w) => <T key={w} v="small" color={t.danger}>{w}</T>)}
+            </View>
+          )}
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -435,7 +484,9 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
   const label = mealLabel(row.meal.slot);
   const status = row.state === 'done' ? `${label}, mâncată` : row.state === 'replaced' ? `${label}, ai mâncat altceva`
     : row.state === 'skipped' ? `${label}, n-ai mâncat-o` : next ? `${label}, urmează` : label;
-  const extra = cooking ? ', de gătit azi' : leftover ? (row.meal.frozen ? ', din congelator' : ', e deja gătită') : '';
+  const extra = cooking ? '' : leftover ? (row.meal.frozen ? ', din congelator' : ', e deja gătită') : '';
+  // ce se gătește azi: o etichetă mică pe masă (detaliile sunt în Săptămâna, la „De gătit azi”)
+  const cookTag = cooking && r ? <CookTag min={r.prep} /> : null;
   const dim = row.state === 'replaced' || row.state === 'skipped';
   const done = row.state === 'done';
   const checkLabel = done ? 'Nu am mâncat-o' : 'Am mâncat-o';
@@ -457,6 +508,7 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
               <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 18 }}>{r?.name}</T>
               {sidesTxt ? <T v="small" numberOfLines={1} color={t.text}>{sidesTxt}</T> : null}
               <T v="small">{kcal.toLocaleString('ro-RO')} kcal{f !== 1 ? `, porția ×${nf(f)}` : ''}{extra}</T>
+              {cookTag}
             </View>
           </Row>
           <EatButton onPress={onCheck} />
@@ -469,13 +521,24 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
       borderWidth: StyleSheet.hairlineWidth * 2, borderColor: done ? t.accentSoft : t.border, padding: 10, opacity: dim ? 0.55 : 1 }}>
       <FoodImage recipe={r} size={64} radius={14} />
       <View style={{ flex: 1, gap: 1 }}>
-        <T v="small" color={done ? t.accent : t.muted} style={{ fontWeight: '600' }}>{status}</T>
+        {row.state !== 'todo' && <T v="small" color={done ? t.accent : t.muted} style={{ fontWeight: '600' }}>{status}</T>}
         <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 16, textDecorationLine: dim ? 'line-through' : 'none' }}>{r?.name}</T>
         {sidesTxt ? <T v="small" numberOfLines={1} color={t.text}>{sidesTxt}</T> : null}
         <T v="small">{kcal.toLocaleString('ro-RO')} kcal{f !== 1 ? `, porția ×${nf(f)}` : ''}{extra}</T>
+        {done ? null : cookTag}
       </View>
       <CheckDot done={done} active={next} onPress={onCheck} label={checkLabel} />
     </Squish>
+  );
+}
+
+function CookTag({ min }: { min: number }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, backgroundColor: t.primarySoft, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, marginTop: 4 }}>
+      <Icon name="flame" size={12} color={t.primary} />
+      <T v="small" color={t.primary} style={{ fontSize: 12 }}>Gătești azi, {min} min</T>
+    </View>
   );
 }
 
@@ -512,7 +575,7 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
       )}
       <View style={{ flex: 1 }}>
         <T numberOfLines={1} style={{ fontFamily: DISPLAY, fontSize: 16 }}>{entry.label}</T>
-        <T v="small">{entry.approx ? '≈ ' : ''}{Math.round(entry.kcal).toLocaleString('ro-RO')} kcal, {entry.slot ? `${mealLabel(entry.slot).toLowerCase()}, ` : ''}notată de tine</T>
+        <T v="small">{entry.approx ? '≈ ' : ''}{Math.round(entry.kcal).toLocaleString('ro-RO')} kcal, {entry.extra ? 'pe lângă masa din plan' : 'adăugată de tine'}</T>
       </View>
       <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel="Șterge" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="close" color={t.muted} size={20} />

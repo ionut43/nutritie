@@ -14,6 +14,8 @@ export interface ReceiptItem {
   ingId?: string;
   /** ce fel de produs e: mâncare (în cămară), altă mâncare/băutură (dulciuri, suc) sau nu e mâncare (detergent, hârtie, vase) */
   kind: ItemKind;
+  /** prețul nu s-a putut citi: e dedus din totalul bonului (sau 0) */
+  noPrice?: boolean;
 }
 
 export type ItemKind = 'aliment' | 'altele' | 'nealimentar';
@@ -89,6 +91,18 @@ function gramsFromName(n: string): number | undefined {
   return m[2] === 'KG' || m[2] === 'L' ? v * 1000 : v;
 }
 
+/**
+ * Greșelile tipice ale OCR-ului la prețul de la capătul rândului: „12,9%” (9 citit %), „21,598” (litera B de TVA citită 8),
+ * „1O,49” / „S,99” (O și S în loc de 0 și 5). Le repar doar când rândul are și o denumire.
+ */
+export function fixPriceTail(n: string): string {
+  if (!/[A-Z]{3,}/.test(n)) return n;
+  let x = n.replace(/(\s)([\dOS]{1,4})[.,]([\dOS]{2})(\s*[A-Z]?\s*)$/, (_m, sp, a, b, t) => `${sp}${a.replace(/O/g, '0').replace(/S/g, '5')},${b.replace(/O/g, '0').replace(/S/g, '5')}${t}`);
+  x = x.replace(/(\s\d{1,4}[.,]\d)%\s*[A-Z]?\s*$/, '$19');
+  x = x.replace(/(\s\d{1,4}[.,]\d{2})[83]\s*$/, '$1 B');
+  return x;
+}
+
 export function parseReceipt(rows: string[]): ReceiptItem[] {
   const items: ReceiptItem[] = [];
   let pending: { qty: number; unit?: 'buc' | 'kg'; unitPrice: number } | null = null;
@@ -108,7 +122,7 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
   const cleanName = (x: string) => x.replace(/[^A-Z0-9%.,\s-]/g, ' ').replace(/\b\d{5,}\b/g, '').replace(/\s{2,}/g, ' ').trim();
 
   for (const raw of rows) {
-    const n = norm(raw).replace(/\s+/g, ' ').trim();
+    const n = fixPriceTail(norm(raw).replace(/\s+/g, ' ').trim());
     if (!n) continue;
     const q = QTY.exec(n);
     if (q) {
@@ -140,7 +154,10 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
       } else pending = info;
       continue;
     }
-    if (SKIP.test(n)) { pending = null; nameOnly = null; skipPrice = null; continue; }
+    if (SKIP.test(n)) {
+      if (nameOnly && matchIngredient(nameOnly) && /\bTOTAL\b/.test(n)) finish({ raw: nameOnly, name: nameOnly, total: 0, noPrice: true });
+      pending = null; nameOnly = null; skipPrice = null; continue;
+    }
     const p = PRICE_END.exec(n);
     if (!p) {
       const nm = cleanName(n);
@@ -155,6 +172,8 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
       if (nameOnly && total > 0) { finish({ raw, name: nameOnly, total }); nameOnly = null; }
       continue;
     }
+    // rândul de deasupra avea doar denumirea (prețul n-a putut fi citit): îl păstrez, cu prețul dedus din total
+    if (nameOnly && matchIngredient(nameOnly) && !SKIP.test(nameOnly)) finish({ raw: nameOnly, name: nameOnly, total: 0, noPrice: true });
     nameOnly = null; skipPrice = null;
     if (total < 0 || /DISCOUNT|REDUCERE|RED\.|PROMO/.test(name)) {
       const last = items[items.length - 1];
@@ -195,4 +214,13 @@ export function receiptTotal(rows: string[]): number | undefined {
     if (nums.length) best = Math.max(best ?? 0, nums[nums.length - 1]);
   }
   return best;
+}
+
+/** un singur produs fără preț citit: primește diferența până la totalul bonului (dacă e plauzibilă) */
+export function fillMissingPrice<T extends Pick<ReceiptItem, 'total' | 'noPrice'>>(items: T[], paid?: number): T[] {
+  const miss = items.filter((i) => i.noPrice && i.total === 0);
+  if (miss.length !== 1 || !paid) return items;
+  const rest = Math.round((paid - items.reduce((a, i) => a + i.total, 0)) * 100) / 100;
+  if (rest > 0.5 && rest < paid * 0.6) miss[0].total = rest;
+  return items;
 }

@@ -300,7 +300,7 @@ export function pickGarnish(r: Recipe, cands: Recipe[], style: string): Recipe |
 /** rețetă „ca acasă”: românească sau un clasic european pe care îl știe toată lumea (șnițel, paste bolognese) */
 /** fel principal „de acasă” (vezi HOME_CORE); rețetele tale (adăugate sau din comunitate) contează ca de acasă */
 export const isCore = (r: Recipe) => !!r.tags?.includes('casa') || !BUILT_IN_IDS.has(r.id);
-export const isHomely = (r: Recipe) => !EXOTIC_NAME.test(plainName(r.name))
+export const isHomely = (r: Recipe) => !!r.tags?.includes('popular') || !EXOTIC_NAME.test(plainName(r.name))
   && ((r.cuisine ?? 'eu') === 'ro' || (['eu', 'it', 'med'].includes(r.cuisine ?? 'eu') && familiarity(r) >= 0.85));
 /** feluri din alte bucătării, chiar dacă rețeta vine de pe un site românesc */
 const EXOTIC_NAME = /\b(chili|curry|tikka|masala|ramen|pad thai|taco|burrito|sushi|teriyaki|falafel|hummus|quesadill|enchilad|wok|noodle|kimchi|bibimbap|pho|gyoza|shawarma|tajine|paella|dahl|dal|tandoori|satay|bao|katsu|udon|poke|fajita|nachos)\b/;
@@ -507,7 +507,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     // rețetele tale de bază (cu „îmi place”) revin singure la 2–3 săptămâni, dar nu săptămână de săptămână
     if (input.liked.includes(r.id)) s += ago === 1 ? -3 : ago >= 2 ? 3 : 0;
     // același fel principal cel mult o dată la 2–3 săptămâni (nu chiftele de linte în fiecare plan)
-    else if (ago > 0) s -= kind === 'main' ? ([0, 8, 5, 2, 1][ago] ?? 0) : 4 / ago;
+    else if (ago > 0) s -= kind === 'main' ? ([0, 8, 5, 2, 1][ago] ?? 0) : (slot === 'mic_dejun' ? 6 : 4) / ago;
     else if (!input.taste?.seen?.[r.id]) s += 0.6;
     s -= (newUse[r.id] ?? 0) * (kind === 'main' ? 6 : 0.4);
     // același fel (aripioare, ficăței…) a doua oară în săptămână: mult mai jos; la buget foarte strâns poate reveni
@@ -515,10 +515,12 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     const pref = st.cuisines?.[r.cuisine ?? 'eu'];
     // rețete familiare, care îți vin să le gătești: cele exotice apar doar dacă alegi bucătăria lor sau ți-au plăcut
     // dimineața nu mai urc „clasicele” (terci, griș, orez cu lapte) peste restul: toate cele cunoscute au aceeași șansă
-    const fam = slot === 'mic_dejun' ? Math.min(familiarity(r), 0.9) : familiarity(r);
+    // felurile pe care le gătește toată lumea azi (paste, wrap, chili, tăiței la tigaie) stau lângă cele românești, nu sub ele
+    const popular = !!r.tags?.includes('popular');
+    const fam = slot === 'mic_dejun' ? Math.min(familiarity(r), 0.9) : popular ? Math.max(familiarity(r), 0.98) : familiarity(r);
     const chose = pref === 1 || !!input.weekCuisines?.includes(r.cuisine ?? 'eu');
     if (!isWantedOrLiked(r)) s += chose ? Math.max(0, fam - 0.8) * 4 : (fam - 0.8) * 10;
-    s += pref === 1 ? 1 : pref === -1 ? -2.5 : CUISINE_DEFAULT[r.cuisine ?? 'eu'] ?? 0;
+    s += pref === 1 ? 1 : pref === -1 ? -2.5 : popular ? 0.95 : CUISINE_DEFAULT[r.cuisine ?? 'eu'] ?? 0;
     // linte, năut, bulgur: cine mănâncă de toate le vrea rar (fasolea și mazărea rămân)
     if (r.tags?.includes('mai_rar') && !isWantedOrLiked(r) && mainMember?.diet === 'omnivor') s -= 3 + 0.3 * costWeight;
     if (kind === 'main' && input.weekCuisines?.length) s += input.weekCuisines.includes(r.cuisine ?? 'eu') ? 4 : -4;
@@ -546,7 +548,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     // micul dejun care te scoală din pat: ouă, avocado, clătite, sandviș cald (nu doar terci)
     if (slot === 'mic_dejun' && BREAKFAST_FAVORITES.has(r.id)) s += 1.5;
     // ca acasă: felurile românești înaintea pastelor și pizzei (care rămân, dar mai rar)
-    if (kind === 'main' && style !== 'variat' && (r.cuisine ?? 'eu') !== 'ro' && !isWantedOrLiked(r)) s -= 0.8;
+    if (kind === 'main' && style !== 'variat' && (r.cuisine ?? 'eu') !== 'ro' && !popular && !isWantedOrLiked(r)) s -= 0.8;
     if (kind === 'main') {
       const n = plainName(r.name);
       const soup = isSoup(r);
@@ -568,7 +570,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
       }
       // ce ai ales tu pentru masa asta (Preferințe → Ce vrei la fiecare masă)
       const want = st.slotPrefs?.[slot];
-      if (want === 'ciorba') s += soup ? 5 : -1;
+      if (want === 'ciorba') s += soup ? 6 : -2;
       if (want === 'fel') s += soup ? -5 : 0;
       if (want === 'usor') s += soup || LIGHT_NAME.test(n) ? 2 : HEAVY_NAME.test(n) ? -2.5 : 0;
     }

@@ -13,13 +13,14 @@ import { parseNutritionLabel, type LabelValues } from '../logic/labelParser';
 import { norm } from '../logic/ocr';
 import { perServing } from '../logic/nutrition';
 import { fetchProduct, offToIngredient, suggestIngredient, type OffProduct } from '../logic/products';
-import { itemKind, parseReceipt, pricePerPackage, splitReceipt, type ReceiptItem } from '../logic/receiptParser';
+import { fillMissingPrice, itemKind, parseReceipt, pricePerPackage, splitReceipt, type ReceiptItem } from '../logic/receiptParser';
 import type { Ingredient } from '../logic/types';
 import type { StoreId } from '../logic/stores';
 import { eatenKey, planForDate, useMain, useStore } from '../store/useStore';
 import { mealLabel, SLOT_ORDER } from '../logic/planner';
 import { IngredientPicker } from '../ui/forms';
 import { Btn, Card, Chip, DISPLAY, Divider, Empty, Field, FoodImage, Icon, type IconName, Notice, NumberField, Progress, Row, Segmented, T, useIsDark, useTheme } from '../ui/kit';
+import { useSlotAsk } from '../ui/SlotAsk';
 import { ocrAvailable, recognizeRows } from '../ui/ocrNative';
 import { detectStore, STORE } from '../logic/stores';
 import { receiptTotal } from '../logic/receiptParser';
@@ -130,6 +131,7 @@ function PlateMode({ pending }: { pending?: string }) {
   const router = useRouter();
   const { addFood, plans, toggleEaten } = useStore();
   const main = useMain();
+  const [askSlot, slotSheet] = useSlotAsk(todayISO());
   const [ready, setReady] = useState(modelReady());
   const [crashed, setCrashed] = useState(visionCrashedBefore());
   const [dl, setDl] = useState<number | null>(null);
@@ -285,14 +287,14 @@ function PlateMode({ pending }: { pending?: string }) {
           <T v="small">Cât ai mâncat față de {c.desc}?</T>
           <Segmented options={PORTIONS.map((v) => ({ label: v === 1 ? '1×' : `${String(v).replace('.', ',')}×`, value: v }))} value={portion} onChange={setPortion} />
           <T v="h2">{Math.round(c.kcal * portion)} kcal</T>
-          <Btn title="Adaugă" icon="checkmark" onPress={() => {
+          <Btn title="Adaugă" icon="checkmark" onPress={() => askSlot((at) => {
             addFood({
               memberId: main?.id, dateISO: todayISO(), label: `${c.name}${portion !== 1 ? ` (${String(portion).replace('.', ',')}×)` : ''}`,
               kcal: c.kcal * portion, p: c.p * portion, c: c.c * portion, f: c.f * portion, fib: c.fib * portion, sug: c.sug * portion, salt: c.salt * portion,
-              ref: c.ref, g: portion, approx: true,
+              ref: c.ref, g: portion, approx: true, ...at,
             });
             router.back();
-          }} />
+          })} />
         </Card>
       )}
 
@@ -315,6 +317,7 @@ function PlateMode({ pending }: { pending?: string }) {
             }} />
         </View>
       )}
+      {slotSheet}
     </Scroll>
   );
 }
@@ -404,6 +407,7 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
   const router = useRouter();
   const { saveIngredient, addFood, addPantry, setPrice } = useStore();
   const main = useMain();
+  const [askSlot, slotSheet] = useSlotAsk(todayISO());
   const [ing, setIng] = useState(ing0);
   const [grams, setGrams] = useState(Math.min(ing0.pkg || 100, 100));
   const [asIng, setAsIng] = useState<string | undefined>(suggestion);
@@ -429,11 +433,12 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
         <T v="h3">🍴 Am mâncat</T>
         <NumberField value={grams} step={10} min={1} max={5000} suffix="g" onChange={setGrams} />
         <T v="small">{Math.round(ing.kcal * k)} kcal · P {Math.round(ing.p * k)} g · C {Math.round(ing.c * k)} g · G {Math.round(ing.f * k)} g</T>
-        <Btn title="Adaugă în jurnalul de azi" icon="add-circle" onPress={() => {
+        <Btn title="Adaugă în jurnalul de azi" icon="add-circle" onPress={() => askSlot((at) => {
           persist();
-          addFood({ memberId: main?.id, dateISO: todayISO(), label: `${ing.name} (${grams} g)`, kcal: ing.kcal * k, p: ing.p * k, c: ing.c * k, f: ing.f * k, fib: ing.fib * k, sug: ing.sug * k, salt: ing.salt * k });
+          addFood({ memberId: main?.id, dateISO: todayISO(), label: `${ing.name} (${grams} g)`, kcal: ing.kcal * k, p: ing.p * k, c: ing.c * k, f: ing.f * k, fib: ing.fib * k, sug: ing.sug * k, salt: ing.salt * k, ...at });
           setSaved('Adăugat în jurnal.');
-        }} />
+        })} />
+        {slotSheet}
       </Card>
 
       <Card style={{ gap: 10 }}>
@@ -539,7 +544,7 @@ function ReceiptMode() {
       if (st) setStore(st);
       const tot = receiptTotal(rows);
       if (tot) setPaid(tot);
-      const parsed = parseReceipt(rows).map((it) => {
+      const parsed = fillMissingPrice(parseReceipt(rows), tot).map((it) => {
         const alias = receiptAliases[it.name];
         const ingId = it.kind === 'nealimentar' ? undefined : alias ?? it.ingId;
         const grams = it.grams ?? (ingId ? ING[ingId].pkg * (it.qty ?? 1) : undefined);

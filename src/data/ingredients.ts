@@ -191,6 +191,7 @@ export const BASE_INGREDIENTS: Ingredient[] = [
   I('naut', 'Năut (conservă, scurs)', 'conserve', [139, 7.1, 22.5, 2.5, 6.4, 4, 0.6], { pkg: 240, price: 5, shelf: 365, im: 'Chickpeas' }),
   I('porumb', 'Porumb dulce (conservă, scurs)', 'conserve', [81, 2.6, 17.4, 1, 2, 3.6, 0.5], { pkg: 285, price: 5, shelf: 365, im: 'Sweetcorn' }),
   I('rosii_pasate', 'Roșii pasate / în bucăți', 'conserve', [32, 1.6, 7.3, 0.3, 1.9, 4.4, 0.35], { pkg: 500, price: 5, shelf: 365, im: 'Chopped Tomatoes' }),
+  I('pesto', 'Sos pesto verde (borcan)', 'conserve', [450, 5, 6, 45, 2, 3, 2.5], { al: ['lapte', 'nuci'], pkg: 190, price: 11, shelf: 21, im: undefined }),
   I('pasta_tomate', 'Pastă de tomate', 'conserve', [82, 4.3, 18.9, 0.5, 4.1, 12.2, 0.15], { pkg: 140, price: 4, shelf: 365, im: 'Tomato Puree' }),
   I('masline', 'Măsline (scurse)', 'conserve', [115, 0.8, 6.3, 10.7, 3.2, 0, 1.8], { al: ['sulfiti'], pkg: 200, price: 9, shelf: 60, im: 'Black Olives' }),
   I('castraveti_murati', 'Castraveți murați', 'conserve', [12, 0.5, 2.3, 0.2, 1.2, 1.1, 3], { pkg: 680, price: 8, shelf: 60, im: 'Gherkin Relish' }),

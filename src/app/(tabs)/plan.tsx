@@ -154,6 +154,8 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
         <T v="small">Gătești de {cookDays} {cookDays === 1 ? 'dată' : 'ori'} săptămâna asta{plan.locked?.length ? `, ${plan.locked.length} ${plan.locked.length === 1 ? 'masă fixată' : 'mese fixate'} cu lacătul` : ''}.</T>
       </Pressable>
 
+      <CookToday plan={plan} />
+
       {plan.warnings.length > 0 && (
         <Pressable onPress={() => setShowWarn(!showWarn)} style={{ gap: 6 }}>
           <Row gap={6}>
@@ -230,6 +232,45 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
       </View>
 
       {main && <MealSheet open={open ? { plan, meal: open } : null} mainId={main.id} onClose={() => setOpen(null)} onSay={(x) => Alert.alert('Gata', x)} />}
+    </View>
+  );
+}
+
+/** „De gătit azi”: ce gătești azi din planul ăsta, cu butonul care deschide modul de gătit (pe Azi rămâne doar o etichetă) */
+function CookToday({ plan }: { plan: WeekPlan }) {
+  const t = useTheme();
+  const router = useRouter();
+  const found = planForDate({ [plan.id]: plan }, todayISO());
+  if (!found) return null;
+  const cook = plan.sessions.filter((s) => s.day === found.day && !s.done && !s.nocook && sessionMeals(plan, s.id).length > 1);
+  if (!cook.length) return null;
+  const total = cook.reduce((a, s) => a + (RECIPE[s.recipeId]?.prep ?? 0), 0);
+  return (
+    <View style={{ backgroundColor: t.primarySoft, borderRadius: 20, padding: 14, gap: 4 }}>
+      <Row gap={8} style={{ marginBottom: 6 }}>
+        <Icon name="flame" size={20} color={t.primary} />
+        <T style={{ fontFamily: DISPLAY, fontSize: 18, flex: 1 }}>De gătit azi</T>
+        <T v="small">{cook.length === 1 ? '1 rețetă' : `${cook.length} rețete`}, ~{total} min</T>
+      </Row>
+      {cook.map((s) => {
+        const r = RECIPE[s.recipeId];
+        if (!r) return null;
+        const last = Math.max(...sessionMeals(plan, s.id).map((m) => m.day));
+        const until = last > found.day ? `, ajunge până ${DAY_NAMES[weekdayMon(addDays(fromISO(plan.startISO), last))].toLowerCase()}` : '';
+        return (
+          <Pressable key={s.id} onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(s.portions), planId: plan.id, sessionId: s.id } })}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.border, opacity: pressed ? 0.7 : 1 })}>
+            <FoodImage recipe={r} size={48} radius={12} />
+            <View style={{ flex: 1 }}>
+              <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 15 }}>{r.name}</T>
+              <T v="small">{s.portions} porții, {r.prep} min{until}</T>
+            </View>
+            <View style={{ backgroundColor: t.primary, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}>
+              <T v="small" color={t.onPrimary} style={{ fontWeight: '700' }}>Începe</T>
+            </View>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

@@ -694,7 +694,7 @@ t('mic dejun variat și puțină linte la cine mănâncă de toate', () => {
   // 12 săptămâni: multe feluri de mic dejun, niciunul nu domină; linte/năut cel mult ~o dată pe săptămână
   const top = Math.max(...kinds.values()), total = [...kinds.values()].reduce((a, b) => a + b, 0);
   assert.ok(kinds.size >= 15, `doar ${kinds.size} feluri de mic dejun în 12 săptămâni`);
-  assert.ok(top / total <= 0.2, `un mic dejun e ${Math.round((100 * top) / total)}% din toate`);
+  assert.ok(top / total <= 0.2, `un mic dejun e ${Math.round((100 * top) / total)}% din toate (${[...kinds].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + " " + v).join(", ")} din ${total})`);
   assert.ok(rare <= 16, `${rare} mese cu linte/năut/bulgur din ${mains}`);
   console.log(`   12 săptămâni: ${kinds.size} feluri de mic dejun (cel mai des ${top}/${total}), ${rare}/${mains} mese cu linte, năut sau bulgur`);
 });
@@ -723,6 +723,7 @@ t('„ca acasă”: ciorbă de câteva ori pe săptămână (nu zilnic), seara r
   assert.ok(soupDinner / dinners <= 0.2, `ciorbă seara la ${soupDinner}/${dinners}`);
   assert.ok(wkLunchSoup / wkLunch >= 0.6, `în weekend ciorbă la prânz doar ${wkLunchSoup}/${wkLunch}`);
   assert.equal(meatNoGarnish, 0, `${meatNoGarnish} cine cu carne fără garnitură`);
+  // felurile populare (paste, chili, wrap, tăiței la tigaie) sunt „de acasă” azi; exotice rămân celelalte
   assert.equal(exotic, 0, `${exotic} mese din bucătării pe care nu le-ai ales`);
   console.log(`   ciorbă la ${soups}/${mains} mese principale, seara ${soupDinner}/${dinners}, în weekend la prânz ${wkLunchSoup}/${wkLunch}`);
 });
@@ -734,7 +735,7 @@ t('ce alegi tu contează: „fiecare masă alt fel” și „la prânz ciorbă�
     assert.equal(new Set(ids).size, ids.length, `același fel de mai multe ori: ${ids.filter((x, i) => ids.indexOf(x) !== i).map((x) => RECIPE[x].name)}`);
     const soupy = generatePlan({ ...base, settings: { ...settings, slots: ['mic_dejun', 'pranz', 'cina'], slotPrefs: { pranz: 'ciorba', cina: 'fel' }, fasting: 'niciunul', budgetRon: 600 }, seed });
     const l = soupy.meals.filter((m) => m.slot === 'pranz');
-    assert.ok(l.filter((m) => isSoup(RECIPE[m.recipeId]) || m.sides?.some((x) => isSoup(RECIPE[x.recipeId]))).length >= 6, 'ai cerut ciorbă la prânz');
+    assert.ok(l.filter((m) => isSoup(RECIPE[m.recipeId]) || m.sides?.some((x) => isSoup(RECIPE[x.recipeId]))).length >= 6, `ai cerut ciorbă la prânz: ${l.map((m) => RECIPE[m.recipeId].name).join(' | ')}`);
     assert.ok(soupy.meals.filter((m) => m.slot === 'cina').every((m) => !isSoup(RECIPE[m.recipeId])), 'ai cerut fel principal seara');
   }
 });
