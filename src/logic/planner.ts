@@ -499,7 +499,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     if (input.liked.includes(r.id)) s += 2;
     s += tasteBonus(r, input.taste);
     // testul de gust: „Rar” coboară mult (apare doar când nu e altceva), „Da” urcă puțin
-    if (ht.rare(r)) s -= 4;
+    if (ht.rare(r)) s -= 8;
     s += Math.min(2, ht.yes(r)) * 0.7;
     // ce ai ales tu prin swipe intră sigur, chiar dacă e mai scump: depășirea de buget e semnalată
     // (cele care cer mult timp au prioritate în zilele în care ai timp, ca să încapă toate)

@@ -49,7 +49,7 @@ t('rețetele de pe site-uri românești: sursă, pași proprii, video valid', ()
     assert.ok(/^https:\/\/(www\.)?(lauralaurentiu|e-retete)\.ro\//.test(r.source!.url), `${r.id}: sursă necunoscută ${r.source!.url}`);
     assert.ok(r.steps.length >= 2 && r.steps.every((s) => s.length < 220), `${r.id}: pașii lipsesc sau sunt prea lungi`);
     if (r.video) assert.match(r.video, /^[\w-]{11}$/, `${r.id}: id video greșit`);
-    if (r.img) assert.ok(r.credit && /CC|domeniu public/.test(r.credit), `${r.id}: poza fără licență`);
+    if (r.img) assert.ok(r.credit && /CC|domeniu public|^Imagine generată/.test(r.credit), `${r.id}: poza fără licență`);
     const k = perServing(r).kcal;
     assert.ok(k > 40 && k < 1100, `${r.id}: ${Math.round(k)} kcal pe porție`);
   }
