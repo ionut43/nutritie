@@ -148,7 +148,7 @@ export default function RecipeDetail() {
               </T>
             </Row>
           </Pressable>
-          {r.img && <Pressable onPress={() => Linking.openURL(r.img!)} accessibilityRole="link"><T v="small" style={{ textAlign: 'center' }}>Foto: {r.credit ?? 'TheMealDB'}</T></Pressable>}
+          {r.img && <Pressable disabled={!r.img.startsWith('http')} onPress={() => Linking.openURL(r.img!)} accessibilityRole="link"><T v="small" style={{ textAlign: 'center' }}>{r.img === 'generat' ? r.credit : `Foto: ${r.credit ?? 'TheMealDB'}`}</T></Pressable>}
           {r.source && <T v="small" style={{ textAlign: 'center' }}>Ingredientele: {r.source.name}. Pașii sunt rezumați; rețeta completă e la sursă.{r.video && !r.img ? ' Imaginea e din video-ul rețetei.' : ''}</T>}
         </View>
       </ScrollView>

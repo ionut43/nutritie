@@ -639,6 +639,15 @@ export const PHOTO_FOCUS: Record<string, [number, number, number, 1?]> = {
   overnight_oats: [0, 0, 1, 1],
   er_pui_la_gratar: [0, 0, 1, 1],
   ll_ciorba_de_fasole_verde_fara_carne: [0, 0, 1, 1],
+  // generate cu Gemini, deja decupate pe farfurie
+  garnitura_piure: [0, 0, 1, 1],
+  ll_supa_ungureasca_de_oua_tojasleves_reteta: [0, 0, 1, 1],
+  er_supa_de_mazare_cu_galuste: [0, 0, 1, 1],
+  er_risotto_cu_rosii: [0, 0, 1, 1],
+  st_paste_rosii_mozzarella: [0, 0, 1, 1],
+  er_pui_cu_paste_orzo: [0, 0, 1, 1],
+  er_cartofi_cu_chorizo_si_oua: [0, 0, 1, 1],
+  tartine_ricotta_pere: [0, 0, 1, 1],
 };
 
 /** poze care nu arată felul (o sticlă, frunze, carne crudă, un vas gol): mai bine fără poză, până le înlocuim */

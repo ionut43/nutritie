@@ -27,12 +27,12 @@ t('integritate date', () => {
   }
 });
 
-t('poze reale doar unde există, fără imagini generate', () => {
-  const photos = fs.readFileSync('src/data/photos.ts', 'utf8') + fs.readFileSync('src/data/photos_import.ts', 'utf8') + fs.readFileSync('src/data/photos_ro.ts', 'utf8') + fs.readFileSync('src/data/photos_extra.ts', 'utf8') + fs.readFileSync('src/data/photos_commons.ts', 'utf8');
+t('fiecare poză e înregistrată; cele generate sunt marcate', () => {
+  const photos = fs.readFileSync('src/data/photos.ts', 'utf8') + fs.readFileSync('src/data/photos_import.ts', 'utf8') + fs.readFileSync('src/data/photos_ro.ts', 'utf8') + fs.readFileSync('src/data/photos_extra.ts', 'utf8') + fs.readFileSync('src/data/photos_commons.ts', 'utf8') + fs.readFileSync('src/data/photos_ai.ts', 'utf8');
   for (const r of RECIPES) {
     const has = fs.existsSync(`assets/food/r/${r.id}.jpg`) || fs.existsSync(`assets/food/r/${r.id}.webp`);
-    // o rețetă are poză doar dacă e o fotografie reală a felului
-    assert.equal(has, !!r.img, `${r.id}: ${has ? 'are o imagine generată' : 'îi lipsește poza reală'}`);
+    // o rețetă are poză doar dacă fișierul există; cele generate au credit „Imagine generată”
+    assert.equal(has, !!r.img, `${r.id}: ${has ? 'are fișier fără credit' : 'îi lipsește poza'}`);
     if (has) assert.ok(photos.includes(`"${r.id}": require('../../assets/food/r/${r.id}.`), `poză neînregistrată: ${r.id}`);
     assert.ok(r.en && r.cuisine, `${r.id}: lipsește numele în engleză sau bucătăria`);
   }

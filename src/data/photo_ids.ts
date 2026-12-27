@@ -835,4 +835,12 @@ export const HAS_PHOTO = new Set<string>([
   "overnight_oats",
   "er_pui_la_gratar",
   "ll_ciorba_de_fasole_verde_fara_carne",
+  "garnitura_piure",
+  "ll_supa_ungureasca_de_oua_tojasleves_reteta",
+  "er_supa_de_mazare_cu_galuste",
+  "er_risotto_cu_rosii",
+  "st_paste_rosii_mozzarella",
+  "er_pui_cu_paste_orzo",
+  "er_cartofi_cu_chorizo_si_oua",
+  "tartine_ricotta_pere",
 ]);

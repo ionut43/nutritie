@@ -1,4 +1,5 @@
 // Generat de scripts/build_photos.py. Nu edita de mână.
+import { AI_PHOTO } from './photos_ai';
 import { COMMONS_PHOTO } from './photos_commons';
 import { EXTRA_PHOTO } from './photos_extra';
 import { IMPORT_PHOTO } from './photos_import';
@@ -291,6 +292,7 @@ export const RECIPE_PHOTO: Record<string, number> = {
   ...RO_PHOTO,
   ...EXTRA_PHOTO,
   ...COMMONS_PHOTO,
+  ...AI_PHOTO,
 };
 
 /** fără decupaje de ingrediente: în liste folosim doar text și pictograme de raion */
