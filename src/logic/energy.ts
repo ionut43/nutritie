@@ -1,4 +1,4 @@
-import type { Activity, Goal, JobActivity, Member, TrainType, WeightEntry } from './types';
+import type { Activity, Goal, JobActivity, Member, Portion, TrainType, WeightEntry } from './types';
 import { daysBetween } from './dates';
 
 /*
@@ -89,7 +89,32 @@ const round10 = (x: number) => Math.round(x / 10) * 10;
 
 const clampN = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
+/**
+ * Mărimea porției: tot ce află familia despre cât mănânci. Sunt doar câteva trepte largi,
+ * ca din ele să nu se poată ghici greutatea, vârsta sau dacă slăbești.
+ */
+export const PORTION: Record<Portion, { label: string; kcal: number }> = {
+  copil: { label: 'porție de copil', kcal: 1300 },
+  mica: { label: 'porție mică', kcal: 1500 },
+  medie: { label: 'porție medie', kcal: 1900 },
+  mare: { label: 'porție mare', kcal: 2300 },
+  foarte_mare: { label: 'porție foarte mare', kcal: 2800 },
+};
+export function portionOf(m: Member): Portion {
+  if (m.portion) return m.portion;
+  const t = computeTargets(m);
+  if (t.isChild && t.kcal < 1600) return 'copil';
+  return t.kcal < 1700 ? 'mica' : t.kcal < 2100 ? 'medie' : t.kcal < 2550 ? 'mare' : 'foarte_mare';
+}
+
 export function computeTargets(m: Member, at = new Date()): Targets {
+  if (m.portion) {
+    // cineva cu telefonul lui: știm doar mărimea porției
+    const kcal = PORTION[m.portion].kcal;
+    const protein = Math.round((kcal * 0.18) / 4), fat = Math.round((kcal * 0.3) / 9);
+    return { kcal, bmr: Math.round(kcal / 1.4), tdee: kcal, protein, fat, carbs: Math.round((kcal - protein * 4 - fat * 9) / 4), fiber: Math.round((kcal / 1000) * 14),
+      saltMax: 5, bmi: 22, age: m.portion === 'copil' ? 8 : 30, isChild: m.portion === 'copil', goal: 'mentinere', method: 'mărimea porției', warnings: [] };
+  }
   const age = ageOf(m, at);
   const w = m.weightKg;
   const hM = m.heightCm / 100;

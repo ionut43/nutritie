@@ -125,6 +125,9 @@ export type Goal = 'slabire' | 'mentinere' | 'masa';
 export type Pregnancy = 'nu' | 't1' | 't2' | 't3' | 'alaptare';
 export type Diet = 'omnivor' | 'pescetarian' | 'vegetarian' | 'vegan';
 
+/** cât mănâncă cineva din familie, văzut de pe telefonul altcuiva */
+export type Portion = 'copil' | 'mica' | 'medie' | 'mare' | 'foarte_mare';
+
 export interface Member {
   id: string;
   name: string;
@@ -161,6 +164,11 @@ export interface Member {
   highProtein?: boolean;
   /** ajustare manuală din urmărirea greutății */
   kcalAdjust: number;
+  /**
+   * Pe telefoanele celorlalți ajunge doar mărimea porției, nu greutatea, vârsta, obiectivul sau caloriile
+   * (vezi sync/docs.ts). Când există, corpul de mai sus e doar o umplutură și nu se arată nicăieri.
+   */
+  portion?: Portion;
   /** mesele la care nu e acasă (mănâncă la serviciu, la școală): planul nu-i pune porție */
   away?: Slot[];
 }
@@ -173,6 +181,7 @@ export type FastLevel = 'none' | 'no_meat' | 'fish_ok' | 'strict';
 export type MealStyle = 'acasa' | 'variat' | 'usor';
 /** cât de des același fel: proaspăt = fiecare masă alt fel; mare = cel mult de 2 ori… */
 export type Variety = 'proaspat' | 'mare' | 'echilibrat' | 'rar';
+export type BreakfastPref = 'la_fel' | 'cateva' | 'zilnic';
 export type SlotPref = 'orice' | 'ciorba' | 'fel' | 'usor';
 
 export interface Settings {
@@ -198,6 +207,8 @@ export interface Settings {
   /** cum mâncați: „acasa” = ca acasă (ciorbă la prânz, carne cu garnitură seara, rețete românești),
    *  „variat” = bucătării din toată lumea, „usor” = mese mai ușoare (supe, salate, carne slabă cu legume) */
   mealStyle?: MealStyle;
+  /** micul dejun: mai mereu la fel (2 feluri, aceleași și săptămâna viitoare), câteva feluri (implicit), sau altul în fiecare zi */
+  breakfast?: BreakfastPref;
   /** cât de des carne la mesele principale */
   meatStyle?: 'des' | 'echilibrat' | 'rar';
   /** bucătării preferate (+1) sau evitate (-1) */
@@ -216,7 +227,7 @@ export interface Settings {
   /** ziua cumpărăturilor: 0 = luni … 6 = duminică */
   shopDay?: number;
   /** tema aplicației */
-  theme?: 'email' | 'horezu' | 'piata' | 'caiet' | 'anotimp' | 'alexia';
+  theme?: 'email' | 'horezu' | 'piata' | 'anotimp' | 'alexia';
   /** „Funcții în plus” pornite sau oprite de tine */
   features?: Partial<Record<'post' | 'deserturi' | 'cantar' | 'familie' | 'preturi' | 'camara', boolean>>;
 }

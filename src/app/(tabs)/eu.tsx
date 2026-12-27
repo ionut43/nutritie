@@ -1,6 +1,6 @@
-import { ProfileScreen } from '../profil';
+import { Redirect } from 'expo-router';
 
-/** fila „Setări” din bara de jos: profilul și setările, ca să nu le cauți doar din pagina Azi */
+/** Setările se deschid din butonul de sus al primei pagini; linkurile vechi duc acolo. */
 export default function SettingsTab() {
-  return <ProfileScreen tab />;
+  return <Redirect href="/profil" />;
 }

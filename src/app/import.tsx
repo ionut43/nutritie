@@ -76,7 +76,7 @@ export default function ImportRecipe() {
           <Btn title="Pune-o la rețetele mele" icon="add-circle" onPress={save} />
           {isAndroidWeb && r && (
             <Btn title="Deschide în aplicația de pe telefon" icon="open-outline" variant="secondary"
-              onPress={() => Linking.openURL(`intent://import?r=${r}#Intent;scheme=nutritie;package=ro.cosmin.nutritie;end`)} />
+              onPress={() => Linking.openURL(`intent://import?r=${r}#Intent;scheme=nutritie;package=ro.ionut.nutritie;end`)} />
           )}
           {isIosWeb && !standalone && (
             <Notice tone="primary" icon="information-circle"

@@ -241,7 +241,9 @@ function mergeSameNames(newIds: string[]) {
     const st = useStore.getState();
     const m = st.members.find((x) => x.id === id);
     if (!m || !m.name.trim()) continue;
-    const twin = st.members.find((x) => x.id !== id && !x.isMain && !x.id.startsWith('u_') && norm(x.name) === norm(m.name));
+    const free = st.members.filter((x) => x.id !== id && !x.isMain && !x.id.startsWith('u_'));
+    // întâi cineva cu același nume; altfel un loc rezervat la prima pornire („Persoana 2”)
+    const twin = free.find((x) => norm(x.name) === norm(m.name)) ?? free.find((x) => /^Persoana \d+$/.test(x.name.trim()));
     if (twin) st.renameMember(twin.id, id);
   }
 }

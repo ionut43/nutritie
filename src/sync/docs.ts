@@ -1,9 +1,11 @@
+import { portionOf } from '../logic/energy';
 import type { Ingredient, Member, PantryItem, Recipe, Settings, WeekPlan } from '../logic/types';
 
 /*
  * Ce împarte o familie pe mai multe telefoane, ca documente: planurile (cu lista de cumpărături),
  * cămara, membrii (fiecare își publică profilul), setările casei, rețetele și ingredientele adăugate de voi.
- * Jurnalul de mâncare, greutatea și ce îți place rămân doar pe telefonul tău.
+ * Din profil pleacă doar ce trebuie ca să gătești pentru cineva: numele, ce mănâncă și ce nu, și mărimea porției.
+ * Greutatea, caloriile, obiectivul, vârsta, sarcina, afecțiunile și jurnalul rămân doar pe telefonul tău.
  */
 
 export type DocKind = 'plan' | 'pantry' | 'member' | 'settings' | 'recipe' | 'ingredient';
@@ -12,7 +14,7 @@ export interface Doc { kind: DocKind; key: string; data: unknown; deleted?: bool
 /** setările casei (aceleași pe toate telefoanele); tema și funcțiile pornite rămân ale fiecăruia */
 export const SHARED_SETTINGS = [
   'equipment', 'slots', 'cookingDays', 'maxPrepWeekday', 'maxPrepWeekend', 'recipesPerSession', 'budgetRon',
-  'fasting', 'fishOnDispensation', 'variety', 'effort', 'soupDays', 'slotPrefs', 'mealStyle', 'meatStyle', 'cuisines',
+  'fasting', 'fishOnDispensation', 'variety', 'effort', 'soupDays', 'slotPrefs', 'breakfast', 'mealStyle', 'meatStyle', 'cuisines',
   'dessertsPerWeek', 'stores', 'mainStore', 'shopDay', 'priceArea',
 ] as const satisfies readonly (keyof Settings)[];
 
@@ -38,10 +40,28 @@ export function hash(s: string): string {
   return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16) + s.length.toString(16);
 }
 
-const memberDoc = (m: Member) => {
-  const { isMain: _main, ...rest } = m;
-  return rest;
-};
+/** corpul de umplutură pentru cineva despre care știm doar mărimea porției (nu se arată nicăieri) */
+const BLANK_BODY = { sex: 'f', birthYear: 1990, heightCm: 170, weightKg: 70, activity: 'usor', goal: 'mentinere', rateKg: 0, pregnancy: 'nu', medical: false, kcalAdjust: 0 } as const;
+
+/** ce pleacă spre familie dintr-un profil: o listă de câmpuri permise, ca unul nou adăugat mai târziu să nu scape din greșeală */
+export const publicMember = (m: Member) => ({
+  id: m.id, name: m.name, diet: m.diet, allergies: m.allergies ?? [], dislikes: m.dislikes ?? [], avoid: m.avoid ?? [],
+  taste: m.taste, away: m.away, portion: portionOf(m),
+});
+
+/** profilul altcuiva, pe telefonul tău: fără datele lui de corp, chiar dacă vin de la o versiune veche a aplicației */
+export const sharedMember = (d: Member): Member => ({ ...BLANK_BODY, ...publicMember({ ...BLANK_BODY, ...d }), isMain: false });
+
+/** are telefonul lui (id de cont), deci profilul lui îl ține doar el */
+export const hasOwnPhone = (id: string) => id.startsWith('u_');
+
+/** șterge de pe telefon datele de corp ale celor cu telefonul lor, rămase de la versiunile vechi */
+export function forgetPrivate<T extends { members: Member[]; weightLog?: { memberId?: string }[] }>(s: T): T {
+  if (!s.members?.some((m) => !m.isMain && hasOwnPhone(m.id))) return s;
+  const theirs = new Set(s.members.filter((m) => !m.isMain && hasOwnPhone(m.id)).map((m) => m.id));
+  return { ...s, members: s.members.map((m) => (theirs.has(m.id) && !m.portion ? sharedMember(m) : m)),
+    ...(s.weightLog ? { weightLog: s.weightLog.filter((w) => !w.memberId || !theirs.has(w.memberId)) } : {}) };
+}
 
 /** toate documentele familiei din starea telefonului: id → conținut (JSON) */
 export function docsFromState(s: SyncSlice): Map<string, { kind: DocKind; key: string; json: string }> {
@@ -49,7 +69,7 @@ export function docsFromState(s: SyncSlice): Map<string, { kind: DocKind; key: s
   const put = (kind: DocKind, key: string, data: unknown) => out.set(docId(kind, key), { kind, key, json: JSON.stringify(data) });
   for (const p of Object.values(s.plans)) put('plan', p.id, p);
   put('pantry', 'all', s.pantry);
-  for (const m of s.members) put('member', m.id, memberDoc(m));
+  for (const m of s.members) put('member', m.id, publicMember(m));
   put('settings', 'casa', Object.fromEntries(SHARED_SETTINGS.filter((k) => s.settings[k] !== undefined).map((k) => [k, s.settings[k]])));
   for (const r of s.customRecipes) put('recipe', r.id, r);
   for (const i of s.customIngredients) put('ingredient', i.id, i);
@@ -117,8 +137,12 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
         if (has) { members = members.filter((m) => m.id !== d.key); removed.push(d.key); }
         continue;
       }
-      const m = { ...(d.data as Member), id: d.key, isMain: false };
-      if (has) { if (!mine) members = members.map((x) => (x.id === d.key ? m : x)); }
+      const m = { ...sharedMember(d.data as Member), id: d.key };
+      // profilul cuiva cu telefonul lui vine mereu de la el; pe cei adăugați de mână (copii, bunici) îi păstrez cu datele scrise aici
+      if (has) {
+        if (!mine || hasOwnPhone(d.key)) members = members.map((x) => (x.id !== d.key ? x : x.portion || hasOwnPhone(d.key) ? m
+          : { ...x, name: m.name, diet: m.diet, allergies: m.allergies, dislikes: m.dislikes, avoid: m.avoid, taste: m.taste, away: m.away }));
+      }
       else { members = [...members, m]; added.push(d.key); }
     } else if (d.kind === 'recipe') {
       if (d.deleted || !d.data) { if (!mine) recipes = recipes.filter((r) => r.id !== d.key); continue; }

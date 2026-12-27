@@ -106,11 +106,8 @@ export function RecipeTile({ r, onPress, width, sub }: { r: Recipe; onPress: () 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ width, gap: 6, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
       <FoodImage recipe={r} width="100%" height={150} radius={20} />
-      <View style={{ position: 'absolute', top: 8, left: 8 }}>
-        <Pill text={`${r.prep} min`} icon="time" color="#fff" bg="rgba(0,0,0,0.55)" />
-      </View>
-      <T v="h3" numberOfLines={2} style={{ fontSize: 15 }}>{r.name}</T>
-      <T v="small">{sub ?? `${Math.round(ps.kcal)} kcal · ${Math.round(ps.p)} g proteine`}</T>
+      <T v="h3" numberOfLines={2} style={{ fontSize: 16, lineHeight: 20 }}>{r.name}</T>
+      <T v="small">{sub ?? `${r.prep} min, ${Math.round(ps.kcal)} kcal`}</T>
       {r.custom ? <View style={{ position: 'absolute', top: 8, right: 8 }}><Pill text="a ta" color={t.onPrimary} bg={t.primary} /></View> : null}
     </Pressable>
   );

@@ -51,8 +51,8 @@ export default function Scan() {
             flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, gap: 4,
             backgroundColor: mode === x.v ? t.primary : t.card,
           }}>
-            <Icon name={x.e} size={22} color={mode === x.v ? '#fff' : t.muted} />
-            <T v="small" color={mode === x.v ? '#fff' : t.muted} style={{ fontWeight: '700', fontSize: 11 }}>{x.l}</T>
+            <Icon name={x.e} size={22} color={mode === x.v ? t.onPrimary : t.muted} />
+            <T v="small" color={mode === x.v ? t.onPrimary : t.muted} style={{ fontWeight: '700', fontSize: 11 }}>{x.l}</T>
           </Pressable>
         ))}
       </Row>}

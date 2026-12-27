@@ -88,7 +88,7 @@ t('compatibilitate rețete post/dietă', () => {
 });
 
 const me: Member = {
-  id: 'me', name: 'Cosmin', isMain: true, sex: 'm', birthYear: 2004, heightCm: 182, weightKg: 85, activity: 'moderat',
+  id: 'me', name: 'Ionuț', isMain: true, sex: 'm', birthYear: 2004, heightCm: 182, weightKg: 85, activity: 'moderat',
   goal: 'slabire', rateKg: 0.5, pregnancy: 'nu', medical: false, diet: 'omnivor', allergies: [], dislikes: [], kcalAdjust: 0,
 };
 const partner: Member = { ...me, id: 'p', name: 'Partener', isMain: false, sex: 'f', heightCm: 165, weightKg: 58, goal: 'mentinere', activity: 'usor' };
@@ -571,7 +571,7 @@ t('bon cu de toate: detergentul și hârtia nu sunt mâncare, ciocolata și sucu
 
 import { parseShared, shareLink } from '../src/logic/recipeShare';
 t('rețeta ta trimisă ca link ajunge întreagă (autor, moment, ingrediente, pași, diacritice)', () => {
-  const mine = { ...RECIPE.sarmale_vita_cuptor, id: 'u_test', custom: true, author: 'Cosmin', moments: ['pranz', 'cina'] as ('pranz' | 'cina')[], name: 'Sarmalele mamei, cu smântână și mămăligă' };
+  const mine = { ...RECIPE.sarmale_vita_cuptor, id: 'u_test', custom: true, author: 'Ionuț', moments: ['pranz', 'cina'] as ('pranz' | 'cina')[], name: 'Sarmalele mamei, cu smântână și mămăligă' };
   const custom = { ...ING.oua, id: 'c_branza_bunicii', name: 'Brânza bunicii' };
   mine.ing = [...mine.ing, [custom.id, 150]];
   const link = shareLink(mine, [custom]);
@@ -579,7 +579,7 @@ t('rețeta ta trimisă ca link ajunge întreagă (autor, moment, ingrediente, pa
   assert.ok(link.length < 4000, `link prea lung: ${link.length}`);
   const got = parseShared(`Uite rețeta: ${link} poftă bună`)!;
   assert.equal(got.recipe.name, mine.name);
-  assert.equal(got.recipe.author, 'Cosmin');
+  assert.equal(got.recipe.author, 'Ionuț');
   assert.deepEqual(got.recipe.moments, ['pranz', 'cina']);
   assert.deepEqual(got.recipe.meal, ['principal']);
   assert.deepEqual(got.recipe.ing, mine.ing);
@@ -787,47 +787,80 @@ t('ciorba „o dată și gata” nu se repetă; felurile grele (sarmale, musaca)
 t('familia pe două telefoane: planul, lista, cămara și rețetele ajung la celălalt; bifele de pe amândouă rămân', () => {
   const { docsFromState, applyDocs, renameMemberId, hash } = require('../src/sync/docs');
   const plan = generatePlan({ ...noFast, seed: 7 });
-  // telefonul lui Cosmin (eu = „me” → id de cont), telefonul Alexiei (are și ea „me”)
+  // telefonul lui Ionuț (eu = „me” → id de cont), telefonul Alexiei (are și ea „me”)
   const A0 = { members: [{ ...me, id: 'me', isMain: true }], plans: { [plan.id]: plan }, pantry: [{ id: 'x', ingId: 'oua', g: 300, expiresISO: '2026-12-01' }], settings: { ...settings, budgetRon: 500 }, customRecipes: [], customIngredients: [] };
-  const A = renameMemberId(A0, 'me', 'u_cosmin');
-  assert.equal(A.members[0].id, 'u_cosmin');
+  const A = renameMemberId(A0, 'me', 'u_ionut');
+  assert.equal(A.members[0].id, 'u_ionut');
   assert.ok(A.plans[plan.id].meals.every((m: { shares: { memberId: string }[] }) => !m.shares.some((x) => x.memberId === 'me')), 'a rămas „me” în plan');
   const B = { members: [{ ...partner, id: 'u_alexia', isMain: true }], plans: {}, pantry: [], settings: { ...settings, budgetRon: 300 }, customRecipes: [{ ...RECIPE[plan.meals[0].recipeId], id: 'c_mama', name: 'Ciorba mamei', custom: true }], customIngredients: [] };
   const toDocs = (st: object) => [...docsFromState(st).values()].map((d: { kind: string; key: string; json: string }) => ({ kind: d.kind, key: d.key, data: JSON.parse(d.json) }));
-  // Alexia intră: primește tot de la Cosmin
+  // Alexia intră: primește tot de la Ionuț
   const r1 = applyDocs(B, toDocs(A), 'u_alexia', new Set());
   const B1 = { ...B, ...r1.patch };
   assert.ok(B1.plans[plan.id], 'planul n-a ajuns');
   assert.equal(B1.pantry.length, 1);
   assert.equal(B1.settings.budgetRon, 500, 'setările casei');
-  assert.deepEqual(r1.added, ['u_cosmin']);
-  assert.ok(B1.members.find((m: { id: string }) => m.id === 'u_cosmin')?.isMain === false);
+  assert.deepEqual(r1.added, ['u_ionut']);
+  assert.ok(B1.members.find((m: { id: string }) => m.id === 'u_ionut')?.isMain === false);
   assert.ok(B1.members.find((m: { id: string }) => m.id === 'u_alexia')?.isMain, 'Alexia rămâne „eu” pe telefonul ei');
-  // Cosmin primește rețeta Alexiei și profilul ei
-  const r2 = applyDocs(A, toDocs(B1), 'u_cosmin', new Set());
+  // Ionuț primește rețeta Alexiei și profilul ei
+  const r2 = applyDocs(A, toDocs(B1), 'u_ionut', new Set());
   assert.ok(r2.patch.customRecipes?.some((x: { id: string }) => x.id === 'c_mama'));
   assert.deepEqual(r2.added, ['u_alexia']);
-  // amândoi bifează în același timp: Cosmin un produs, Alexia o masă mâncată
+  // greutatea, caloriile, vârsta, sarcina și afecțiunile nu pleacă de pe telefon; pleacă doar mărimea porției
+  const { sharedMember, forgetPrivate } = require('../src/sync/docs');
+  const secret = { ...partner, id: 'u_alexia', isMain: true, weightKg: 61.3, targetKg: 55, goal: 'slabire', pregnancy: 't2', medical: true, bodyFat: 27, birthYear: 1987, allergies: ['gluten'] };
+  const sent = JSON.parse([...docsFromState({ ...B, members: [secret] }).values()].find((d: { kind: string }) => d.kind === 'member').json);
+  assert.deepEqual(Object.keys(sent).filter((k) => !['id', 'name', 'diet', 'allergies', 'dislikes', 'avoid', 'taste', 'away', 'portion'].includes(k)), [], 'pleacă date personale');
+  assert.deepEqual(sent.allergies, ['gluten'], 'alergiile trebuie să ajungă la cine gătește');
+  // o versiune veche a aplicației trimite tot: telefonul celălalt nu le păstrează
+  const got = applyDocs(A, [{ kind: 'member', key: 'u_alexia', data: secret }], 'u_ionut', new Set(['member:u_alexia'])).patch.members.find((m: { id: string }) => m.id === 'u_alexia');
+  assert.ok(got.weightKg !== 61.3 && got.goal === 'mentinere' && got.pregnancy === 'nu' && !got.medical && !got.targetKg && !got.bodyFat && got.birthYear !== 1987);
+  // ce rămăsese pe telefon dinainte se șterge; cei adăugați de mână (fără telefon) își păstrează datele
+  const kid = { ...partner, id: 'm_copil', isMain: false, weightKg: 24 };
+  const clean = forgetPrivate({ members: [A.members[0], { ...secret, isMain: false }, kid], weightLog: [{ memberId: 'u_alexia', kg: 61.3 }, { memberId: 'u_ionut', kg: 85 }] });
+  assert.equal(JSON.stringify(clean).includes('61.3'), false);
+  assert.equal(clean.members[2].weightKg, 24);
+  assert.equal(clean.members[0].weightKg, A.members[0].weightKg);
+  const echo = applyDocs({ ...A, members: [...A.members, kid] }, [{ kind: 'member', key: 'm_copil', data: sharedMember({ ...kid, diet: 'vegetarian' }) }], 'u_ionut', new Set()).patch.members.find((m: { id: string }) => m.id === 'm_copil');
+  assert.ok(echo.weightKg === 24 && echo.diet === 'vegetarian' && !echo.portion);
+  // amândoi bifează în același timp: Ionuț un produs, Alexia o masă mâncată
   const pa = { ...A.plans[plan.id], shopping: A.plans[plan.id].shopping.map((x: object, i: number) => (i === 0 ? { ...x, checked: true } : x)) };
   const pb = { ...B1.plans[plan.id], eaten: ['u_alexia|0|pranz'] };
-  const merged = applyDocs({ ...A, plans: { [plan.id]: pa } }, [{ kind: 'plan', key: plan.id, data: pb }], 'u_cosmin', new Set([`plan:${plan.id}`])).patch.plans[plan.id];
+  const merged = applyDocs({ ...A, plans: { [plan.id]: pa } }, [{ kind: 'plan', key: plan.id, data: pb }], 'u_ionut', new Set([`plan:${plan.id}`])).patch.plans[plan.id];
   assert.ok(merged.shopping[0].checked && merged.eaten.includes('u_alexia|0|pranz'), 's-a pierdut o bifă');
-  // Alexia a bifat un produs, Cosmin l-a debifat după ea: rămâne debifat (câștigă ultima atingere)
+  // Alexia a bifat un produs, Ionuț l-a debifat după ea: rămâne debifat (câștigă ultima atingere)
   const it0 = pa.shopping[1].ingId;
   const pa2 = { ...pa, shopping: pa.shopping.map((x: { ingId: string }) => (x.ingId === it0 ? { ...x, checked: undefined } : x)), shopAt: { [it0]: 2000 } };
   const pb2 = { ...pb, shopping: pb.shopping.map((x: { ingId: string }) => (x.ingId === it0 ? { ...x, checked: true } : x)), shopAt: { [it0]: 1000 } };
-  const m2 = applyDocs({ ...A, plans: { [plan.id]: pa2 } }, [{ kind: 'plan', key: plan.id, data: pb2 }], 'u_cosmin', new Set([`plan:${plan.id}`])).patch.plans[plan.id];
+  const m2 = applyDocs({ ...A, plans: { [plan.id]: pa2 } }, [{ kind: 'plan', key: plan.id, data: pb2 }], 'u_ionut', new Set([`plan:${plan.id}`])).patch.plans[plan.id];
   assert.ok(!m2.shopping.find((x: { ingId: string }) => x.ingId === it0).checked, 'debifarea mai nouă s-a pierdut');
   const m3 = applyDocs({ ...B1, plans: { [plan.id]: pb2 } }, [{ kind: 'plan', key: plan.id, data: pa2 }], 'u_alexia', new Set([`plan:${plan.id}`])).patch.plans[plan.id];
   assert.ok(!m3.shopping.find((x: { ingId: string }) => x.ingId === it0).checked, 'pe celălalt telefon, debifarea mai nouă s-a pierdut');
   // „Alt plan” pe un telefon înlocuiește planul vechi pe celălalt
   const newer = { ...pb, createdAt: '2099-01-01T00:00:00', meals: [] };
-  assert.equal(applyDocs({ ...A, plans: { [plan.id]: pa } }, [{ kind: 'plan', key: plan.id, data: newer }], 'u_cosmin', new Set([`plan:${plan.id}`])).patch.plans[plan.id].meals.length, 0);
+  assert.equal(applyDocs({ ...A, plans: { [plan.id]: pa } }, [{ kind: 'plan', key: plan.id, data: newer }], 'u_ionut', new Set([`plan:${plan.id}`])).patch.plans[plan.id].meals.length, 0);
   // cine iese din familie dispare de pe celălalt telefon
-  const r3 = applyDocs(B1, [{ kind: 'member', key: 'u_cosmin', data: null, deleted: true }], 'u_alexia', new Set());
-  assert.deepEqual(r3.removed, ['u_cosmin']);
+  const r3 = applyDocs(B1, [{ kind: 'member', key: 'u_ionut', data: null, deleted: true }], 'u_alexia', new Set());
+  assert.deepEqual(r3.removed, ['u_ionut']);
   assert.equal(hash('abc'), hash('abc'));
   assert.notEqual(hash('abc'), hash('abd'));
+});
+
+t('micul dejun: cât de diferit alegi tu, iar ce ai avut săptămâna trecută nu revine imediat', () => {
+  for (const [breakfast, n] of [['la_fel', 2], ['cateva', 4], ['zilnic', 7]] as const) {
+    let hist: Record<string, number> = {};
+    let prev: string[] = [];
+    for (let w = 0; w < 4; w++) {
+      const iso = new Date(Date.parse('2026-11-30') + w * 7 * 864e5).toISOString().slice(0, 10);
+      const p = generatePlan({ ...base, startISO: iso, settings: { ...settings, slots: ['mic_dejun', 'pranz', 'cina'], breakfast, budgetRon: 600, fasting: 'niciunul' }, history: hist, seed: w + 1 });
+      const ids = [...new Set(p.meals.filter((m) => m.slot === 'mic_dejun').map((m) => m.recipeId))];
+      assert.equal(ids.length, n, `${breakfast}: ${ids.length} feluri`);
+      if (breakfast !== 'la_fel') assert.ok(!ids.some((id) => prev.includes(id)), `${breakfast}: s-a repetat de săptămâna trecută`);
+      prev = ids;
+      hist = Object.fromEntries([...Object.entries(hist).map(([k, v]) => [k, v + 1]), ...p.meals.map((m) => [m.recipeId, 1])]);
+    }
+  }
 });
 
 t('8 săptămâni la rând, buget mic: niciun fel principal mai des de o dată la ~3 săptămâni', () => {

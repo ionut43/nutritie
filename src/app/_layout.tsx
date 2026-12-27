@@ -1,6 +1,4 @@
 import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, useFonts } from '@expo-google-fonts/bricolage-grotesque';
-import { CabinSketch_700Bold } from '@expo-google-fonts/cabin-sketch/700Bold';
-import { Kalam_700Bold } from '@expo-google-fonts/kalam/700Bold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import * as ImagePicker from 'expo-image-picker';
@@ -25,7 +23,7 @@ export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
   const [fontsOk, fontErr] = useFonts({
     'Bricolage-700': BricolageGrotesque_700Bold, 'Bricolage-800': BricolageGrotesque_800ExtraBold,
-    'Fraunces-700': Fraunces_700Bold, 'Fraunces-800': Fraunces_800ExtraBold, 'CabinSketch-700': CabinSketch_700Bold, 'Kalam-700': Kalam_700Bold,
+    'Fraunces-700': Fraunces_700Bold, 'Fraunces-800': Fraunces_800ExtraBold,
   });
   const themeId = useStore((s) => s.settings.theme ?? 'email');
   const pantry = useStore((s) => s.pantry);
@@ -89,7 +87,7 @@ export default function RootLayout() {
         <Stack.Screen name="reteta/[id]" options={{ title: 'Rețetă' }} />
         <Stack.Screen name="membru/[id]" options={{ title: 'Membru' }} />
         <Stack.Screen name="schimba" options={{ title: 'Schimbă rețeta', presentation: 'modal' }} />
-        <Stack.Screen name="setari" options={{ title: 'Setări plan' }} />
+        <Stack.Screen name="setari" options={{ title: 'Mese și zile de gătit' }} />
         <Stack.Screen name="preturi" options={{ title: 'Prețuri ingrediente' }} />
         <Stack.Screen name="reteta-noua" options={{ title: 'Rețetă nouă' }} />
         <Stack.Screen name="import" options={{ title: 'Rețetă primită' }} />
@@ -104,6 +102,9 @@ export default function RootLayout() {
         <Stack.Screen name="preferinte" options={{ title: 'Ce mănânc' }} />
         <Stack.Screen name="gusturi" options={{ title: 'Ce-ți place' }} />
         <Stack.Screen name="profil" options={{ headerShown: false }} />
+        <Stack.Screen name="tu" options={{ headerShown: false }} />
+        <Stack.Screen name="saptamana" options={{ headerShown: false }} />
+        <Stack.Screen name="unelte" options={{ title: 'Ce ai în bucătărie' }} />
         <Stack.Screen name="problema" options={{ title: 'Raportează o problemă' }} />
         <Stack.Screen name="bucatarii" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="alege" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />

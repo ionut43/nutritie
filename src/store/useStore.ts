@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { renameMemberId } from '../sync/docs';
+import { forgetPrivate, renameMemberId } from '../sync/docs';
 import { ING, setCustomIngredients } from '../data/ingredients';
 import { RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
 import { clearNutritionCache , perServing } from '../logic/nutrition';
@@ -367,7 +367,9 @@ export const useStore = create<State>()(
           const next = { ...initial, ...(d.state as Partial<typeof initial>), onboarded: true, family: get().family, syncBase: {}, syncStatus: get().syncStatus };
           // backup-uri din versiuni mai vechi: aceleași reparații ca la actualizare
           next.settings = { ...DEFAULT_SETTINGS, ...next.settings };
+          if ((next.settings.theme as string) === 'caiet') next.settings.theme = 'email';
           next.members = next.members.map((m) => ({ avoid: [], ...m }));
+          Object.assign(next, forgetPrivate(next));
           next.plans = Object.fromEntries(Object.entries(next.plans ?? {}).filter(([, p]) =>
             p.meals.every((m) => RECIPE[m.recipeId] || (next.customRecipes ?? []).some((c) => c.id === m.recipeId))));
           syncRegistry(next.customRecipes ?? [], next.customIngredients ?? []);
@@ -717,7 +719,7 @@ export const useStore = create<State>()(
     },
     {
       name: 'nutritie-v1',
-      version: 2,
+      version: 3,
       // v2: rețete noi (cu poze). Planurile vechi care folosesc rețete șterse se scot; restul datelor rămân.
       migrate: (persisted, from) => {
         const st = (persisted ?? {}) as Record<string, unknown>;
@@ -731,6 +733,11 @@ export const useStore = create<State>()(
           st.settings = { ...DEFAULT_SETTINGS, ...(st.settings as Settings | undefined) };
           st.members = ((st.members ?? []) as Member[]).map((m) => ({ avoid: [], ...m }));
         }
+        // tema „Caiet de rețete” nu mai există
+        const look = st.settings as { theme?: string } | undefined;
+        if (look?.theme === 'caiet') st.settings = { ...look, theme: 'email' };
+        // v3: din datele celorlalți cu telefonul lor rămâne doar mărimea porției
+        if (from < 3 && Array.isArray(st.members)) return forgetPrivate(st as never) as never;
         return st as never;
       },
       storage: createJSONStorage(() => AsyncStorage),

@@ -12,7 +12,7 @@ import { eatenKey, useStore } from '../store/useStore';
 import { success, tick } from './haptics';
 import { Btn, Chip, FoodImage, Icon, Row, T, useTheme } from './kit';
 
-const portionText = (f: number) => {
+export const portionText = (f: number) => {
   const whole = Math.floor(f);
   const frac = f - whole;
   const q = frac >= 0.7 ? '¾' : frac >= 0.45 ? '½' : frac >= 0.2 ? '¼' : '';
@@ -58,7 +58,7 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
               const first = p.name.trim().split(' ')[0] || 'Membru';
               return (
                 <T key={p.id} v="small">
-                  {sh ? `${first}: ${portionText(sh.factor)} din felul principal, ${Math.round(mealMacros(m, p.id).kcal)} kcal cu tot cu garnituri` : `${first}: nu e acasă la masa asta`}
+                  {sh ? `${first}: ${portionText(sh.factor)} din felul principal${p.id === mainId ? `, ${Math.round(mealMacros(m, p.id).kcal)} kcal cu tot cu garnituri` : ''}` : `${first}: nu e acasă la masa asta`}
                 </T>
               );
             })}

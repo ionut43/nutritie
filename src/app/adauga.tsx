@@ -82,7 +82,7 @@ export default function AddFood() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30, gap: 16 }} keyboardShouldPersistTaps="handled">
           <Row style={{ justifyContent: 'space-between' }}>
-            <T v="h1">{isToday ? 'Adaugă o masă' : 'Ce ai mâncat ieri?'}</T>
+            <T v="h1">{isToday ? 'Ce ai mâncat?' : 'Ce ai mâncat ieri?'}</T>
             <IconBtn icon="close" onPress={() => router.back()} />
           </Row>
 
@@ -99,6 +99,7 @@ export default function AddFood() {
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {planMeals.length > 0 && <ModeTile icon="calendar-outline" label="Din plan" on={mode === 'plan'} onPress={() => setMode('plan')} />}
             <ModeTile icon="camera-outline" label="Fă o poză" on={false} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'farfurie' } })} />
+            <ModeTile icon="barcode-outline" label="Cod" on={false} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'cod' } })} />
             <ModeTile icon="search" label="Scrie" on={mode === 'cauta'} onPress={() => setMode('cauta')} />
           </View>
 

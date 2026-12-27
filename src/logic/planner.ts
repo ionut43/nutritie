@@ -10,7 +10,7 @@ import { priceAt, type StoreId, type StorePrices } from './stores';
 import { pantryTotals } from './pantry';
 import { tasteBonus, type TasteProfile } from './taste';
 import { houseTaste } from './tasteTest';
-import type {
+import type { BreakfastPref,
   Cuisine,
   CookSession, FastLevel, Member, PantryItem, PlannedMeal, PortionShare, Recipe, RecipeMeal,
   Settings, ShoppingItem, Slot, Variety, WeekHousehold, WeekPlan,
@@ -203,6 +203,8 @@ export function breakfastKind(r: Recipe): string {
 
 /** câte variante de mic dejun / gustare pe săptămână */
 const ROUTINE: Record<Variety, number> = { proaspat: 4, mare: 3, echilibrat: 2, rar: 2 };
+/** micul dejun îl alegi separat: nu depinde de cât de des gătești la prânz și la cină */
+const BREAKFASTS: Record<BreakfastPref, number> = { la_fel: 2, cateva: 4, zilnic: 7 };
 
 /** sursa principală de proteine (compatibilitate) */
 export function proteinCategory(r: Recipe): 'carne' | 'peste' | 'leguminoase' | 'oua_lactate' | 'legume' {
@@ -396,6 +398,8 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
   const mainsIn = (xs: Recipe[]) => xs.filter((r) => r.meal.includes('principal')).length;
   const eligible = mainsIn(homely) >= 25 ? homely : mainsIn(familiarOnly) >= 25 ? familiarOnly : fitting;
   const variety = st.variety ?? 'mare';
+  const breakfast = st.breakfast ?? 'cateva';
+  const routine = (slot: Slot) => (slot === 'mic_dejun' ? BREAKFASTS[breakfast] : ROUTINE[variety]);
   const targets = kindTargets(st.meatStyle ?? 'echilibrat', eligible);
   const kindUse: Partial<Record<ProteinKind, number>> = {};
   const mainKinds: ProteinKind[] = [];
@@ -507,7 +511,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     // rețetele tale de bază (cu „îmi place”) revin singure la 2–3 săptămâni, dar nu săptămână de săptămână
     if (input.liked.includes(r.id)) s += ago === 1 ? -3 : ago >= 2 ? 3 : 0;
     // același fel principal cel mult o dată la 2–3 săptămâni (nu chiftele de linte în fiecare plan)
-    else if (ago > 0) s -= kind === 'main' ? ([0, 8, 5, 2, 1][ago] ?? 0) : (slot === 'mic_dejun' ? 6 : 4) / ago;
+    else if (ago > 0) s -= kind === 'main' ? ([0, 8, 5, 2, 1][ago] ?? 0) : (slot !== 'mic_dejun' ? 4 / ago : breakfast === 'la_fel' ? -4 / ago : [0, 9, 6, 3][ago] ?? 1);
     else if (!input.taste?.seen?.[r.id]) s += 0.6;
     s -= (newUse[r.id] ?? 0) * (kind === 'main' ? 6 : 0.4);
     // același fel (aripioare, ficăței…) a doua oară în săptămână: mult mai jos; la buget foarte strâns poate reveni
@@ -776,9 +780,17 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
       // după ce s-au strâns dulciurile săptămânii, nu mai intră altele (dacă există altceva)
       const notSweet = (xs: Recipe[]) => { const ns = xs.filter((x) => !isSweet(x)); return desserts >= dessertCap && ns.length ? ns : xs; };
       const inRot = notSweet(all).filter((r) => rot.includes(r.id));
-      let cands = rot.length >= ROUTINE[variety] && inRot.length ? inRot : notSweet(all);
+      let cands = rot.length >= routine(slot) && inRot.length ? inRot : notSweet(all);
+      // ce ai mâncat dimineața săptămâna trecută nu revine imediat (dacă rămân destule altele)
+      if (slot === 'mic_dejun' && breakfast !== 'la_fel' && rot.length < routine(slot)) {
+        const fresh2 = cands.filter((c) => !(agoOf(c) >= 1 && agoOf(c) <= 2));
+        const fresh1 = cands.filter((c) => agoOf(c) !== 1);
+        cands = fresh2.length >= 6 ? fresh2 : fresh1.length >= 6 ? fresh1 : cands;
+        const newOnes = cands.filter((c) => !rot.includes(c.id));
+        if (breakfast === 'zilnic' && newOnes.length) cands = newOnes;
+      }
       // o variantă nouă în rutina de dimineață e de alt fel decât cele deja alese (nu terci + ovăz, nu două cu avocado)
-      if (slot === 'mic_dejun' && rot.length < ROUTINE[variety] && rot.length) {
+      if (slot === 'mic_dejun' && rot.length < routine(slot) && rot.length) {
         const have = new Set(rot.map((id) => breakfastKind(recipes.find((x) => x.id === id)!)));
         const other = cands.filter((c) => !have.has(breakfastKind(c)));
         if (other.length) cands = other;
@@ -940,6 +952,7 @@ export function generatePlan(input: PlanInput): WeekPlan {
     if (p.cost > budget * 1.4 && i < ws.length - 2) i++;
   }
   let plan = bestPlan!;
+  if (plan.cost > budget + BUDGET_SLACK * 0.6) plan = tighten(plan, input);
   // felurile de acasă nu încap în buget: încerc și cu restul felurilor cunoscute (mai ieftine), înainte să zic că nu se poate
   if (plan.cost > budget + BUDGET_SLACK && !input.widePool && (input.settings.mealStyle ?? 'acasa') !== 'variat') {
     const wide = generatePlan({ ...input, widePool: true });
@@ -951,6 +964,54 @@ export function generatePlan(input: PlanInput): WeekPlan {
     plan.warnings.unshift(`Planul costă ${Math.round(plan.cost)} lei, cu ${Math.round(plan.cost - budget)} lei peste buget (în marja de ${BUDGET_SLACK} lei).`);
   }
   return plan;
+}
+
+/**
+ * Planul încă trece de buget: schimb pe rând câte un fel cu unul mai ieftin, socotind prețul adevărat al listei
+ * (cu ambalaje întregi). Rămân: ce ai ales sau ai fixat tu, carnea la mesele cu carne, varietatea și timpul de gătit.
+ */
+function tighten(plan0: WeekPlan, input: PlanInput): WeekPlan {
+  const goal = input.settings.budgetRon + BUDGET_SLACK * 0.6;
+  const start = fromISO(input.startISO);
+  const month = start.getMonth() + 1;
+  const ago: Record<string, number> = {};
+  const note = (id: string, a: number) => { const f = RECIPE[id] && dishFamily(RECIPE[id]); if (f) ago[f] = Math.min(ago[f] ?? 9, a); };
+  for (const [id, a] of Object.entries(input.history ?? {})) note(id, a);
+  for (const id of input.previousRecipeIds) note(id, 1);
+  const keep = new Set([...(input.wanted ?? []), ...(input.locked ?? []).map((l) => l.recipeId), ...input.liked]);
+  const MEAT = new Set<ProteinKind>(['pui', 'curcan', 'porc', 'vita', 'miel', 'organe', 'peste', 'fructe_mare']);
+  const kcalCost = (r: Recipe) => costPerPortion(r, input.prices, input.store, input.storePrices) / (perServing(r).kcal || 1);
+  let plan = plan0;
+  const warnings = [...plan0.warnings];
+  for (let step = 0; step < 12 && plan.cost > goal; step++) {
+    let bestSwap: { p: WeekPlan; from: string } | undefined;
+    const fams = new Map<string, number>();
+    for (const s of plan.sessions) { const r = RECIPE[s.recipeId]; if (r) fams.set(dishFamily(r), (fams.get(dishFamily(r)) ?? 0) + 1); }
+    for (const s of plan.sessions) {
+      const own = plan.meals.filter((m) => m.sessionId === s.id);
+      const cur = RECIPE[s.recipeId];
+      if (!own.length || !cur || s.nocook || keep.has(cur.id)) continue;
+      const main = MAIN_SLOTS.includes(own[0].slot);
+      if (!main && own[0].slot !== 'mic_dejun') continue;
+      const wd = weekdayMon(addDays(start, s.day));
+      const limit = main ? (wd >= 5 ? input.settings.maxPrepWeekend : input.settings.maxPrepWeekday) : Math.max(20, cur.prep);
+      const cands = alternativesFor(plan, { sessionId: s.id }, input, 400).filter((r) => {
+        const a = ago[dishFamily(r)] ?? 9;
+        return a > 2 && !fams.has(dishFamily(r)) && r.prep <= limit && kcalCost(r) < kcalCost(cur) && !isSweet(r)
+          && (!r.tags?.includes('primavara') || (month >= 3 && month <= 6))
+          && (!main || (isSoup(r) === isSoup(cur) && MEAT.has(proteinKind(r)) === MEAT.has(proteinKind(cur)) && !r.tags?.includes('greu') && familiarity(r) >= 0.55));
+      }).sort((a, b) => kcalCost(a) - kcalCost(b)).slice(0, 10);
+      for (const r of cands) {
+        const p = replaceSessionRecipe(plan, s.id, r.id, input);
+        if (p.cost < (bestSwap?.p.cost ?? plan.cost - 2)) bestSwap = { p, from: cur.name };
+      }
+    }
+    if (!bestSwap) break;
+    plan = bestSwap.p;
+    // ce scriam despre felul scos (congelare, gătit rapid) nu mai e valabil
+    for (let i = warnings.length - 1; i >= 0; i--) if (warnings[i].includes(bestSwap.from)) warnings.splice(i, 1);
+  }
+  return { ...plan, warnings };
 }
 
 /** cât poate trece un plan peste buget */
@@ -1229,6 +1290,21 @@ export function sidesLabel(m: PlannedMeal): string {
 /** mesele care folosesc o gătire (ca fel principal sau ca garnitură, ex. oala de ciorbă) */
 export function sessionMeals(plan: WeekPlan, sessionId: string): PlannedMeal[] {
   return plan.meals.filter((m) => m.sessionId === sessionId || m.sides?.some((x) => x.sessionId === sessionId));
+}
+
+/** ce mai e de gătit în afară de masa de acum: azi (pentru zilele următoare), altfel la următoarea zi de gătit */
+export function cookNext(plan: WeekPlan, day: number, exceptSession?: string): { inDays: number; sessions: CookSession[] } | null {
+  const open = plan.sessions.filter((s) => s.day >= day && !s.done && !s.nocook && s.id !== exceptSession
+    && sessionMeals(plan, s.id).some((m) => MAIN_SLOTS.includes(m.slot)));
+  if (!open.length) return null;
+  const first = Math.min(...open.map((s) => s.day));
+  return { inDays: first - day, sessions: open.filter((s) => s.day === first) };
+}
+
+/** ce ingrediente trebuie cumpărate ca să poți găti (sunt pe listă și nu sunt încă în coș sau acasă) */
+export function missingFor(plan: WeekPlan, sessions: CookSession[]): string[] {
+  const buy = new Set([...plan.shopping.filter((x) => x.packages > 0 && !x.checked).map((x) => x.ingId)]);
+  return [...new Set(sessions.flatMap((s) => (RECIPE[s.recipeId]?.ing ?? []).map(([id]) => id)))].filter((id) => buy.has(id));
 }
 
 /**

@@ -1,36 +1,46 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
-import { Platform, StyleSheet } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store/useStore';
+import { tick } from '../../ui/haptics';
 import { DISPLAY, useTheme } from '../../ui/kit';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
+const TABS = [['index', 'Săptămâna'], ['lista', 'Cumpărături'], ['retete', 'Rețete']] as const;
+
+type BarProps = { state: { index: number; routes: { key: string; name: string }[] }; navigation: { navigate: (name: string) => void } };
+
+/** trei locuri, scrise în cuvinte; „Toată săptămâna” ține tot de primul */
+function Bar({ state, navigation }: BarProps) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const now = state.routes[state.index]?.name;
+  const active = now === 'lista' || now === 'retete' ? now : 'index';
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: t.bg, paddingHorizontal: 14, paddingTop: 8, paddingBottom: Math.max(12, insets.bottom) }}>
+      {TABS.map(([name, label]) => {
+        const on = name === active;
+        return (
+          <Pressable key={name} onPress={() => { tick(); navigation.navigate(name); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
+            style={{ flex: 1, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.primary : 'transparent' }}>
+            <Text numberOfLines={1} style={{ fontFamily: DISPLAY, fontSize: 16, color: on ? t.onPrimary : t.text }}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const onboarded = useStore((s) => s.onboarded);
-  const t = useTheme();
   if (!onboarded) return <Redirect href="/onboarding" />;
-  const icon = (on: IconName, off: IconName) => ({ color, focused }: { color: unknown; focused: boolean }) =>
-    <Ionicons name={focused ? on : off} color={String(color)} size={24} />;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: t.primary,
-        tabBarInactiveTintColor: t.muted,
-        tabBarStyle: {
-          backgroundColor: t.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border, height: Platform.OS === 'ios' ? 84 : 64, paddingTop: 6,
-          elevation: 0,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontFamily: DISPLAY, marginBottom: Platform.OS === 'ios' ? 0 : 8 },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: 'Azi', tabBarIcon: icon('sunny', 'sunny-outline') }} />
+    <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <Bar {...(p as unknown as BarProps)} />}>
+      <Tabs.Screen name="index" options={{ title: 'Săptămâna' }} />
+      <Tabs.Screen name="lista" options={{ title: 'Cumpărături' }} />
+      <Tabs.Screen name="retete" options={{ title: 'Rețete' }} />
+      <Tabs.Screen name="plan" options={{ href: null }} />
       <Tabs.Screen name="calorii" options={{ href: null }} />
-      <Tabs.Screen name="plan" options={{ title: 'Săptămâna', tabBarIcon: icon('calendar', 'calendar-outline') }} />
-      <Tabs.Screen name="retete" options={{ title: 'Rețete', tabBarIcon: icon('book', 'book-outline') }} />
-      <Tabs.Screen name="lista" options={{ title: 'Acasă', tabBarIcon: icon('home', 'home-outline') }} />
-      <Tabs.Screen name="eu" options={{ title: 'Setări', tabBarIcon: icon('settings', 'settings-outline') }} />
+      <Tabs.Screen name="eu" options={{ href: null }} />
     </Tabs>
   );
 }

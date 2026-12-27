@@ -1,6 +1,6 @@
 import React from 'react';
 import { useFeature, useStore } from '../store/useStore';
-import { CookingForm, EquipmentForm, FastingForm, MealsPerDay } from '../ui/forms';
+import { BreakfastForm, CookingForm, FastingForm, MealsPerDay } from '../ui/forms';
 import { NumberField, Notice, Screen, Section, Segmented, T } from '../ui/kit';
 
 export default function SettingsScreen() {
@@ -24,8 +24,10 @@ export default function SettingsScreen() {
           </>
         )}
       </Section>
+      {settings.slots.includes('mic_dejun') && (
+        <Section title="Micul dejun"><BreakfastForm value={settings.breakfast} onChange={(breakfast) => updateSettings({ breakfast })} /></Section>
+      )}
       <Section title="Gătit și varietate"><CookingForm s={settings} onChange={updateSettings} /></Section>
-      <Section title="Echipamente din bucătărie"><EquipmentForm value={settings.equipment} onChange={(equipment) => updateSettings({ equipment })} /></Section>
       {postOn && <Section title="Post"><FastingForm s={settings} onChange={updateSettings} /></Section>}
     </Screen>
   );

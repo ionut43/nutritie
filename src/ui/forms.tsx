@@ -12,9 +12,11 @@ import { ALLERGEN_LABEL, AVOID_LABEL, EQUIPMENT_LABEL } from '../logic/nutrition
 import { SLOT_LABEL, SLOT_ORDER } from '../logic/planner';
 import { STORES, type StoreId } from '../logic/stores';
 import type {
-  Allergen, AvoidKind, Cuisine, Diet, Equipment, FastPref, Goal, JobActivity, MealStyle, Member, SlotPref, Pregnancy, Settings, Slot, TrainType,
+  Allergen, AvoidKind, BreakfastPref, Cuisine, Diet, Equipment, FastPref, Goal, JobActivity, MealStyle, Member, SlotPref, Pregnancy, Settings, Slot, TrainType,
 } from '../logic/types';
+import { tick } from './haptics';
 import type { IlloName } from './illustrations';
+import { ToolArt } from './ToolArt';
 import { Btn, Card, Chip, DISPLAY, Field, Icon, type IconName, IngImage, NumberField, Option, Row, Segmented, T, Tile, TileGrid, useTheme } from './kit';
 import { StoreBadge } from './shared';
 import { CUISINE_LABEL, CUISINE_SAMPLE } from './visual';
@@ -260,7 +262,6 @@ export function AvoidForm({ m, onChange }: { m: Member; onChange: (m: Member) =>
   return (
     <View style={{ gap: 16 }}>
       <View style={{ gap: 8 }}>
-        <T v="small">Atinge ce nu mănânci. Nu trebuie să fie alergie: dacă nu-ți place, nu apare niciodată.</T>
         <Row wrap>
           {kinds.map((k) => (
             <Chip key={k} label={AVOID_LABEL[k]} selected={avoid.includes(k)} color="#C8361F" icon={avoid.includes(k) ? 'close' : undefined}
@@ -419,15 +420,27 @@ const EQUIPMENT_SHORT: Record<Equipment, string> = {
   mixer: 'Mixer', robot: 'Robot bucătărie', multicooker: 'Multicooker', grill: 'Grill', toaster: 'Toaster',
 };
 
+/** uneltele pe raft: ce ai stă colorat, ce n-ai rămâne gri */
 export function EquipmentForm({ value, onChange }: { value: Equipment[]; onChange: (v: Equipment[]) => void }) {
+  const t = useTheme();
+  const all = Object.keys(EQUIPMENT_LABEL) as Equipment[];
   return (
-    <View style={{ gap: 10 }}>
-      <TileGrid>
-        {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((e) => (
-          <Tile key={e} illo={e as IlloName} label={EQUIPMENT_SHORT[e]} selected={value.includes(e)} onPress={() => onChange(toggle(value, e))} />
-        ))}
-      </TileGrid>
-      <T v="small">Atinge ce ai în bucătărie. Ce e colorat e selectat.</T>
+    <View style={{ gap: 14 }}>
+      <T>Atinge ce ai și îl pun pe raft. Planul alege doar rețete pe care le poți găti.</T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
+        {all.map((e) => {
+          const on = value.includes(e);
+          return (
+            <Pressable key={e} onPress={() => { tick(); onChange(toggle(value, e)); }} accessibilityRole="checkbox" accessibilityLabel={EQUIPMENT_SHORT[e]} accessibilityState={{ checked: on }}
+              style={({ pressed }) => ({ width: '50%', alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
+              <View style={{ transform: [{ scale: on ? 1 : 0.84 }], transformOrigin: 'bottom' }}><ToolArt name={e} on={on} /></View>
+              <View style={{ width: '100%', height: 10, backgroundColor: on ? '#B5713A' : t.border }} />
+              <T style={{ fontFamily: DISPLAY, marginTop: 6 }} color={on ? t.text : t.muted}>{EQUIPMENT_SHORT[e]}</T>
+              <T v="small">{on ? 'pe raft' : 'nu am'}</T>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -452,6 +465,18 @@ export function MealsPerDay({ value, onChange }: { value: Slot[]; onChange: (v: 
           onChange={(v) => onChange(v === 'pranz' ? ['pranz', 'cina'] : v === 'mic_dejun' ? ['mic_dejun', 'cina'] : ['mic_dejun', 'pranz'])} />
       )}
       <T v="small">{value.map((s) => SLOT_LABEL[s].replace(' (dimineața)', '').replace(' (după-amiaza)', '').toLowerCase()).join(', ')}. Caloriile zilei se împart între ele și suma nu trece de ținta ta.</T>
+    </View>
+  );
+}
+
+/** cât de diferit vrei micul dejun de la o zi la alta */
+export function BreakfastForm({ value, onChange }: { value?: BreakfastPref; onChange: (v: BreakfastPref) => void }) {
+  const v = value ?? 'cateva';
+  return (
+    <View style={{ gap: 6 }}>
+      <Segmented options={[{ label: 'Mai mereu la fel', value: 'la_fel' }, { label: 'Câteva feluri', value: 'cateva' }, { label: 'Altul zilnic', value: 'zilnic' }]}
+        value={v} onChange={onChange} />
+      <T v="small">{v === 'la_fel' ? 'Două feluri pe săptămână, care revin și săptămâna viitoare.' : v === 'cateva' ? 'Patru feluri pe săptămână, altele săptămâna viitoare.' : 'În fiecare dimineață altceva. Lista de cumpărături iese mai lungă.'}</T>
     </View>
   );
 }

@@ -1,22 +1,23 @@
 import { useRouter } from 'expo-router';
 import { useSafeKeepAwake as useKeepAwake } from './keepAwake';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Animated, Modal, PanResponder, Pressable, ScrollView, Share, View } from 'react-native';
 import { AISLE_LABEL, AISLE_ORDER, ING } from '../data/ingredients';
 import { addDays, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
 import { fmtPackage, fmtQty, fmtRon } from '../logic/format';
-import { compareStores, learnedCount, priceAt, STORE, type StoreId } from '../logic/stores';
+import { compareStores, livePrice, priceAt, STORE, type StoreId, type StorePrices } from '../logic/stores';
 import { foodSpent, type ShoppingItem } from '../logic/types';
-import { useFeature, useStore } from '../store/useStore';
-import { Btn, Card, Chip, DISPLAY, DISPLAY_X, Empty, Icon, IconBtn, NumberField, Pill, Row, Section, T, useTheme } from './kit';
+import { useStore } from '../store/useStore';
+import { Btn, Card, Chip, DISPLAY, Empty, Icon, IconBtn, NumberField, Pill, Row, Section, T, useTheme } from './kit';
 import { success, tick } from './haptics';
-import { LivePricesCard } from './LivePricesCard';
-import { StoreBadge } from './shared';
+import { liveDate, LivePricesCard } from './LivePricesCard';
+import { LineRow } from './table';
 
 export function ShoppingView() {
   const t = useTheme();
   const router = useRouter();
-  const { plans, toggleShopItem, buyItems, addPantry, settings, prices, storePrices, setPlanStore, spend, toggleBasic } = useStore();
+  const { plans, toggleShopItem, buyItems, addPantry, settings, prices, storePrices, setPlanStore, spend, toggleBasic, livePrices } = useStore();
+  const [detail, setDetail] = useState<ShoppingItem | null>(null);
   const today = todayISO();
   const active = Object.values(plans)
     .filter((p) => toISO(addDays(fromISO(p.startISO), 6)) >= today)
@@ -27,7 +28,6 @@ export function ShoppingView() {
   const [done, setDone] = useState<number | null | undefined>(undefined);
   const [shopMode, setShopMode] = useState(false);
   const [showCart, setShowCart] = useState(false);
-  const pricesOn = useFeature('preturi');
   const plan = active.find((p) => p.id === sel) ?? active.find((p) => p.shopping.some((s) => s.packages > 0)) ?? active[0];
 
   const monday = toISO(addDays(fromISO(today), -weekdayMon(new Date())));
@@ -37,7 +37,7 @@ export function ShoppingView() {
     return (
       <Card>
         <Empty icon="basket" title="Nicio listă încă" text="Lista se face automat din planul săptămânii, la magazinul tău."
-          action={<Btn title="Fă planul" icon="sparkles" onPress={() => router.push('/plan')} />} />
+          action={<Btn title="Fă planul" icon="sparkles" onPress={() => router.push('/saptamana')} />} />
       </Card>
     );
   }
@@ -52,9 +52,10 @@ export function ShoppingView() {
   const total = items.reduce((a, s) => a + priceOf(s), 0);
   const inCart = checked.reduce((a, s) => a + priceOf(s), 0);
   const byAisle = AISLE_ORDER.map((a) => ({ a, list: todo.filter((s) => ING[s.ingId]?.aisle === a) })).filter((x) => x.list.length);
-  const cmp = compareStores(items, myStores, prices, storePrices);
+  // compar magazinele tale; dacă ai ales doar unul, și pe cele mari de lângă
+  const rivals: StoreId[] = myStores.length > 1 ? myStores : [...new Set<StoreId>([...myStores, 'lidl', 'penny', 'kaufland', 'auchan', 'carrefour', 'mega'])];
+  const cmp = compareStores(items, rivals, prices, storePrices);
   const cheapest = cmp[0];
-  const known = learnedCount(store, storePrices);
 
   const shareList = () => {
     const all = AISLE_ORDER.map((a) => ({ a, list: items.filter((s) => ING[s.ingId]?.aisle === a) })).filter((x) => x.list.length);
@@ -83,63 +84,57 @@ export function ShoppingView() {
         </ScrollView>
       )}
 
-      {/* banda de sus: cât e deja în coș, din cât */}
-      <Pressable onPress={() => setStorePick(true)} style={{ backgroundColor: t.ink, borderRadius: 20, padding: 18, gap: 10 }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T v="small" color={t.bg} style={{ opacity: 0.75 }}>La {STORE[store].name}, săptămâna asta</T>
-          <T v="small" color={t.bg} style={{ opacity: 0.75 }}>{checked.length} din {items.length}</T>
+      {/* unde cumperi, cât costă, cât e deja în coș; de aici compari magazinele și actualizezi prețurile */}
+      <Pressable onPress={() => setStorePick(true)} accessibilityRole="button" style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.7 : 1 })}>
+        <Row gap={10}>
+          <View style={{ flex: 1, gap: 1 }}>
+            <T v="h1" style={{ fontSize: 24 }}>{STORE[store].name}, {fmtRon(total)}</T>
+            <T v="small">{checked.length ? `${fmtRon(inCart)} în coș, ${checked.length} din ${items.length} produse` : `${items.length} ${items.length === 1 ? 'produs' : 'produse'}`}. {priceDay(livePrices?.fetchedAt)}</T>
+          </View>
+          <T color={t.primary} style={{ fontFamily: DISPLAY }}>Compară</T>
+          <Icon name="chevron-forward" size={16} color={t.primary} />
         </Row>
-        <Row gap={8} style={{ alignItems: 'baseline' }}>
-          <T style={{ fontFamily: DISPLAY_X, fontSize: 38, lineHeight: 42, letterSpacing: -1 }} color={t.bg}>{fmtRon(inCart)}</T>
-          <T color={t.bg} style={{ opacity: 0.75 }}>din {fmtRon(total)} în coș</T>
-        </Row>
-        <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', overflow: 'hidden' }}>
-          <View style={{ width: `${items.length ? (checked.length / items.length) * 100 : 0}%`, height: 10, borderRadius: 5, backgroundColor: '#8FD18A' }} />
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: t.arcTrack, overflow: 'hidden' }}>
+          <View style={{ width: `${items.length ? (checked.length / items.length) * 100 : 0}%`, height: 6, borderRadius: 3, backgroundColor: t.primary }} />
         </View>
-        <T v="small" color={t.bg} style={{ opacity: 0.75 }}>Atinge ca să schimbi magazinul</T>
       </Pressable>
 
       {cheapest && cheapest.store !== store && cheapest.cost < total - 5 && !shopMode && (
-        <Pressable onPress={() => setPlanStore(plan.id, cheapest.store)}>
-          <T v="small" color={t.accent} style={{ fontWeight: '600' }}>La {STORE[cheapest.store].name} ar ieși {fmtRon(cheapest.cost)}. Atinge ca să muți lista acolo.</T>
+        <Pressable onPress={() => setPlanStore(plan.id, cheapest.store)} hitSlop={6}>
+          <T v="small" color={t.text}>La {STORE[cheapest.store].name} ar ieși {fmtRon(cheapest.cost)}. <T v="small" color={t.primary} style={{ fontWeight: '700' }}>Mută lista acolo</T></T>
         </Pressable>
       )}
 
       <Row>
-        <Btn title={shopMode ? 'Ies din modul magazin' : 'Mod magazin'} icon="cart" small variant={shopMode ? 'primary' : 'secondary'} onPress={() => setShopMode(!shopMode)} style={{ flex: 1 }} />
-        {!shopMode && <IconBtn icon="receipt-outline" onPress={() => router.push({ pathname: '/scanare', params: { mode: 'bon' } })} />}
-        <IconBtn icon="share-outline" onPress={shareList} />
+        <Btn title="Poză bon" icon="camera-outline" small variant="outline" onPress={() => router.push({ pathname: '/scanare', params: { mode: 'bon' } })} style={{ flex: 1 }} />
+        <Btn title={shopMode ? 'Ieși' : 'În magazin'} icon="cart-outline" small variant={shopMode ? 'primary' : 'outline'} onPress={() => setShopMode(!shopMode)} style={{ flex: 1 }} />
+        <IconBtn icon="share-outline" onPress={shareList} tone="clear" />
       </Row>
-      {!shopMode && known > 0 && <T v="small">{known} prețuri sunt de pe bonurile tale de la {STORE[store].name}.</T>}
-      {!shopMode && pricesOn && <LivePricesCard compact />}
 
       {items.length === 0 ? (
         <Card tone="accent">
           <Empty icon="checkmark-done" title="Ai tot ce îți trebuie" text="Toate ingredientele pentru plan sunt în cămară." />
         </Card>
       ) : byAisle.map(({ a, list }) => (
-        <View key={a} style={{ gap: 6 }}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-            <T v="h3" style={shopMode ? { fontSize: 22 } : undefined}>{AISLE_LABEL[a]}</T>
-            <T v="small">{list.length}</T>
-          </Row>
+        <View key={a}>
+          <T v="h3" style={shopMode ? { fontSize: 22 } : undefined}>{AISLE_LABEL[a]}</T>
           {list.map((s) => (
-            <SwipeRow key={s.ingId} s={s} big={shopMode} price={priceOf(s)} real={storePrices[store]?.[s.ingId] !== undefined} onToggle={() => toggle(s.ingId)} />
+            <SwipeRow key={s.ingId} s={s} big={shopMode} price={priceOf(s)} from={priceFrom(s.ingId, store, storePrices)} onToggle={() => toggle(s.ingId)} onDetail={() => setDetail(s)} />
           ))}
         </View>
       ))}
 
-      {todo.length > 0 && <T v="small">Trage un produs spre dreapta sau atinge-l ca să-l pui în coș.</T>}
+      {todo.length > 0 && <T v="small">Atinge cercul ca să-l pui în coș. Atinge produsul ca să vezi prețul la fiecare magazin.</T>}
 
       {checked.length > 0 && (
         <View style={{ gap: 6 }}>
-          <Pressable onPress={() => setShowCart(!showCart)} style={{ minHeight: 52, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
-            <Icon name="checkmark" color={t.accent} size={22} />
-            <T style={{ flex: 1, fontFamily: DISPLAY }} color={t.accent}>{checked.length} {checked.length === 1 ? 'produs' : 'produse'} în coș</T>
+          <Pressable onPress={() => setShowCart(!showCart)} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon name="checkmark" color={t.primary} size={22} />
+            <T style={{ flex: 1, fontFamily: DISPLAY }}>{checked.length} {checked.length === 1 ? 'produs' : 'produse'} în coș</T>
             <Icon name={showCart ? 'chevron-up' : 'chevron-down'} color={t.muted} size={18} />
           </Pressable>
           {showCart && checked.map((s) => (
-            <SwipeRow key={s.ingId} s={s} big={shopMode} price={priceOf(s)} real={storePrices[store]?.[s.ingId] !== undefined} onToggle={() => toggle(s.ingId)} />
+            <SwipeRow key={s.ingId} s={s} big={shopMode} price={priceOf(s)} from={priceFrom(s.ingId, store, storePrices)} onToggle={() => toggle(s.ingId)} onDetail={() => setDetail(s)} />
           ))}
         </View>
       )}
@@ -180,7 +175,8 @@ export function ShoppingView() {
       )}
 
       <StorePicker visible={storePick} onClose={() => setStorePick(false)} options={cmp} current={store}
-        onPick={(st) => { setPlanStore(plan.id, st); setStorePick(false); }} onManage={() => { setStorePick(false); router.push('/magazine'); }} />
+        onPick={(st) => { setPlanStore(plan.id, st); tick(); }} onManage={() => { setStorePick(false); router.push('/magazine'); }} />
+      <PriceDetail item={detail} stores={cmp.map((x) => x.store)} store={store} prices={prices} storePrices={storePrices} onClose={() => setDetail(null)} />
       <PaidModal value={paying} onClose={() => setPaying(null)} store={store}
         onConfirm={(amount) => {
           if (paying) buyItems(plan.id, paying.ids, amount);
@@ -197,8 +193,19 @@ function KeepAwake() {
   return null;
 }
 
-/** un produs: îl tragi spre dreapta (sau îl atingi) și intră în coș */
-function SwipeRow({ s, price, real, big, onToggle }: { s: ShoppingItem; price: number; real: boolean; big: boolean; onToggle: () => void }) {
+const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+/** din ce zi sunt prețurile */
+const priceDay = (iso?: string) => {
+  const own = iso ?? liveDate();
+  if (!own) return 'Prețuri estimate';
+  const d = new Date(own);
+  return own.slice(0, 10) === todayISO() ? 'Prețuri de azi' : `Prețuri din ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+};
+/** de unde știu prețul unui produs la magazinul ăsta */
+const priceFrom = (id: string, store: StoreId, sp: StorePrices) => (sp[store]?.[id] !== undefined ? 'de pe bonul tău' : livePrice(id, store) !== undefined ? 'Monitorul Prețurilor' : 'preț estimat');
+
+/** un produs: cercul îl pune în coș (sau îl tragi spre dreapta), restul rândului arată prețul la fiecare magazin */
+function SwipeRow({ s, price, from, big, onToggle, onDetail }: { s: ShoppingItem; price: number; from: string; big: boolean; onToggle: () => void; onDetail: () => void }) {
   const t = useTheme();
   const i = ING[s.ingId];
   const x = useState(() => new Animated.Value(0))[0];
@@ -214,28 +221,59 @@ function SwipeRow({ s, price, real, big, onToggle }: { s: ShoppingItem; price: n
     },
     onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start(),
   }))[0];
-  const h = big ? 72 : 60;
+  const dot = big ? 32 : 28;
   return (
-    <View style={{ height: h, borderRadius: 14, backgroundColor: s.checked ? t.chip : t.accent, overflow: 'hidden' }}>
-      <Row gap={6} style={{ position: 'absolute', left: 16, top: 0, bottom: 0 }}>
-        <Icon name={s.checked ? 'arrow-undo' : 'checkmark'} color={s.checked ? t.text : '#fff'} size={18} />
-        <T color={s.checked ? t.text : '#fff'} style={{ fontFamily: DISPLAY }}>{s.checked ? 'scot din coș' : 'în coș'}</T>
-      </Row>
-      <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }], height: h }}>
-        <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{ checked: s.checked }}
-          style={{ height: h, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, backgroundColor: t.card,
-            borderRadius: 14, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border }}>
-          <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: s.checked ? t.accent : t.border, backgroundColor: s.checked ? t.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-            {s.checked && <Icon name="checkmark" color="#fff" size={16} />}
-          </View>
-          <View style={{ flex: 1 }}>
-            <T numberOfLines={1} style={{ fontWeight: '600', fontSize: big ? 20 : 16, textDecorationLine: s.checked ? 'line-through' : 'none', color: s.checked ? t.muted : t.text }}>{i.name}</T>
-            <T v="small" style={big ? { fontSize: 15 } : undefined}>{fmtPackage(s.ingId, s.packages)}{s.fromPantryG > 0 ? `, ai deja ${fmtQty(s.ingId, s.fromPantryG)}` : ''}</T>
-          </View>
-          <T color={real ? t.accent : t.text} style={{ fontFamily: DISPLAY, fontSize: big ? 18 : 15, fontVariant: ['tabular-nums'] }}>{fmtRon(price)}</T>
+    <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }], flexDirection: 'row', alignItems: 'center', minHeight: big ? 70 : 58, borderBottomWidth: 1, borderBottomColor: t.border }}>
+      <Pressable onPress={onToggle} hitSlop={6} accessibilityRole="checkbox" accessibilityLabel={i.name} accessibilityState={{ checked: s.checked }} style={{ paddingRight: 14, minHeight: 44, justifyContent: 'center' }}>
+        <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2, borderColor: s.checked ? t.primary : t.muted, backgroundColor: s.checked ? t.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+          {s.checked && <Icon name="checkmark" color={t.onPrimary} size={17} />}
+        </View>
+      </Pressable>
+      <Pressable onPress={big ? onToggle : onDetail} accessibilityRole="button" style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 }}>
+        <View style={{ flex: 1 }}>
+          <T numberOfLines={big ? 2 : 1} color={s.checked ? t.muted : t.text} style={{ fontSize: big ? 21 : 17, lineHeight: big ? 26 : 21, textDecorationLine: s.checked ? 'line-through' : 'none' }}>
+            {i.name}<T color={t.muted} style={{ fontSize: big ? 18 : 16 }}>, {fmtPackage(s.ingId, s.packages)}</T>
+          </T>
+          {!big && <T v="small" numberOfLines={1} style={{ fontSize: 13, lineHeight: 17 }}>{from}{s.fromPantryG > 0 ? `, ai deja ${fmtQty(s.ingId, s.fromPantryG)}` : ''}</T>}
+        </View>
+        <T style={{ fontFamily: DISPLAY, fontSize: big ? 18 : 16, fontVariant: ['tabular-nums'] }}>{fmtRon(price)}</T>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
+  const t = useTheme();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
+        <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%' }}>
+          <ScrollView contentContainerStyle={{ padding: 24, gap: 12, paddingBottom: 36 }} showsVerticalScrollIndicator={false}>{children}</ScrollView>
         </Pressable>
-      </Animated.View>
-    </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
+/** același produs, la fiecare magazin */
+function PriceDetail({ item, stores, store, prices, storePrices, onClose }: { item: ShoppingItem | null; stores: StoreId[]; store: StoreId; prices: Record<string, number>; storePrices: StorePrices; onClose: () => void }) {
+  const t = useTheme();
+  const [last, setLast] = useState<ShoppingItem | null>(null);
+  useEffect(() => { if (item) setLast(item); }, [item]);
+  const s = item ?? last;
+  if (!s) return null;
+  const rows = stores.map((id) => ({ id, cost: s.packages * priceAt(s.ingId, id, prices, storePrices) })).sort((a, b) => a.cost - b.cost);
+  return (
+    <Sheet visible={!!item} onClose={onClose}>
+      <T v="h1">{ING[s.ingId].name}</T>
+      <T v="small" style={{ fontSize: 15 }}>{fmtPackage(s.ingId, s.packages)}</T>
+      <View>
+        {rows.map((r, k) => (
+          <LineRow key={r.id} title={STORE[r.id].name} sub={priceFrom(r.id === store ? s.ingId : s.ingId, r.id, storePrices)} last={k === rows.length - 1}
+            right={<T style={{ fontFamily: DISPLAY, fontSize: 18 }} color={k === 0 ? t.primary : t.text}>{fmtRon(r.cost)}</T>} />
+        ))}
+      </View>
+    </Sheet>
   );
 }
 
@@ -246,26 +284,30 @@ function StorePicker({ visible, onClose, options, current, onPick, onManage }: {
   const t = useTheme();
   const min = Math.min(...options.map((o) => o.cost));
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-        <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 12, paddingBottom: 34 }}>
-          <T v="h2">Unde cumperi săptămâna asta?</T>
-          <T v="small">Aceeași listă, în magazinele tale. Toată lista se cumpără dintr-un singur loc.</T>
-          {options.map((o) => (
-            <Pressable key={o.store} onPress={() => onPick(o.store)}>
-              <Row style={{ backgroundColor: t.card, borderRadius: 18, padding: 14, borderWidth: 2, borderColor: o.store === current ? t.primary : 'transparent' }} gap={12}>
-                <StoreBadge id={o.store} small />
-                <View style={{ flex: 1 }}>
-                  <T v="small">{o.known ? `${o.known} prețuri reale` : 'prețuri estimate'}</T>
-                </View>
-                <T style={{ fontFamily: DISPLAY }} color={o.cost === min ? t.accent : t.text}>{fmtRon(o.cost)}</T>
-              </Row>
+    <Sheet visible={visible} onClose={onClose}>
+      <T v="h1">Unde cumperi?</T>
+      <T v="small" style={{ fontSize: 15 }}>Cât costă lista ta la fiecare magazin</T>
+      <View>
+        {options.map((o) => {
+          const on = o.store === current;
+          return (
+            <Pressable key={o.store} onPress={() => onPick(o.store)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: t.border }}>
+              <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: on ? 7 : 2, borderColor: on ? t.primary : t.muted }} />
+              <View style={{ flex: 1 }}>
+                <T style={{ fontFamily: DISPLAY, fontSize: 18 }}>{STORE[o.store].name}</T>
+                {o.known > 0 && <T v="small" style={{ fontSize: 13, lineHeight: 17 }}>{o.known} {o.known === 1 ? 'preț' : 'prețuri'} de pe bonurile tale</T>}
+              </View>
+              <T v="small">{o.cost <= min + 0.5 ? 'cel mai ieftin' : `+${fmtRon(o.cost - min)}`}</T>
+              <T style={{ fontFamily: DISPLAY, fontSize: 18 }}>{fmtRon(o.cost)}</T>
             </Pressable>
-          ))}
-          <Btn title="Alege magazinele tale" variant="ghost" small icon="storefront" onPress={onManage} />
-        </Pressable>
-      </Pressable>
-    </Modal>
+          );
+        })}
+      </View>
+      <T v="h3" style={{ marginTop: 6 }}>De unde vin prețurile</T>
+      <LivePricesCard />
+      <Btn title="Alege magazinele tale" variant="ghost" small icon="storefront-outline" onPress={onManage} />
+    </Sheet>
   );
 }
 

@@ -94,7 +94,7 @@ export default function RecapScreen() {
         </Card>
       )}
 
-      <Btn title="Fă planul săptămânii" icon="sparkles" onPress={() => { router.back(); router.push('/plan'); }} />
+      <Btn title="Fă planul săptămânii" icon="sparkles" onPress={() => { router.back(); router.push('/saptamana'); }} />
     </Screen>
   );
 }

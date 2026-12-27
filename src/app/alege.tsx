@@ -116,7 +116,7 @@ export default function Choose() {
     s.generate(start, hh, seed, undefined, { wanted, skipped });
     success();
     router.back();
-    router.navigate('/plan');
+    router.navigate('/');
   };
 
   const rotate = pos.x.interpolate({ inputRange: [-width, 0, width], outputRange: ['-14deg', '0deg', '14deg'] });
@@ -160,7 +160,7 @@ export default function Choose() {
           </View>
           <Row style={{ justifyContent: 'center', gap: 28, paddingBottom: 6 }}>
             <RoundBtn icon="close" color={t.danger} size={66} onPress={() => fling(false)} />
-            <RoundBtn icon="heart" color="#fff" bg={t.primary} size={78} onPress={() => fling(true)} />
+            <RoundBtn icon="heart" color={t.onPrimary} bg={t.primary} size={78} onPress={() => fling(true)} />
           </Row>
           <View style={{ paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' }}>
             {wanted.length > 0 ? (

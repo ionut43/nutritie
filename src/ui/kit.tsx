@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { ING } from '../data/ingredients';
 import { RECIPE_PHOTO } from '../data/photos';
+import { BAD_PHOTO, PHOTO_FOCUS } from '../data/photo_focus';
 import { NO_THUMB } from '../data/curation';
 import type { Aisle, Recipe } from '../logic/types';
 import { tick } from './haptics';
@@ -20,7 +21,7 @@ import { DISPLAY, DISPLAY_X, getThemeId, subscribeTheme, type ThemeId } from './
  * pentru calorii: cifrele arată ce ai mâncat, nu te judecă. Titlurile în Bricolage Grotesque.
  */
 const light = {
-  bg: '#F7F8F6', card: '#FFFFFF', text: '#142033', muted: '#647084', border: '#E3E6EB',
+  bg: '#F7F8F6', card: '#FFFFFF', text: '#142033', muted: '#5A667A', border: '#DDE1E7',
   primary: '#1E4FD8', primarySoft: '#E7EDFC', onPrimary: '#FFFFFF', rim: '#163FB0',
   accent: '#3E7B3A', accentSoft: '#E5F0E2', warn: '#A86A12', warnSoft: '#FAF0DC', danger: '#C8361F', dangerSoft: '#FBE6E1',
   heat: '#E5462E', heatSoft: '#FDE9E4',
@@ -44,18 +45,17 @@ export type Theme = typeof light;
  * Teme: aceeași așezare, alt material. Fiecare are paleta ei (zi și noapte) și fontul titlurilor.
  *  - email: oala emailată (cobalt pe alb rece)
  *  - horezu: lut ars, roșu-maro, ocru și verde, ca farfuriile de Horezu
- *  - piata: tabla verde de la piață, scris de cretă
- *  - caiet: hârtie cu linii, cerneală albastră, titluri scrise de mână
+ *  - piata: tabla verde de la piață (închisă și ziua; fontul de cretă n-avea ă și nu se citea mic)
  *  - anotimp: oala emailată în culoarea anotimpului (leurdă, roșii, dovleac, sfeclă)
  */
 
 
 const horezuLight: Theme = {
-  bg: '#F3E9DA', card: '#FBF5EC', text: '#2B1D14', muted: '#715C4A', border: '#E3D3BD',
+  bg: '#FBF6EE', card: '#FFFDF8', text: '#2B1D14', muted: '#6B5747', border: '#E6D9C6',
   primary: '#8C3B1F', primarySoft: '#F1DDCF', onPrimary: '#FFFFFF', rim: '#6E2C15',
   accent: '#3F6B35', accentSoft: '#E3EBD8', warn: '#9C6512', warnSoft: '#F6E7C8', danger: '#B3341E', dangerSoft: '#F6DED6',
   heat: '#B3341E', heatSoft: '#F6DED6',
-  chip: '#EDE0CC', protein: '#8C3B1F', carbs: '#C9962B', fat: '#3F6B35', fiber: '#3F6B35', ink: '#2B1D14',
+  chip: '#F1E7D7', protein: '#8C3B1F', carbs: '#C9962B', fat: '#3F6B35', fiber: '#3F6B35', ink: '#2B1D14',
   shadow: 'rgba(43,29,20,0.08)',
   arcMid: '#C07A55', arcGhost: '#E8CDB8', arcPreview: '#D9A586', arcTrack: '#EADCC8',
 };
@@ -69,31 +69,13 @@ const horezuDark: Theme = {
   arcMid: '#A86A4C', arcGhost: '#4A3022', arcPreview: '#7A4A33', arcTrack: '#33251B',
 };
 const board: Theme = {
-  bg: '#1F3A2E', card: '#26463A', text: '#F1F1E6', muted: '#B9C8BC', border: '#355847',
+  bg: '#1F3A2E', card: '#26463A', text: '#F1F1E6', muted: '#BFD0C3', border: '#3D6150',
   primary: '#F2D16B', primarySoft: '#3B5440', onPrimary: '#1F3A2E', rim: '#C9A945',
   accent: '#9FD8A0', accentSoft: '#2E5240', warn: '#F0A86A', warnSoft: '#4A4632', danger: '#F49A84', dangerSoft: '#4A3A32',
   heat: '#F49A84', heatSoft: '#4A3A32',
   chip: '#2C4E40', protein: '#F2D16B', carbs: '#F0A86A', fat: '#9FD8A0', fiber: '#9FD8A0', ink: '#F1F1E6',
   shadow: 'rgba(0,0,0,0.35)',
   arcMid: '#C9B45A', arcGhost: '#3F5E4A', arcPreview: '#A8954C', arcTrack: '#2C4E40',
-};
-const paperLight: Theme = {
-  bg: '#FBFBF7', card: '#FFFFFF', text: '#1F2A44', muted: '#5E6780', border: '#D9E2F0',
-  primary: '#2747A8', primarySoft: '#E4EAF8', onPrimary: '#FFFFFF', rim: '#1C3687',
-  accent: '#2E7D4F', accentSoft: '#E1F0E6', warn: '#A9620D', warnSoft: '#F8EBD5', danger: '#C23A26', dangerSoft: '#FAE3DE',
-  heat: '#C23A26', heatSoft: '#FAE3DE',
-  chip: '#EEF1F7', protein: '#2747A8', carbs: '#C9962B', fat: '#C23A26', fiber: '#2E7D4F', ink: '#1F2A44',
-  shadow: 'rgba(31,42,68,0.08)',
-  arcMid: '#7E95D6', arcGhost: '#CBD6F0', arcPreview: '#9FB2E3', arcTrack: '#E6EBF3',
-};
-const paperDark: Theme = {
-  bg: '#15192A', card: '#1D2338', text: '#E9EDF7', muted: '#A2ABC2', border: '#2A3352',
-  primary: '#8EA6F2', primarySoft: '#25305A', onPrimary: '#15192A', rim: '#6F88D8',
-  accent: '#7CC79A', accentSoft: '#1C3326', warn: '#E6AE5E', warnSoft: '#33291A', danger: '#F08B78', dangerSoft: '#3A1F1A',
-  heat: '#F08B78', heatSoft: '#3A1F1A',
-  chip: '#232B45', protein: '#8EA6F2', carbs: '#E6C262', fat: '#F08B78', fiber: '#7CC79A', ink: '#E9EDF7',
-  shadow: 'rgba(0,0,0,0.4)',
-  arcMid: '#5B70B8', arcGhost: '#2C3760', arcPreview: '#45579A', arcTrack: '#232B45',
 };
 /** anotimpul: culoarea principală e a legumei de sezon */
 function seasonal(base: Theme, dark: boolean): Theme {
@@ -110,30 +92,28 @@ function seasonal(base: Theme, dark: boolean): Theme {
 
 /** „Tematica Alexia”: sfeclă pe noapte — roz-mov pe fundal închis, mereu (salvată din anotimpul de iarnă) */
 const alexia: Theme = {
-  bg: '#0E1420', card: '#172031', text: '#EEF1F6', muted: '#A39AB4', border: '#2A2740',
-  primary: '#E07AAE', primarySoft: '#3A1D2E', onPrimary: '#1A0E16', rim: '#B85C8A',
+  bg: '#17131F', card: '#211B2C', text: '#F6F0F6', muted: '#BDB2C6', border: '#3A3245',
+  primary: '#FF7DB8', primarySoft: '#3A2233', onPrimary: '#2A0A1C', rim: '#FF7DB8',
   accent: '#7DBB72', accentSoft: '#1B2E1C', warn: '#E2A84A', warnSoft: '#33291A', danger: '#FF7A63', dangerSoft: '#3A1D19',
   heat: '#FF7A5E', heatSoft: '#3A1F1A',
-  chip: '#1F2A3F', protein: '#E07AAE', carbs: '#E8C25A', fat: '#FF7A5E', fiber: '#7DBB72', ink: '#EEF1F6',
+  chip: '#2A2336', protein: '#FF7DB8', carbs: '#E8C25A', fat: '#FF7A5E', fiber: '#7DBB72', ink: '#F6F0F6',
   shadow: 'rgba(0,0,0,0.4)',
-  arcMid: '#9C6BC4', arcGhost: '#3A1D2E', arcPreview: '#5E3150', arcTrack: '#1F2A3F',
+  arcMid: '#B98BD6', arcGhost: '#3A2233', arcPreview: '#5E3150', arcTrack: '#2F2839',
 };
 
 const THEMES: Record<ThemeId, { light: Theme; dark: Theme }> = {
   email: { light, dark },
   horezu: { light: horezuLight, dark: horezuDark },
   piata: { light: board, dark: board },
-  caiet: { light: paperLight, dark: paperDark },
   anotimp: { light: seasonal(light, false), dark: seasonal(dark, true) },
   alexia: { light: alexia, dark: alexia },
 };
 export const THEME_LIST: { id: ThemeId; name: string; desc: string }[] = [
-  { id: 'email', name: 'Oala emailată', desc: 'Cobalt pe alb, curată' },
-  { id: 'horezu', name: 'Horezu', desc: 'Lut ars, roșu-maro, ocru și verde' },
-  { id: 'piata', name: 'Tablă de piață', desc: 'Verde de tablă, scris de cretă' },
-  { id: 'caiet', name: 'Caiet de rețete', desc: 'Hârtie, cerneală, scris de mână' },
-  { id: 'anotimp', name: 'Anotimpul', desc: 'Culoarea legumei de sezon' },
-  { id: 'alexia', name: 'Tematica Alexia', desc: 'Roz-mov pe fundal închis' },
+  { id: 'email', name: 'Oala emailată', desc: 'Carouri albastre' },
+  { id: 'horezu', name: 'Horezu', desc: 'Dungi cărămizii, ca un ștergar' },
+  { id: 'piata', name: 'Tablă de piață', desc: 'Carouri verzi, pe tabla închisă' },
+  { id: 'anotimp', name: 'Anotimpul', desc: 'Își schimbă singur culoarea' },
+  { id: 'alexia', name: 'Tematica Alexia', desc: 'Carouri roz, fundal închis' },
 ];
 export const themePreview = (id: ThemeId, darkMode = false) => (darkMode ? THEMES[id].dark : THEMES[id].light);
 export { DISPLAY, DISPLAY_X, setThemeId, themeFont, type ThemeId } from './themeState';
@@ -212,15 +192,16 @@ export function Row({ children, style, gap = 8, wrap }: { children: React.ReactN
 }
 
 export function Btn({ title, onPress, variant = 'primary', icon, small, disabled, style }: {
-  title: string; onPress?: () => void; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent' | 'ink';
+  title: string; onPress?: () => void; variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent' | 'ink' | 'outline';
   icon?: IconName; small?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
   const map = {
-    primary: { bg: t.primary, fg: t.onPrimary, rim: t.rim },
+    primary: { bg: t.primary, fg: t.onPrimary },
     accent: { bg: t.accent, fg: '#fff' },
     ink: { bg: t.ink, fg: t.bg },
     secondary: { bg: t.chip, fg: t.text },
+    outline: { bg: 'transparent', fg: t.text },
     ghost: { bg: 'transparent', fg: t.primary },
     danger: { bg: t.dangerSoft, fg: t.danger },
   }[variant];
@@ -230,11 +211,9 @@ export function Btn({ title, onPress, variant = 'primary', icon, small, disabled
       onPress={onPress ? () => { tick(); onPress(); } : undefined}
       accessibilityRole="button"
       style={({ pressed }) => [{
-        backgroundColor: map.bg, borderRadius: small ? 12 : 15, paddingVertical: small ? 10 : 16, paddingHorizontal: small ? 14 : 20,
+        backgroundColor: map.bg, borderRadius: 30, borderWidth: variant === 'outline' ? 1.5 : 0, borderColor: t.primary, paddingVertical: small ? 11 : 16, paddingHorizontal: small ? 14 : 20,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-        // marginea de jos, ca la o farfurie emailată: butonul principal pare „apăsabil”
-        borderBottomWidth: 'rim' in map && !pressed ? 3 : 0, borderBottomColor: 'rim' in map ? (map as { rim: string }).rim : undefined,
-        marginTop: 'rim' in map && pressed ? 3 : 0,
+        transform: [{ scale: pressed ? 0.97 : 1 }],
         opacity: disabled ? 0.4 : 1,
       }, style]}
     >
@@ -249,7 +228,7 @@ export function IconBtn({ icon, onPress, tone = 'chip', size = 40, color }: {
 }) {
   const t = useTheme();
   const bg = tone === 'primary' ? t.primary : tone === 'card' ? t.card : tone === 'clear' ? 'transparent' : t.chip;
-  const fg = color ?? (tone === 'primary' ? '#fff' : t.text);
+  const fg = color ?? (tone === 'primary' ? t.onPrimary : t.text);
   return (
     <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button"
       style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }] }, tone === 'card' ? shadow(t) : null]}>
@@ -268,7 +247,7 @@ export function Chip({ label, selected, onPress, icon, tone, color }: {
   const fg = selected ? (color ? '#fff' : t.bg) : toneFg;
   return (
     <Pressable onPress={onPress ? () => { tick(); onPress(); } : undefined} disabled={!onPress}
-      style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.8 : 1 })}>
+      style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.8 : 1 })}>
       {icon && <Ionicons name={icon} size={15} color={fg} />}
       <Text style={{ color: fg, fontSize: 14, fontWeight: selected ? '700' : '600' }}>{label}</Text>
     </Pressable>
@@ -350,7 +329,7 @@ export function NumberField({ label, value, onChange, step = 1, min = 0, max = 9
         <View style={[sx.numBox, { backgroundColor: t.card, borderColor: t.border }]}>
           <TextInput
             value={txt} onChangeText={setTxt} onEndEditing={(e) => commit(e.nativeEvent.text)} onBlur={() => commit(txt)}
-            keyboardType="decimal-pad" style={{ color: t.text, fontSize: 22, fontFamily: 'Bricolage-700', minWidth: 56, textAlign: 'center', padding: 0 }}
+            keyboardType="decimal-pad" style={{ color: t.text, fontSize: 22, fontFamily: 'Bricolage-700', flex: 1, minWidth: 0, textAlign: 'center', padding: 0 }}
             selectTextOnFocus
           />
           {suffix ? <Text style={{ color: t.muted, fontSize: 15, fontWeight: '600' }}>{suffix}</Text> : null}
@@ -468,7 +447,7 @@ export function MacroBar({ p, c, f }: { p: number; c: number; f: number }) {
 
 const sx = StyleSheet.create({
   stepBtn: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
-  numBox: { flex: 1, height: 50, borderRadius: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  numBox: { flex: 1, height: 50, borderRadius: 16, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 12 },
 });
 
 // ───────── Elemente grafice ─────────
@@ -494,7 +473,7 @@ export function Tile({ illo, icon, image, label, sub, selected, onPress, width =
         </View>
       ) : illo ? <Illo name={illo} active={selected} size={52} /> : icon ? (
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: selected ? on : t.chip, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={icon} size={26} color={selected ? '#fff' : t.muted} />
+          <Ionicons name={icon} size={26} color={selected ? t.onPrimary : t.muted} />
         </View>
       ) : null}
       <Text numberOfLines={2} style={{ color: selected ? t.text : t.muted, fontWeight: selected ? '700' : '600', fontSize: 14, textAlign: 'center', paddingHorizontal: 6, paddingBottom: image ? 8 : 0 }}>{label}</Text>
@@ -541,7 +520,10 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   const t = useTheme();
   const w = width ?? size ?? 56;
   const h = height ?? size ?? 56;
-  const src = recipe ? (recipe.photo ? { uri: recipe.photo } : RECIPE_PHOTO[recipe.id]) : undefined;
+  const own = !!recipe?.photo;
+  const src = recipe ? (recipe.photo ? { uri: recipe.photo } : BAD_PHOTO.has(recipe.id) ? undefined : RECIPE_PHOTO[recipe.id]) : undefined;
+  const focus = recipe && !own ? PHOTO_FOCUS[recipe.id] : undefined;
+  if (src && focus && focus[2] < 0.985) return <FocusImage src={src as number} focus={focus} w={w} h={h} style={[{ borderRadius: radius, backgroundColor: t.chip }, style]} />;
   if (src) return <Image source={src} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
   // rețetele cu video: imaginea video-ului de pe YouTube, ca la un link (se încarcă de pe internet)
   if (recipe?.video && !NO_THUMB.has(recipe.id)) return <VideoThumb id={recipe.video} big={(typeof w === 'number' ? w : 300) > 160} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
@@ -560,6 +542,23 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   );
 }
 
+/** poza decupată pe mâncare: zona aleasă umple caseta, oricare ar fi forma ei */
+function FocusImage({ src, focus, w, h, style }: { src: number; focus: [number, number, number, 1?]; w: number | `${number}%`; h: number; style: StyleProp<ViewStyle> }) {
+  const [box, setBox] = useState(typeof w === 'number' ? w : 0);
+  const W = typeof w === 'number' ? w : box;
+  const [x, y, s] = focus;
+  const side = Math.max(W, h) / s;
+  const at = (c: number, size: number) => Math.min(0, Math.max(size - side, size / 2 - c * side));
+  return (
+    <View onLayout={typeof w === 'number' ? undefined : (e) => setBox(e.nativeEvent.layout.width)} style={[{ width: w, height: h, overflow: 'hidden' }, style]}>
+      {W > 0 && <Image source={src} style={{ position: 'absolute', width: side, height: side, left: at(x + s / 2, W), top: at(y + s / 2, h) }} />}
+    </View>
+  );
+}
+
+/** mâncarea e într-un vas rotund văzut de sus? atunci stă în farfurie; altfel, în tavă */
+export const isRoundDish = (r?: Recipe) => !!r && !r.photo && !BAD_PHOTO.has(r.id) && PHOTO_FOCUS[r.id]?.[3] === 1;
+
 function VideoThumb({ id, big, style }: { id: string; big: boolean; style: StyleProp<ImageStyle> }) {
   const [q, setQ] = useState(big ? 'hq720' : 'mqdefault');
   return <Image source={{ uri: `https://i.ytimg.com/vi/${id}/${q}.jpg` }} onError={() => { if (q !== 'mqdefault') setQ('mqdefault'); }} resizeMode="cover" style={style} />;
@@ -576,7 +575,6 @@ const AISLE_TINT: Record<Aisle, string> = {
 
 /** Poza ingredientului sau o pictogramă după raion */
 export function IngImage({ id, size = 40 }: { id: string; size?: number }) {
-  const t = useTheme();
   const aisle = ING[id]?.aisle ?? 'altele';
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: AISLE_TINT[aisle] + '22', alignItems: 'center', justifyContent: 'center' }}>

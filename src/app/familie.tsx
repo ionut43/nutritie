@@ -33,7 +33,7 @@ export default function Familie() {
         <Card style={{ gap: 6 }}>
           <T v="h3">Fiecare cu telefonul lui, aceeași casă</T>
           <T v="small">Planul săptămânii, lista de cumpărături, cămara și rețetele voastre sunt aceleași pe toate telefoanele. Ce bifează unul la magazin vede imediat și celălalt.</T>
-          <T v="small">Ce mănânci, greutatea și ce îți place rămân doar pe telefonul tău. Nu ai nevoie de email sau parolă.</T>
+          <T v="small">Greutatea, caloriile și obiectivul tău le vezi doar tu. Familia știe ce mănânci și ce nu, plus cât de mare e porția ta. Nu ai nevoie de email sau parolă.</T>
         </Card>
         <Section title="Faci familia">
           <Field label="Numele familiei (opțional)" value={name} onChangeText={setName} placeholder={`Familia lui ${me?.name.trim() || 'Ana'}`} />
@@ -80,7 +80,7 @@ export default function Familie() {
       <Section title="Sincronizare">
         <Notice tone={state === 'error' ? 'danger' : state === 'offline' ? 'warn' : 'primary'} icon={state === 'ok' ? 'checkmark-circle' : 'sync'} text={line} />
         <Btn small variant="secondary" title="Sincronizează acum" icon="sync" disabled={busy} onPress={() => run(syncNow)} />
-        <T v="small">Se împart: planul, lista de cumpărături, cămara, setările casei (buget, mese, zile de gătit) și rețetele voastre. Rămân doar pe telefonul tău: ce ai mâncat, greutatea, ce îți place.</T>
+        <T v="small">Se împart: planul, lista de cumpărături, cămara, setările casei (buget, mese, zile de gătit) și rețetele voastre. Ceilalți văd ce mănânci și ce nu, mărimea porției și mesele din plan pe care le-ai bifat. Greutatea, caloriile, obiectivul și jurnalul rămân doar pe telefonul tău.</T>
       </Section>
       <Section title="Ieși din familie">
         <T v="small">Datele rămân pe telefon, dar nu se mai sincronizează. Poți intra la loc cu codul.</T>

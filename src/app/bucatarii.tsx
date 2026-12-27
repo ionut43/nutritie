@@ -47,7 +47,7 @@ export default function WeekCuisines() {
     generate(start, hh, undefined, undefined, { cuisines: sel });
     success();
     router.back();
-    router.navigate('/plan');
+    router.navigate('/');
   };
 
   return (
@@ -69,7 +69,7 @@ export default function WeekCuisines() {
               <View style={{ borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: on ? t.primary : 'transparent' }}>
                 <FoodImage recipe={RECIPE[CUISINE_SAMPLE[c] ?? ""]} width="100%" height={tile * 0.78} radius={0} style={{ opacity: on ? 1 : 0.55 }} />
                 <View style={{ position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: on ? t.primary : 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}>
-                  {on ? <Icon name="checkmark" color="#fff" size={18} /> : null}
+                  {on ? <Icon name="checkmark" color={t.onPrimary} size={18} /> : null}
                 </View>
               </View>
               <T style={{ fontFamily: DISPLAY, fontSize: 16 }} color={on ? t.text : t.muted}>{CUISINE_LABEL[c]}</T>

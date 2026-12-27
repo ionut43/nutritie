@@ -131,7 +131,7 @@ function Summary({ person, cards, onRedo, onPlan, onDone, firstRun }: {
       {nu.length > 0 && <Group title="Nu pun niciodată" items={nu} color={t.danger} />}
       {rar.length > 0 && <Group title="Doar din când în când" items={rar} color={t.warn} />}
       {da.length > 0 && <Group title="Îți pun mai des" items={da} color={t.accent} />}
-      <T v="small">Poți schimba oricând din Profil, la „Ce-ți place”. Iar la orice masă din plan ai „Nu-mi place”.</T>
+      <T v="small">Poți schimba oricând din Setări, la „Ce-ți place”. Iar la orice masă din plan ai „Nu-mi place”.</T>
       {onPlan && <Btn title="Refă planul săptămânii cu gusturile mele" icon="refresh" onPress={onPlan} />}
       <Btn title={firstRun && !onPlan ? 'Mai departe: felurile săptămânii' : 'Gata'} variant={onPlan ? 'secondary' : 'primary'} onPress={onDone} />
       <Btn title="Iau testul de la capăt" variant="ghost" small onPress={onRedo} />

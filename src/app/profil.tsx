@@ -1,47 +1,40 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Modal, Platform, Pressable, Share, TextInput, View } from 'react-native';
-import Svg, { Circle, Path, Line as SvgLine } from 'react-native-svg';
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { addDays, daysBetween, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
-import { adaptiveSuggestion, computeTargets, weeksToTarget, weightTrend } from '../logic/energy';
-import { fmtRon, nf } from '../logic/format';
+import { computeTargets, PORTION, portionOf } from '../logic/energy';
+import { fmtRon } from '../logic/format';
 import { mealLabel } from '../logic/planner';
 import { buildTaste, topIngredients } from '../logic/taste';
-import { foodSpent, type WeightEntry } from '../logic/types';
+import { foodSpent } from '../logic/types';
 import { FEATURES, featureOn } from '../logic/features';
-import { ownedBy, useActiveMember, useStore } from '../store/useStore';
+import { useActiveMember, useStore } from '../store/useStore';
 import { autoBackups, exportBackup, pickBackup, readBackup } from '../ui/backup';
 import { ToggleRow } from '../ui/forms';
-import { Btn, Card, DISPLAY, Divider, FoodImage, Header, Icon, type IconName, NumberField, Pill, Row, Screen, Section, T, useTheme } from '../ui/kit';
+import { Btn, Card, DISPLAY, Divider, FoodImage, Icon, Row, Screen, Section, T, useTheme } from '../ui/kit';
 import { biometricsAvailable, confirmIdentity } from '../ui/LockGate';
 import { AppVersionRow } from '../ui/UpdateBanner';
 import { ensurePermission } from '../ui/notify';
 import { Avatar } from '../ui/shared';
-import { ThemePicker } from '../ui/ThemePicker';
+import { STORE } from '../logic/stores';
+import { ClothPicker, LineRow, PageTitle } from '../ui/table';
 
 const GOAL_SHORT = { slabire: 'Slăbesc', mentinere: 'Mă mențin', masa: 'Iau în greutate' } as const;
 
-/** „Eu”: profilul, ținta, greutatea și toate setările. E și fila „Setări” din bara de jos (fără butonul înapoi). */
-export function ProfileScreen({ tab }: { tab?: boolean }) {
+/** Setările: se deschid din butonul de sus al primei pagini. Greutatea și caloriile sunt în „Doar pentru tine”. */
+export function ProfileScreen() {
   const t = useTheme();
   const router = useRouter();
-  const { members, weightLog: allWeights, addWeight, removeWeight, adjustKcal, resetAll, lockEnabled, setLock, notifyExpiry, setNotifyExpiry, ratings, importData, lastBackupISO, spend, settings, setFeature, updateSettings, family } = useStore();
+  const { members, resetAll, lockEnabled, setLock, notifyExpiry, setNotifyExpiry, ratings, importData, lastBackupISO, spend, settings, setFeature, updateSettings, family } = useStore();
   const st = useStore();
   const on = (f: Parameters<typeof featureOn>[1]) => featureOn(st, f);
   const main = useActiveMember();
-  const mainMemberId = members.find((m) => m.isMain)?.id;
-  const [w, setW] = useState(main?.weightKg ?? 70);
   const [fb, setFb] = useState(false);
   const [fbText, setFbText] = useState('');
-  React.useEffect(() => { if (main) setW(main.weightKg); }, [main?.id]);
   if (!main) return null;
   const tg = computeTargets(main);
-  const weightLog = allWeights.filter((e) => ownedBy(main.id, mainMemberId, e.memberId));
-  const sug = adaptiveSuggestion(main, weightLog);
-  const trend = weightTrend(weightLog);
-  const eta = weeksToTarget(main);
   const others = members.filter((m) => !m.isMain);
   const copies = autoBackups();
 
@@ -56,58 +49,24 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
 
   return (
     <Screen>
-      <Header onBack={tab ? undefined : () => router.back()} title={tab ? 'Setări' : 'Eu'} />
-      <Card onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} style={{ gap: 14 }}>
-        <Row gap={12}>
-          <Avatar name={main.name} color={t.primary} size={52} />
-          <View style={{ flex: 1 }}>
-            <T v="h2">{main.name}</T>
-            <T v="small">{tg.age} ani · {main.heightCm} cm · {nf(main.weightKg)} kg</T>
-          </View>
-          <Icon name="create-outline" color={t.muted} />
-        </Row>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Stat label="Ținta zilnică" value={`${tg.kcal}`} unit="kcal" color={t.primary} />
-          <Stat label="Proteine" value={`${tg.protein}`} unit="g" color={t.protein} />
-          <Stat label="Obiectiv" value={GOAL_SHORT[tg.goal]} />
-        </Row>
-        {eta ? <Pill text={`~${eta} săptămâni până la ${nf(main.targetKg ?? 0)} kg`} icon="flag" color={t.accent} bg={t.accentSoft} /> : null}
-        <T v="small">Metabolism bazal {tg.bmr} kcal · necesar de menținere {tg.tdee} kcal · {tg.method}</T>
-        {tg.warnings.map((x) => <T key={x} v="small" color={t.warn}>{x}</T>)}
-      </Card>
-      {main.kcalAdjust !== 0 && (
-        <Row style={{ justifyContent: 'space-between' }}>
-          <T v="small">Ajustare din evoluția greutății: {main.kcalAdjust > 0 ? '+' : ''}{main.kcalAdjust} kcal</T>
-          <Btn title="Anulează" small variant="ghost" onPress={() => adjustKcal(-main.kcalAdjust)} />
-        </Row>
-      )}
-
-      {on('cantar') && <Section title="Greutate">
-        <Card style={{ gap: 12 }}>
-          <WeightChart log={weightLog} target={main.targetKg} />
-          {trend && <T v="small">Ultimele {trend.spanDays} zile: {trend.slope > 0 ? '+' : ''}{trend.slope.toFixed(2).replace('.', ',')} kg pe săptămână</T>}
-          <Row>
-            <View style={{ flex: 1 }}><NumberField value={w} onChange={setW} step={0.1} decimals={1} min={20} max={350} suffix="kg" /></View>
-            <Btn title="Salvează" small onPress={() => addWeight(w)} />
-          </Row>
-          {weightLog.length > 0 && (
-            <Row wrap gap={6}>
-              {[...weightLog].reverse().slice(0, 5).map((e) => (
-                <Pressable key={e.dateISO} onLongPress={() => removeWeight(e.dateISO)}>
-                  <Pill text={`${e.dateISO === todayISO() ? 'azi' : fmtDate(fromISO(e.dateISO))}: ${nf(e.kg)} kg`} />
-                </Pressable>
-              ))}
-            </Row>
-          )}
-          <T v="small">Cântărește-te dimineața, de 2–3 ori pe săptămână. După 2 săptămâni îți spun dacă ținta trebuie ajustată.</T>
-        </Card>
-        {sug && (
-          <Card tone={sug.delta === 0 ? 'accent' : 'warn'} style={{ gap: 8 }}>
-            <T v="small" color={t.text}>{sug.text}</T>
-            {sug.delta !== 0 && <Btn title={`Aplică ${sug.delta > 0 ? '+' : ''}${sug.delta} kcal/zi`} small onPress={() => adjustKcal(sug.delta)} />}
-          </Card>
-        )}
-      </Section>}
+      <PageTitle title="Setări" onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <View style={{ gap: 10, marginTop: 4 }}>
+        <T v="h3">Fața de masă</T>
+        <ClothPicker value={settings.theme ?? 'email'} onChange={(theme) => updateSettings({ theme })} />
+      </View>
+      <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
+        <LineRow title="Greutate și calorii" value="doar tu le vezi" onPress={() => router.push('/tu')} />
+        <LineRow title="Date personale și obiectiv" value={GOAL_SHORT[tg.goal].toLowerCase()} onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} />
+        <LineRow title="Familia" value={family ? family.name : members.length > 1 ? `${members.length} persoane` : 'doar tu'} onPress={() => router.push('/familie')} />
+        <LineRow title="Buget pe săptămână" value={fmtRon(settings.budgetRon)} onPress={() => router.push('/setari')} />
+        <LineRow title="Magazine și prețuri" value={STORE[settings.mainStore ?? 'lidl'].name} onPress={() => router.push('/magazine')} />
+        <LineRow title="Mese, mic dejun și zile de gătit" value={`${settings.slots.length} mese pe zi`} onPress={() => router.push('/setari')} />
+        <LineRow title="Unelte de gătit" value={`${settings.equipment.length} pe raft`} onPress={() => router.push('/unelte')} />
+        <LineRow title="Ce mănânc și ce nu" onPress={() => router.push('/preferinte')} />
+        <LineRow title="Testul de gust" onPress={() => router.push('/gusturi')} />
+        <LineRow title="Prețurile ingredientelor" onPress={() => router.push('/preturi')} />
+        <LineRow title="Rețete de la alții" onPress={() => router.push('/comunitate')} last />
+      </View>
 
       <Section title="Cheltuieli" right={<Btn title="Toate" small variant="ghost" onPress={() => router.push('/cheltuieli')} />}>
         {spend.length === 0 ? (
@@ -122,7 +81,7 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
               <View key={x.s} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
                 <T v="small" style={{ fontSize: 11 }}>{x.sum ? Math.round(x.sum) : ''}</T>
                 <View style={{ width: '100%', height: Math.max(4, (x.sum / maxW) * 80), borderRadius: 8,
-                  backgroundColor: x.sum > settings.budgetRon ? t.danger : i === weeks.length - 1 ? t.primary : t.accent }} />
+                  backgroundColor: i === weeks.length - 1 ? t.primary : t.muted, opacity: i === weeks.length - 1 ? 1 : 0.45 }} />
               </View>
             ))}
           </View>
@@ -137,40 +96,16 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
 
       <TasteCard ratings={ratings} />
 
-      <Section title="Cum arată">
-        <ThemePicker value={settings.theme ?? 'email'} onChange={(theme) => updateSettings({ theme })} />
-      </Section>
-
-      <Section title="Funcții în plus" sub="Aplicația pornește simplă. Ce pornești aici apare în aplicație; ce e oprit nu apare nicăieri.">
-        {FEATURES.map((f) => (
+      <Section title="Funcții în plus">
+        {FEATURES.filter((f) => f.id !== 'cantar' && f.id !== 'camara' && f.id !== 'familie' && f.id !== 'preturi').map((f) => (
           <ToggleRow key={f.id} title={f.title} desc={f.desc} value={on(f.id)} onChange={(v) => setFeature(f.id, v)} />
         ))}
       </Section>
 
-      <Section title="Setări">
-        <Card style={{ gap: 0, paddingVertical: 4 }}>
-          <LinkRow icon="person" title="Date personale, activitate, obiectiv" onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} />
-          <Divider />
-          <LinkRow icon="happy-outline" title="Ce-ți place (testul de gust)" onPress={() => router.push('/gusturi')} />
-          <LinkRow icon="heart" title="Ce mănânc și ce nu" onPress={() => router.push('/preferinte')} />
-          <Divider />
-          <LinkRow icon="calendar" title="Plan: zile de gătit, mese, varietate, buget" onPress={() => router.push('/setari')} />
-          <Divider />
-          <LinkRow icon="storefront" title="Magazinele tale" onPress={() => router.push('/magazine')} />
-          <Divider />
-          <LinkRow icon="pricetag" title="Prețuri" onPress={() => router.push('/preturi')} />
-          <Divider />
-          <LinkRow icon="people" title={family ? `Familia pe mai multe telefoane: ${family.name}` : 'Familia pe mai multe telefoane'} onPress={() => router.push('/familie')} />
-          <Divider />
-          <LinkRow icon="globe-outline" title="Rețete de la alții" onPress={() => router.push('/comunitate')} />
-        </Card>
-      </Section>
-
-      {on('familie') && <Section title="Familia" right={<Btn title="Adaugă" icon="add" small variant="ghost" onPress={() => router.push({ pathname: '/membru/[id]', params: { id: 'nou' } })} />}>
+      {<Section title="Cine mănâncă acasă" right={<Btn title="Adaugă" icon="add" small variant="ghost" onPress={() => router.push({ pathname: '/membru/[id]', params: { id: 'nou' } })} />}>
         {others.length === 0 ? <T v="small">Gătești doar pentru tine. Adaugă partenerul sau copiii și alege săptămânal cine mănâncă acasă. Fiecare are porția lui.</T> : (
           <Card style={{ gap: 0, paddingVertical: 4 }}>
             {others.map((m, i) => {
-              const tgm = computeTargets(m);
               return (
                 <View key={m.id}>
                   {i > 0 && <Divider />}
@@ -178,7 +113,7 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
                     <Avatar name={m.name} color={t.accent} size={38} />
                     <View style={{ flex: 1 }}>
                       <T style={{ fontWeight: '700' }}>{m.name}</T>
-                      <T v="small">{tgm.age} ani, {tgm.kcal} kcal/zi{m.away?.filter((x) => settings.slots.includes(x)).length ? `, nu e acasă la ${m.away.filter((x) => settings.slots.includes(x)).map((x) => mealLabel(x).toLowerCase()).join(' și ')}` : ', mănâncă acasă la toate mesele'}</T>
+                      <T v="small">{PORTION[portionOf(m)].label}{m.away?.filter((x) => settings.slots.includes(x)).length ? `, nu e acasă la ${m.away.filter((x) => settings.slots.includes(x)).map((x) => mealLabel(x).toLowerCase()).join(' și ')}` : ', mănâncă acasă la toate mesele'}</T>
                     </View>
                     <Icon name="chevron-forward" color={t.muted} size={18} />
                   </Pressable>
@@ -187,7 +122,7 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
             })}
           </Card>
         )}
-        {others.length > 0 && <T v="small">Mâncați aceleași feluri, fiecare în porția lui; lista și cămara sunt comune. Pe „Azi”, alege numele cuiva ca să-i vezi porțiile.</T>}
+        {others.length > 0 && <T v="small">Mâncați aceleași feluri, fiecare în porția lui; lista și cămara sunt comune. Atinge o masă ca să vezi porțiile fiecăruia.</T>}
       </Section>}
 
       <Section title={Platform.OS === 'web' ? 'Siguranță' : 'Notificări și siguranță'}>
@@ -196,7 +131,7 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
             if (v && !(await ensurePermission())) { Alert.alert('Notificările sunt oprite', 'Pornește-le din Setările telefonului → Nam-nam → Notificări.'); return; }
             setNotifyExpiry(v);
           }} />}
-        <ToggleRow title="Blocare cu Face ID / amprentă" desc="Datele nu pleacă niciodată de pe telefon."
+        <ToggleRow title="Blocare cu Face ID / amprentă" desc="Greutatea, caloriile și jurnalul nu pleacă de pe telefon."
           value={lockEnabled} onChange={async (v) => {
             if (v && !(await biometricsAvailable())) { Alert.alert('Nu e disponibil', 'Activează Face ID, amprenta sau un cod în setările telefonului.'); return; }
             if (await confirmIdentity()) setLock(v);
@@ -269,62 +204,8 @@ export function ProfileScreen({ tab }: { tab?: boolean }) {
   );
 }
 
-function Stat({ label, value, unit, color }: { label: string; value: string; unit?: string; color?: string }) {
-  return (
-    <View style={{ gap: 2 }}>
-      <T v="small">{label}</T>
-      <T v="h2" color={color}>{value}{unit ? <T v="small"> {unit}</T> : null}</T>
-    </View>
-  );
-}
 
-function LinkRow({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
-  const t = useTheme();
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, opacity: pressed ? 0.6 : 1 })}>
-      <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} color={t.primary} size={18} />
-      </View>
-      <T style={{ flex: 1, fontWeight: '600' }}>{title}</T>
-      <Icon name="chevron-forward" color={t.muted} size={18} />
-    </Pressable>
-  );
-}
 
-function WeightChart({ log, target }: { log: WeightEntry[]; target?: number }) {
-  const t = useTheme();
-  const [w, setW] = useState(300);
-  const pts = log.slice(-30);
-  if (pts.length < 2) return <T v="small">Graficul apare după a doua cântărire.</T>;
-  const vals = pts.map((p) => p.kg).concat(target ? [target] : []);
-  const min = Math.min(...vals) - 0.5;
-  const max = Math.max(...vals) + 0.5;
-  const H = 120;
-  const x0 = new Date(pts[0].dateISO).getTime();
-  const span = Math.max(1, new Date(pts[pts.length - 1].dateISO).getTime() - x0);
-  const X = (iso: string) => 6 + ((new Date(iso).getTime() - x0) / span) * (w - 12);
-  const Y = (kg: number) => 8 + (1 - (kg - min) / (max - min)) * (H - 16);
-  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.dateISO).toFixed(1)},${Y(p.kg).toFixed(1)}`).join(' ');
-  // tendința: media netezită, ca apa și sarea din ziua de ieri să nu păcălească cifra de azi
-  let ema = pts[0].kg;
-  const smooth = pts.map((p, i) => { ema = i ? ema + 0.3 * (p.kg - ema) : p.kg; return { iso: p.dateISO, kg: ema }; });
-  const ds = smooth.map((p, i) => `${i ? 'L' : 'M'}${X(p.iso).toFixed(1)},${Y(p.kg).toFixed(1)}`).join(' ');
-  return (
-    <View style={{ gap: 6 }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <T v="h2">{nf(Math.round(smooth[smooth.length - 1].kg * 10) / 10)} kg <T v="small">tendința</T></T>
-        <T v="small">{fmtDate(fromISO(pts[0].dateISO))} → {fmtDate(fromISO(pts[pts.length - 1].dateISO))}</T>
-      </Row>
-      <Svg width={w} height={H}>
-        {target ? <SvgLine x1={0} x2={w} y1={Y(target)} y2={Y(target)} stroke={t.accent} strokeDasharray="5 5" strokeWidth={1.5} /> : null}
-        <Path d={d} stroke={t.border} strokeWidth={1.5} fill="none" strokeLinejoin="round" />
-        {pts.map((p) => <Circle key={p.dateISO} cx={X(p.dateISO)} cy={Y(p.kg)} r={3} fill={t.card} stroke={t.muted} strokeWidth={1.5} />)}
-        <Path d={ds} stroke={t.primary} strokeWidth={3.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-      </Svg>
-      <T v="small">Linia albastră e tendința; punctele gri sunt cântăririle.{target ? ` Linia verde: greutatea dorită (${nf(target)} kg).` : ''}</T>
-    </View>
-  );
-}
 
 function TasteCard({ ratings }: { ratings: Record<string, { up: number; down: number; skip: number }> }) {
   const t = useTheme();
