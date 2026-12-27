@@ -172,7 +172,7 @@ export function T({ children, style, v = 'body', color, numberOfLines, onPress }
     num: { fontSize: 18, fontFamily: DISPLAY, fontVariant: ['tabular-nums'] },
   };
   const c = color ?? (v === 'small' || v === 'label' ? t.muted : t.text);
-  return <Text numberOfLines={numberOfLines} onPress={onPress} style={[base[v], { color: c }, style]}>{children}</Text>;
+  return <Text numberOfLines={numberOfLines} onPress={onPress} maxFontSizeMultiplier={1.25} style={[base[v], { color: c }, style]}>{children}</Text>;
 }
 
 export function Card({ children, style, onPress, tone, flat }: {
@@ -218,7 +218,7 @@ export function Btn({ title, onPress, variant = 'primary', icon, small, disabled
       }, style]}
     >
       {icon && <Ionicons name={icon} size={small ? 16 : 19} color={map.fg} />}
-      <Text style={{ color: map.fg, fontFamily: DISPLAY, fontSize: small ? 15 : 17 }}>{title}</Text>
+      <Text maxFontSizeMultiplier={1.2} style={{ color: map.fg, fontFamily: DISPLAY, fontSize: small ? 15 : 17 }}>{title}</Text>
     </Pressable>
   );
 }

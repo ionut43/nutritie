@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
@@ -105,14 +105,17 @@ export default function Week() {
   const title = !plan ? (isToday ? 'Masa e goală' : 'Nimic în plan') : recipe ? recipe.name.replace(/\s*\([^)]*\)/g, '') : 'Nu mănânci acasă';
   const sides = meal ? sidesLabel(meal) : '';
   const top = Math.max(insets.top, 14) + 10;
+  // farfuria se micșorează pe telefoanele scunde sau înguste, ca butonul și cifrele să rămână pe ecran
+  const win = useWindowDimensions();
+  const dish = Math.round(Math.max(170, Math.min(250, win.width * 0.62, win.height * 0.29)));
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={{ zIndex: 1 }}>
-          <Cloth style={{ paddingTop: top, paddingBottom: 38, minHeight: 400 }}>
+          <Cloth style={{ paddingTop: top, paddingBottom: 38 }}>
             <Row gap={12} style={{ alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 20 }}>
-              <View style={{ flexShrink: 1, backgroundColor: t.card, borderRadius: 16, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 11 }}>
+              <View style={{ flex: 1, backgroundColor: t.card, borderWidth: 1, borderColor: 'rgba(20,20,40,0.16)', elevation: 3, borderRadius: 16, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 11 }}>
                 <Row gap={14} wrap style={{ minHeight: 34 }}>
                   <T v="small" color={t.text} style={{ fontSize: 15 }}>{dayWord}</T>
                   {meals.length > 1 && meals.map((m) => (
@@ -132,7 +135,7 @@ export default function Week() {
             </Row>
             <Pressable onPress={() => (plan && meal ? setOpen({ plan, meal }) : action.go())} accessibilityRole="button" accessibilityLabel={recipe ? `${recipe.name}: ce poți face cu masa asta` : title}
               style={({ pressed }) => ({ alignSelf: 'center', marginTop: 14, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-              <Dish recipe={recipe} size={244} />
+              <Dish recipe={recipe} size={dish} />
               {done && isToday && (
                 <View style={{ position: 'absolute', right: 8, top: 8, width: 48, height: 48, borderRadius: 24, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="checkmark" size={28} color={t.onPrimary} />

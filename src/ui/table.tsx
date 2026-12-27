@@ -1,6 +1,5 @@
-import React, { useId } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
+import React, { useState } from 'react';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Recipe } from '../logic/types';
 import { FoodImage, Icon, isRoundDish, T, THEME_LIST, themePreview, useIsDark, useTheme, type Theme } from './kit';
 import { getThemeId, type ThemeId } from './themeState';
@@ -22,39 +21,53 @@ function weave(id: ThemeId, dark: boolean, t: Theme): Weave {
   }
 }
 
-/** pânza: umple caseta în care o pui */
+/**
+ * Pânza: umple caseta în care o pui. Din dreptunghiuri simple, măsurate pe caseta reală: modelul SVG
+ * cu procente nu se așeza la fel pe Android ca pe web.
+ */
 export function Cloth({ theme, scale = 1, style, children }: { theme?: ThemeId; scale?: number; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
   useTheme();
   const id = theme ?? getThemeId();
   const systemDark = useIsDark();
   const dark = systemDark && id !== 'piata' && id !== 'alexia';
   const w = weave(id, dark, themePreview(id, dark));
-  const key = `p${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const s = (w.kind === 'dungi' ? 65 : w.kind === 'zabrele' ? 40 : 52) * scale;
+  const [box, setBox] = useState({ w: 0, h: 0 });
   return (
-    <View style={[{ backgroundColor: w.base, overflow: 'hidden' }, style]}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Defs>
-          <Pattern id={key} width={s} height={s} patternUnits="userSpaceOnUse" patternTransform={w.kind === 'zabrele' ? 'rotate(45)' : undefined}>
-            {w.kind === 'dungi' ? (
-              <>
-                <Rect x={30 * scale} y={0} width={12 * scale} height={s + 1} fill={w.color} />
-                <Rect x={47 * scale} y={0} width={3 * scale} height={s + 1} fill={w.color} />
-              </>
-            ) : (
-              <>
-                <Rect x={0} y={0} width={w.kind === 'zabrele' ? 14 * scale : s / 2} height={s} fill={w.color} opacity={w.soft} />
-                <Rect x={0} y={0} width={s} height={w.kind === 'zabrele' ? 14 * scale : s / 2} fill={w.color} opacity={w.soft} />
-              </>
-            )}
-          </Pattern>
-        </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${key})`} />
-      </Svg>
+    <View style={[{ backgroundColor: w.base, overflow: 'hidden' }, style]}
+      onLayout={(e) => { const l = e.nativeEvent.layout; if (Math.abs(l.width - box.w) > 1 || Math.abs(l.height - box.h) > 1) setBox({ w: l.width, h: l.height }); }}>
+      {box.w > 0 && <Threads w={w} width={box.w} height={box.h} scale={scale} />}
       {children}
     </View>
   );
 }
+
+const Threads = React.memo(function Threads({ w, width, height, scale }: { w: Weave; width: number; height: number; scale: number }) {
+  const step = (w.kind === 'dungi' ? 65 : w.kind === 'zabrele' ? 40 : 52) * scale;
+  const thick = w.kind === 'zabrele' ? 14 * scale : step / 2;
+  const tilted = w.kind === 'zabrele';
+  // zăbrelele sunt rotite: le desenez pe un pătrat cât diagonala, centrat
+  const W = tilted ? Math.ceil(Math.hypot(width, height)) : width;
+  const H = tilted ? W : height;
+  // dungile sunt centrate, ca marginea din stânga și cea din dreapta să arate la fel
+  const across = Math.ceil(W / step) + 2;
+  const start = (W - across * step) / 2;
+  const down = Math.ceil(H / step);
+  const bar = (key: string, style: ViewStyle) => <View key={key} style={[{ position: 'absolute', backgroundColor: w.color }, style]} />;
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', left: (width - W) / 2, top: (height - H) / 2, width: W, height: H, transform: tilted ? [{ rotate: '45deg' }] : [] }}>
+      {Array.from({ length: across }, (_, i) => {
+        const x = start + i * step;
+        return w.kind === 'dungi' ? (
+          <React.Fragment key={i}>
+            {bar(`a${i}`, { left: x + 30 * scale, top: 0, width: 12 * scale, height: H })}
+            {bar(`b${i}`, { left: x + 47 * scale, top: 0, width: 3 * scale, height: H })}
+          </React.Fragment>
+        ) : bar(`v${i}`, { left: x, top: 0, width: thick, height: H, opacity: w.soft });
+      })}
+      {w.kind !== 'dungi' && Array.from({ length: down }, (_, i) => bar(`h${i}`, { left: 0, top: i * step, width: W, height: thick, opacity: w.soft }))}
+    </View>
+  );
+});
 
 /** farfurie rotundă pentru mâncarea fotografiată de sus, tavă pentru restul */
 export function Dish({ recipe, size = 252 }: { recipe?: Recipe; size?: number }) {

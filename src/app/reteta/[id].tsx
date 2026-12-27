@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, Share, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
@@ -23,6 +23,8 @@ export default function RecipeDetail() {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
+  const dish = Math.round(Math.max(170, Math.min(240, win.width * 0.6, win.height * 0.28)));
   const { id, portions: p0 } = useLocalSearchParams<{ id: string; portions?: string }>();
   const r = RECIPE[id];
   const { liked, disliked, toggleLike, toggleDislike, members, pantry, prices, storePrices, settings } = useStore();
@@ -60,7 +62,7 @@ export default function RecipeDetail() {
                 <IconBtn icon={isLiked ? 'heart' : 'heart-outline'} tone="card" color={isLiked ? t.primary : undefined} onPress={() => toggleLike(r.id)} />
               </Row>
             </Row>
-            <View style={{ alignSelf: 'center' }}><Dish recipe={r} size={236} /></View>
+            <View style={{ alignSelf: 'center' }}><Dish recipe={r} size={dish} /></View>
           </Cloth>
           <View style={{ position: 'absolute', left: 0, right: 0, bottom: -27, alignItems: 'center' }}>
             <Pressable onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(portions) } })} accessibilityRole="button"
