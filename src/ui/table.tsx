@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Recipe } from '../logic/types';
-import { FoodImage, Icon, isRoundDish, T, THEME_LIST, themePreview, useIsDark, useTheme, type Theme } from './kit';
+import { FoodImage, Icon, T, THEME_LIST, themePreview, useIsDark, useTheme, type Theme } from './kit';
 import { getThemeId, type ThemeId } from './themeState';
 
 /*
@@ -69,28 +69,21 @@ const Threads = React.memo(function Threads({ w, width, height, scale }: { w: We
   );
 });
 
-/** farfurie rotundă pentru mâncarea fotografiată de sus, tavă pentru restul */
-export function Dish({ recipe, size = 252 }: { recipe?: Recipe; size?: number }) {
-  const round = isRoundDish(recipe) || !recipe;
-  const w = round ? size : size * 1.1;
-  const rim = round ? 13 : 12;
-  const r = round ? size / 2 : 42;
+/** farfuria: mereu rotundă, cu mâncarea până aproape de margine */
+export function Dish({ recipe, size = 252, dim }: { recipe?: Recipe; size?: number; dim?: boolean }) {
+  const rim = Math.max(3, Math.round(size * 0.055));
+  const inner = size - rim * 2;
   return (
-    <View style={{ width: w, height: size + 9 }}>
-      <View style={{ position: 'absolute', left: 0, top: 9, width: w, height: size, borderRadius: r, backgroundColor: 'rgba(20,20,40,0.22)' }} />
-      <View style={{ width: w, height: size, borderRadius: r, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size + size * 0.035 }}>
+      <View style={{ position: 'absolute', left: 0, top: size * 0.035, width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(20,20,40,0.24)' }} />
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(20,20,40,0.10)', alignItems: 'center', justifyContent: 'center' }}>
         {recipe
-          ? <FoodImage recipe={recipe} width={w - rim * 2} height={size - rim * 2} radius={round ? size / 2 - rim : 31} />
+          ? <FoodImage recipe={recipe} width={inner} height={inner} radius={inner / 2} style={dim ? { opacity: 0.45 } : undefined} />
           : <View style={{ width: size * 0.72, height: size * 0.72, borderRadius: size, borderWidth: 2, borderColor: '#E3E6EB' }} />}
       </View>
     </View>
   );
 }
-
-/** aceeași formă, mică (zilele săptămânii) */
-export const DishDot = ({ recipe, size = 48 }: { recipe?: Recipe; size?: number }) => (
-  <FoodImage recipe={recipe} size={size} radius={isRoundDish(recipe) ? size / 2 : size * 0.27} />
-);
 
 /** temele, ca bucăți de pânză */
 export function ClothPicker({ value, onChange }: { value: ThemeId; onChange: (id: ThemeId) => void }) {

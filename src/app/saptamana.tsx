@@ -13,7 +13,7 @@ import { planForDate, useActiveMember, useStore } from '../store/useStore';
 import { ToggleRow } from '../ui/forms';
 import { Btn, Chip, DISPLAY, FoodImage, Icon, NumberField, Progress, Row, Segmented, T, useTheme } from '../ui/kit';
 import { ING } from '../data/ingredients';
-import { PageTitle } from '../ui/table';
+import { Dish, PageTitle } from '../ui/table';
 import { MealSheet } from '../ui/MealSheet';
 import { RefitBanner } from '../ui/RefitBanner';
 
@@ -187,7 +187,7 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
                 return (
                   <Pressable key={m.slot} onPress={() => setOpen(m)} style={{ flex: 1, gap: 6 }}>
                     <View>
-                      <FoodImage recipe={r} width="100%" height={118} radius={16} />
+                      <View style={{ alignItems: 'center' }}><Dish recipe={r} size={132} /></View>
                       {fresh && <View style={{ position: 'absolute', left: 8, top: 8, backgroundColor: t.primary, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 }}>
                         <T v="small" color={t.onPrimary} style={{ fontFamily: DISPLAY, fontSize: 12 }}>se gătește</T>
                       </View>}
@@ -260,7 +260,7 @@ function CookToday({ plan }: { plan: WeekPlan }) {
         return (
           <Pressable key={s.id} onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(s.portions), planId: plan.id, sessionId: s.id } })}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.border, opacity: pressed ? 0.7 : 1 })}>
-            <FoodImage recipe={r} size={48} radius={12} />
+            <FoodImage recipe={r} size={52} radius={26} />
             <View style={{ flex: 1 }}>
               <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 15 }}>{r.name}</T>
               <T v="small">{s.portions === 1 ? 'o porție' : `${s.portions} porții`}, {r.prep} min{until}</T>

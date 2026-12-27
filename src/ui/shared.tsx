@@ -1,3 +1,4 @@
+import { Dish } from './table';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -69,7 +70,7 @@ export function MealCard({ plan, meal, mainId, onSwap, showEaten, onToggleEaten,
       style={({ pressed }) => ({ flexDirection: 'row', gap: 12, paddingVertical: 8, opacity: pressed ? 0.8 : 1 })}
     >
       <View>
-        <FoodImage recipe={r} size={84} radius={18} style={{ opacity: eaten ? 0.55 : 1 }} />
+        <FoodImage recipe={r} size={84} radius={42} style={{ opacity: eaten ? 0.55 : 1 }} />
         {showEaten && (
           <Pressable hitSlop={8} onPress={onToggleEaten} style={{ position: 'absolute', bottom: -6, right: -6 }}>
             <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: eaten ? t.accent : t.card, borderWidth: eaten ? 0 : 2, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
@@ -105,7 +106,7 @@ export function RecipeTile({ r, onPress, width, sub }: { r: Recipe; onPress: () 
   const ps = perServing(r);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => ({ width, gap: 6, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
-      <FoodImage recipe={r} width="100%" height={150} radius={20} />
+      <View style={{ alignSelf: 'center' }}><Dish recipe={r} size={typeof width === 'number' ? Math.min(width, 190) : 150} /></View>
       <T v="h3" numberOfLines={2} style={{ fontSize: 16, lineHeight: 20 }}>{r.name}</T>
       <T v="small">{sub ?? `${r.prep} min, ${Math.round(ps.kcal)} kcal`}</T>
       {r.custom ? <View style={{ position: 'absolute', top: 8, right: 8 }}><Pill text="a ta" color={t.onPrimary} bg={t.primary} /></View> : null}

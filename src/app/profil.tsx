@@ -193,7 +193,7 @@ export function ProfileScreen() {
 
       <Section title="Despre">
         <T v="small">
-          Necesarul caloric: Mifflin-St Jeor (sau Katch-McArdle dacă știi procentul de grăsime), cu activitatea zilnică și sportul calculate separat; ecuațiile IOM pentru copii.
+          Necesarul caloric: ecuațiile EER 2023 ale Academiilor Naționale din SUA, făcute pe consumul măsurat la circa 8.000 de oameni. E o estimare: ținta se corectează după cântăririle tale.
           Valori nutriționale: USDA FoodData Central. Poze rețete: TheMealDB. Aplicația nu înlocuiește sfatul unui medic sau nutriționist.
         </T>
         <Btn title="Șterge toate datele" variant="danger" icon="trash" small onPress={() => Alert.alert('Ștergi tot?', 'Profilul, planurile, cămara și istoricul se șterg de pe telefon.', [
@@ -225,7 +225,7 @@ function TasteCard({ ratings }: { ratings: Record<string, { up: number; down: nu
               <Row gap={10}>
                 {fav.map(([id]) => (
                   <Pressable key={id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id } })} style={{ width: 70, gap: 4 }}>
-                    <FoodImage recipe={RECIPE[id]} size={70} radius={16} />
+                    <FoodImage recipe={RECIPE[id]} size={70} radius={35} />
                     <T v="small" numberOfLines={2} style={{ fontSize: 11 }}>{RECIPE[id].name}</T>
                   </Pressable>
                 ))}

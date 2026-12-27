@@ -67,6 +67,8 @@ Citește tot fișierul înainte să modifici ceva. E scris de AI-ul care a lucra
 
 - `(tabs)/index.tsx`: Săptămâna (fața de masă, farfuria, butonul mesei, bani și calorii, „Ce ai mâncat?”, ce e de gătit cu ce lipsește, zilele). `saptamana.tsx`: toată săptămâna, planul nou. `tu.tsx`: „Doar pentru tine” (calorii, greutate). `(tabs)/lista.tsx` + `src/ui/ShoppingView.tsx`: lista cu sursa fiecărui preț, comparația între magazine, „Actualizează prețurile”; cămara. `(tabs)/retete.tsx`. `profil.tsx`: setările. `unelte.tsx`: raftul.
 - `(tabs)/plan.tsx`, `calorii.tsx`, `eu.tsx` sunt goale, doar trimit mai departe; pot fi șterse. În taburi, `href: null` face ruta de neatins, deci paginile noi se pun în `src/app/`, nu în `(tabs)`.
+- Prima pagină (27 dec., cerută de Ionuț): câte o farfurie rotundă pentru fiecare masă a zilei, în zigzag pe fața de masă, iar jos pe pânză se schimbă doar ziua. Pozele de mâncare sunt mereu rotunde (`Dish`); cele pătrate „își pierd farmecul”.
+- Caloriile (`src/logic/energy.ts`): ecuațiile EER 2023 (National Academies, măsurate cu apă dublu marcată), nu Mifflin × factor; factorul vechi de 1,25 la birou era prea mic.
 - `src/ui/table.tsx`: pânza (din `View`-uri, nu din model SVG), farfuria, rândurile simple.
 - Bara de taburi proprie (`(tabs)/_layout.tsx`) schimbă taburile cu `navigateToTab(route.key)`; `navigation.navigate` nu există în expo-router 58. După orice schimbare la navigare, apasă efectiv butoanele, nu deschide doar adresele. `src/ui/ToolArt.tsx`: desenele uneltelor.
 - `src/data/photo_focus.ts`: unde e mâncarea în fiecare poză `[x, y, latura, 1 = farfurie rotundă]` și `BAD_PHOTO`, 16 poze care nu arată felul (nu se afișează). O rețetă nouă cu poză fără intrare aici se taie pe centru.

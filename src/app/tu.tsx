@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { addDays, DAY_NAMES, DAY_SHORT, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
-import { computeTargets, dailyBase, exerciseKcal } from '../logic/energy';
+import { computeTargets, exerciseKcal } from '../logic/energy';
 import { fastInfo } from '../logic/fasting';
 import { fmtRon, nf } from '../logic/format';
 import { daysLeft } from '../logic/pantry';
@@ -264,8 +264,8 @@ function DayNumbers({ main, log, spent, budget, onBudget, expiring, onPantry }: 
   const [open, setOpen] = useState(false);
   const tg = computeTargets(main);
   const sum = log.reduce((a, f) => ({ kcal: a.kcal + f.kcal, fib: a.fib + (f.fib ?? 0), sug: a.sug + (f.sug ?? 0), salt: a.salt + (f.salt ?? 0) }), { kcal: 0, fib: 0, sug: 0, salt: 0 });
-  const move = main.job ? Math.round(tg.bmr * (dailyBase(main) - 1)) : tg.tdee - tg.bmr;
-  const sport = main.job ? Math.round(exerciseKcal(main)) : 0;
+  const sport = main.job ? Math.min(Math.round(exerciseKcal(main)), Math.max(0, tg.tdee - tg.bmr)) : 0;
+  const move = tg.tdee - tg.bmr - sport;
   const diff = tg.kcal - tg.tdee;
   const hair = StyleSheet.hairlineWidth * 2;
   const sugMax = Math.round(tg.kcal * 0.1 / 4);
@@ -381,7 +381,7 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
         ) : null}
         <View style={{ padding: 12, gap: 10 }}>
           <Row gap={12} style={{ alignItems: 'center' }}>
-            {!r?.img && <FoodImage recipe={r} size={72} radius={16} />}
+            {!r?.img && <FoodImage recipe={r} size={72} radius={36} />}
             <View style={{ flex: 1, gap: 2, alignItems: 'flex-start' }}>
               {!r?.img && <NextChip label={label} />}
               <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 18 }}>{r?.name}</T>
@@ -398,7 +398,7 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
   return (
     <Squish onPress={onOpen} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: done ? t.accentSoft : t.card, borderRadius: 18,
       borderWidth: StyleSheet.hairlineWidth * 2, borderColor: done ? t.accentSoft : t.border, padding: 10, opacity: dim ? 0.55 : 1 }}>
-      <FoodImage recipe={r} size={64} radius={14} />
+      <FoodImage recipe={r} size={64} radius={32} />
       <View style={{ flex: 1, gap: 1 }}>
         {row.state !== 'todo' && <T v="small" color={done ? t.accent : t.muted} style={{ fontWeight: '600' }}>{status}</T>}
         <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 16, textDecorationLine: dim ? 'line-through' : 'none' }}>{r?.name}</T>
@@ -449,7 +449,7 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
   const r = entry.ref?.startsWith('r:') ? RECIPE[entry.ref.slice(2)] : undefined;
   return (
     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: t.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border, padding: 10 }}>
-      {r ? <FoodImage recipe={r} size={52} radius={12} /> : (
+      {r ? <FoodImage recipe={r} size={52} radius={26} /> : (
         <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: t.arcMid, alignItems: 'center', justifyContent: 'center' }}><Icon name="restaurant" color="#fff" /></View>
       )}
       <View style={{ flex: 1 }}>

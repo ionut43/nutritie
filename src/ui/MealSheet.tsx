@@ -44,7 +44,7 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(14,20,32,0.45)' }} onPress={onClose} />
       <View style={{ backgroundColor: t.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 20 + insets.bottom, gap: 14 }}>
         <Row gap={14}>
-          <FoodImage recipe={r} size={72} radius={16} />
+          <FoodImage recipe={r} size={76} radius={38} />
           <View style={{ flex: 1 }}>
             <T v="h2" numberOfLines={2}>{r?.name}</T>
             <T v="small">{DAY_NAMES[weekdayMon(addDays(fromISO(plan.startISO), m.day))]}, {mealLabel(m.slot).toLowerCase()}, {Math.round(mealMacros(m, mainId).kcal)} kcal{f !== 1 ? `, felul principal ×${String(f).replace('.', ',')}` : ''}</T>
@@ -76,7 +76,7 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
               return (
                 <Pressable key={sd.recipeId} disabled={!tappable} onPress={() => go(() => router.push({ pathname: '/reteta/[id]', params: { id: sr.id, portions: String(sses?.portions ?? 1) } }))}>
                   <Row gap={12}>
-                    <FoodImage recipe={sr} size={44} radius={12} />
+                    <FoodImage recipe={sr} size={44} radius={22} />
                     <View style={{ flex: 1 }}>
                       <T numberOfLines={1} style={{ fontWeight: '600' }}>+ {sr.name}{sr.id === 'garnitura_paine' ? `, ${Math.round(sf * 100)} g` : ''}</T>
                       <T v="small">{Math.round(perServing(sr).kcal * sf)} kcal{tappable ? ', atinge pentru rețetă' : ''}</T>
@@ -98,10 +98,13 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
               if (msg) onSay?.(msg);
             }} />
         ) : <>
+        {!done && past && ses && !ses.done && !ses.nocook && (
+          <Btn title="Gătește" icon="flame" onPress={() => go(() => router.push({ pathname: '/gatit/[id]', params: { id: m.recipeId, portions: String(ses.portions), planId: plan.id, sessionId: ses.id } }))} />
+        )}
         {!past ? null : done ? (
           <Btn title="N-am mâncat-o" variant="secondary" icon="close" onPress={() => { tick(); skipMeal(plan.id, m.day, m.slot); onClose(); }} />
         ) : (
-          <Btn title="Am mâncat-o" icon="checkmark" onPress={() => { success(); toggleEaten(plan.id, m.day, m.slot); onClose(); }} />
+          <Btn title="Am mâncat-o" icon="checkmark" variant={ses && !ses.done && !ses.nocook ? 'secondary' : 'primary'} onPress={() => { success(); toggleEaten(plan.id, m.day, m.slot); onClose(); }} />
         )}
         {past && <Btn title="Am mâncat altceva" variant="secondary" icon="swap-horizontal"
           onPress={() => go(() => { skipMeal(plan.id, m.day, m.slot); router.push({ pathname: '/adauga', params: { slot: m.slot } }); })} />}

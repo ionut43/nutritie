@@ -112,7 +112,7 @@ export default function AddFood() {
                   <Pressable key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} accessibilityState={{ selected: on }}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: on ? 7 : 8, borderRadius: 16, backgroundColor: t.card,
                       borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? t.primary : t.border }}>
-                    <FoodImage recipe={r} size={56} radius={12} />
+                    <FoodImage recipe={r} size={56} radius={28} />
                     <View style={{ flex: 1 }}>
                       <T v="small">{mealLabel(m.slot)} din plan</T>
                       <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 16 }}>{r?.name}</T>

@@ -141,7 +141,7 @@ export function HealthForm({ m, onChange }: { m: Member; onChange: (m: Member) =
       )}
       <Card style={{ gap: 10 }}>
         <T v="h3">Știi procentul de grăsime? (opțional)</T>
-        <T v="small">De la un cântar cu bioimpedanță sau de la sală. Dacă îl știi, calculul e mai exact (formula Katch-McArdle). Lasă 0 dacă nu știi.</T>
+        <T v="small">De la un cântar cu bioimpedanță sau de la sală. Dacă îl știi, calculul ține cont de masa ta musculară. Lasă 0 dacă nu știi.</T>
         <NumberField value={m.bodyFat ?? 0} onChange={(bodyFat) => onChange({ ...m, bodyFat: bodyFat || undefined })} step={1} min={0} max={60} suffix="%" />
       </Card>
       <ToggleRow title="Vreau mai multe proteine" desc="Pentru sală sau ca să păstrezi mușchii când slăbești (+0,4 g/kg)." value={!!m.highProtein}

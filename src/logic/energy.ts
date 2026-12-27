@@ -2,26 +2,52 @@ import type { Activity, Goal, JobActivity, Member, Portion, TrainType, WeightEnt
 import { daysBetween } from './dates';
 
 /*
- * Adulți (≥ 18 ani): Mifflin-St Jeor × factor de activitate.
- * Copii și adolescenți: ecuațiile EER ale Institute of Medicine (Dietary Reference Intakes, 2005).
- * Sarcină/alăptare: suplimentele IOM (T2 +340, T3 +452, alăptare +330 kcal), fără deficit.
+ * Necesarul de menținere: ecuațiile EER din „Dietary Reference Intakes for Energy” (National Academies, 2023),
+ * tabelele S-2 … S-6 (nap.nationalacademies.org/catalog/26818). Sunt făcute pe consumul real, măsurat cu apă dublu
+ * marcată la circa 8.000 de oameni, nu pe „metabolism × un factor”. Eroarea tipică rămâne de circa 340 kcal/zi la
+ * bărbați și 250 la femei, de aceea ținta se corectează după cântar (adaptiveSuggestion).
+ * Metabolismul bazal (doar pentru explicații și pentru sport): Mifflin-St Jeor.
+ * Nivelul de activitate (PAL): 1,4 = viața de zi cu zi, 1,6 = plus o oră de mers, 1,75 activ, 2,05 foarte activ (tabelul 7-1).
  * 1 kg de grăsime ≈ 7700 kcal → 0,5 kg/săpt ≈ 550 kcal/zi.
  */
 
-export const ACTIVITY: Record<Activity, { label: string; desc: string; factor: number; pa: { m: number; f: number } }> = {
-  sedentar: { label: 'Sedentar', desc: 'Birou, aproape fără sport', factor: 1.2, pa: { m: 1.0, f: 1.0 } },
-  usor: { label: 'Ușor activ', desc: 'Sport ușor 1–3 zile/săpt. sau mult mers pe jos', factor: 1.375, pa: { m: 1.13, f: 1.16 } },
-  moderat: { label: 'Moderat activ', desc: 'Sport 3–5 zile/săpt.', factor: 1.55, pa: { m: 1.26, f: 1.31 } },
-  activ: { label: 'Activ', desc: 'Sport intens 6–7 zile/săpt. sau muncă fizică', factor: 1.725, pa: { m: 1.42, f: 1.56 } },
-  foarte_activ: { label: 'Foarte activ', desc: 'Antrenamente de 2 ori pe zi sau muncă fizică grea', factor: 1.9, pa: { m: 1.42, f: 1.56 } },
+type Eq = [c: number, age: number, cm: number, kg: number];
+const PAL_AT = [1.4, 1.6, 1.75, 2.05];
+const EER_ADULT: Record<'m' | 'f', Eq[]> = {
+  m: [[753.07, -10.83, 6.5, 14.1], [581.47, -10.83, 8.3, 14.94], [1004.82, -10.83, 6.52, 15.91], [-517.88, -10.83, 15.61, 19.11]],
+  f: [[584.9, -7.01, 5.72, 11.71], [575.77, -7.01, 6.6, 12.14], [710.25, -7.01, 6.54, 12.34], [511.83, -7.01, 9.07, 12.56]],
+};
+const EER_CHILD: Record<'m' | 'f', Eq[]> = {
+  m: [[-447.51, 3.68, 13.01, 13.15], [19.12, 3.68, 8.62, 20.28], [-388.19, 3.68, 12.66, 20.46], [-671.75, 3.68, 15.38, 23.25]],
+  f: [[55.59, -22.25, 8.43, 17.07], [-297.54, -22.25, 12.77, 14.73], [-189.55, -22.25, 11.74, 18.34], [-709.59, -22.25, 18.22, 14.25]],
+};
+/** trimestrele 2 și 3, fără termenii pentru săptămâni și depuneri */
+const EER_PREG: Eq[] = [[1131.2, -2.04, 0.34, 12.15], [693.35, -2.04, 5.73, 10.2], [-223.84, -2.04, 13.23, 8.15], [-779.72, -2.04, 18.45, 8.73]];
+const eq = (e: Eq, age: number, cm: number, kg: number) => e[0] + e[1] * age + e[2] * cm + e[3] * kg;
+
+/** între două niveluri din raport merg în linie dreaptă, ca un antrenament în plus să nu sară ținta cu sute de calorii */
+function atPal(list: Eq[], pal: number, age: number, cm: number, kg: number): number {
+  const v = list.map((e) => eq(e, age, cm, kg));
+  if (pal <= PAL_AT[0]) return (v[0] * Math.max(1.25, pal)) / PAL_AT[0];
+  if (pal >= PAL_AT[3]) return (v[3] * Math.min(2.4, pal)) / PAL_AT[3];
+  const i = PAL_AT.findIndex((x) => pal < x) - 1;
+  return v[i] + ((v[i + 1] - v[i]) * (pal - PAL_AT[i])) / (PAL_AT[i + 1] - PAL_AT[i]);
+}
+
+export const ACTIVITY: Record<Activity, { label: string; desc: string; pal: number }> = {
+  sedentar: { label: 'Sedentar', desc: 'Birou, aproape fără sport', pal: 1.4 },
+  usor: { label: 'Ușor activ', desc: 'Sport ușor 1–3 zile/săpt. sau mult mers pe jos', pal: 1.55 },
+  moderat: { label: 'Moderat activ', desc: 'Sport 3–5 zile/săpt.', pal: 1.7 },
+  activ: { label: 'Activ', desc: 'Sport intens 6–7 zile/săpt. sau muncă fizică', pal: 1.85 },
+  foarte_activ: { label: 'Foarte activ', desc: 'Antrenamente de 2 ori pe zi sau muncă fizică grea', pal: 2.05 },
 };
 
-/** activitatea zilnică fără sport (include digestia), ca multiplu al metabolismului bazal */
+/** activitatea zilnică fără sport, ca nivel PAL */
 export const JOB: Record<JobActivity, { label: string; desc: string; base: number }> = {
-  birou: { label: 'Stau mult jos', desc: 'Birou, școală, condus', base: 1.25 },
-  picioare: { label: 'Sunt des în picioare', desc: 'Vânzări, profesor, mers mult pe jos', base: 1.4 },
-  fizic: { label: 'Muncă fizică', desc: 'Depozit, service, șantier ușor', base: 1.6 },
-  foarte_fizic: { label: 'Muncă fizică grea', desc: 'Construcții, cărat greutăți toată ziua', base: 1.8 },
+  birou: { label: 'Stau mult jos', desc: 'Birou, școală, condus', base: 1.4 },
+  picioare: { label: 'Sunt des în picioare', desc: 'Vânzări, profesor, mers mult pe jos', base: 1.6 },
+  fizic: { label: 'Muncă fizică', desc: 'Depozit, service, șantier ușor', base: 1.8 },
+  foarte_fizic: { label: 'Muncă fizică grea', desc: 'Construcții, cărat greutăți toată ziua', base: 2.0 },
 };
 
 /** echivalentul metabolic net (peste repaus) al antrenamentului, pe oră */
@@ -31,12 +57,13 @@ export const TRAIN: Record<TrainType, { label: string; net: number }> = {
   mixt: { label: 'Mixt (sporturi de echipă, crossfit)', net: 5.5 },
 };
 
-/** factorul zilnic din job și pași (pașii cântăresc mai mult când sunt știuți) */
+/** nivelul zilnic din job și pași: ~4.000 de pași sunt deja în „viața de zi cu zi”, o oră de mers în plus (~7.500) urcă un nivel */
 export function dailyBase(m: Member): number {
-  const job = m.job ? JOB[m.job].base : ACTIVITY[m.activity].factor;
+  const job = m.job ? JOB[m.job].base : ACTIVITY[m.activity].pal;
   if (!m.steps || m.steps <= 0) return job;
-  const fromSteps = Math.min(1.75, Math.max(1.2, 1.2 + (Math.max(0, m.steps - 3000) / 10000) * 0.35));
-  return Math.max(job, fromSteps);
+  const fromSteps = Math.min(1.8, Math.max(1.3, 1.4 + ((m.steps - 4000) / 7500) * 0.2));
+  // la birou, pașii știuți spun mai mult decât jobul, și în jos
+  return m.job === 'birou' ? fromSteps : Math.max(job, fromSteps);
 }
 
 /** kcal/zi în medie din antrenamente */
@@ -46,11 +73,15 @@ export function exerciseKcal(m: Member): number {
   return (net * m.weightKg * (m.trainMin / 60) * m.trainDays) / 7;
 }
 
-/** categoria veche de activitate, pentru copii (formula IOM) */
-export function activityCategory(m: Member): Activity {
-  if (!m.job) return m.activity;
-  const pal = dailyBase(m) + exerciseKcal(m) / Math.max(1, 10 * m.weightKg + 600);
-  return pal < 1.3 ? 'sedentar' : pal < 1.45 ? 'usor' : pal < 1.65 ? 'moderat' : pal < 1.85 ? 'activ' : 'foarte_activ';
+const bmrOf = (m: Member, age: number) => 10 * m.weightKg + 6.25 * m.heightCm - 5 * age + (m.sex === 'm' ? 5 : -161);
+
+/** nivelul de activitate cu tot cu sport */
+const palOf = (m: Member, age: number) => dailyBase(m) + (m.job ? exerciseKcal(m) / Math.max(700, bmrOf(m, age)) : 0);
+
+/** pragurile din raport pentru copii: cel mic consumă mai puțin față de bazal, la aceeași joacă */
+function childLevel(pal: number, age: number): number {
+  const cut = age < 9 ? [1.31, 1.44, 1.59] : age < 14 ? [1.44, 1.59, 1.77] : [1.56, 1.73, 1.92];
+  return cut.filter((c) => pal >= c).length;
 }
 
 /** câte săptămâni până la greutatea dorită, în ritmul ales */
@@ -126,31 +157,41 @@ export function computeTargets(m: Member, at = new Date()): Targets {
   let method: string;
   const isChild = age < 18;
 
+  const pal = palOf(m, age);
+  const cm = m.heightCm;
   if (isChild) {
-    const pa = ACTIVITY[activityCategory(m)].pa[m.sex];
     if (age < 3) {
-      tdee = 89 * w - 100 + 20;
-      method = 'IOM EER (1–2 ani)';
+      tdee = m.sex === 'm' ? -716.45 - 1.0 * age + 17.82 * cm + 15.06 * w + 20 : -69.15 + 80 * age + 2.65 * cm + 54.15 * w + 15;
+      bmr = tdee / 1.4;
     } else {
-      const extra = age <= 8 ? 20 : 25;
-      tdee = m.sex === 'm'
-        ? 88.5 - 61.9 * age + pa * (26.7 * w + 903 * hM) + extra
-        : 135.3 - 30.8 * age + pa * (10.0 * w + 934 * hM) + extra;
-      method = 'IOM EER (copii și adolescenți)';
+      const growth = m.sex === 'm' ? (age < 4 ? 20 : age < 9 ? 15 : age < 14 ? 25 : 20) : (age < 9 ? 15 : age < 14 ? 30 : 20);
+      const lv = childLevel(pal, age);
+      tdee = eq(EER_CHILD[m.sex][lv], age, cm, w) + growth;
+      bmr = tdee / Math.max(1.3, pal);
     }
-    bmr = tdee / ACTIVITY[activityCategory(m)].factor;
+    method = 'EER 2023, copii și adolescenți';
     if (goal !== 'mentinere') warnings.push('Pentru copii și adolescenți aplicația nu calculează deficit sau surplus. Discută cu medicul pediatru.');
     goal = 'mentinere';
   } else {
+    const mifflin = bmrOf(m, age);
+    bmr = mifflin;
+    tdee = atPal(EER_ADULT[m.sex], pal, age, cm, w);
+    method = 'EER 2023';
     if (m.bodyFat && m.bodyFat >= 4 && m.bodyFat <= 60) {
-      // cu procentul de grăsime știut, Katch-McArdle e mai exactă (pornește de la masa slabă)
+      // cu procentul de grăsime știut, corectez după masa slabă (Katch-McArdle), cel mult 10% în fiecare parte
       bmr = 370 + 21.6 * w * (1 - m.bodyFat / 100);
-      method = 'Katch-McArdle (cu % grăsime)';
-    } else {
-      bmr = 10 * w + 6.25 * m.heightCm - 5 * age + (m.sex === 'm' ? 5 : -161);
-      method = 'Mifflin-St Jeor';
+      tdee *= clampN(bmr / mifflin, 0.9, 1.1);
+      method = 'EER 2023, corectată cu % de grăsime';
     }
-    tdee = m.job ? bmr * dailyBase(m) + exerciseKcal(m) : bmr * ACTIVITY[m.activity].factor;
+    if (m.sex === 'f' && (m.pregnancy === 't2' || m.pregnancy === 't3')) {
+      // mijlocul trimestrului; depunerile depind de IMC-ul dinainte de sarcină, estimat din greutatea de acum
+      const weeks = m.pregnancy === 't2' ? 20 : 34;
+      const before = (w - (m.pregnancy === 't2' ? 5 : 10)) / (hM * hM);
+      const store = before < 18.5 ? 300 : before < 25 ? 200 : before < 30 ? 150 : -50;
+      tdee = atPal(EER_PREG, pal, age, cm, w) + 9.16 * weeks + store;
+      method = 'EER 2023, sarcină';
+    }
+    if (m.sex === 'f' && m.pregnancy === 'alaptare') { tdee += 380; method = 'EER 2023, alăptare'; }
   }
 
   let kcal = tdee;
@@ -158,7 +199,6 @@ export function computeTargets(m: Member, at = new Date()): Targets {
   if (!isChild && m.sex === 'f' && m.pregnancy !== 'nu') {
     if (goal !== 'mentinere') warnings.push('În sarcină sau alăptare nu se recomandă deficit caloric. Ținta e pentru menținere plus necesarul suplimentar.');
     goal = 'mentinere';
-    kcal += ({ nu: 0, t1: 0, t2: 340, t3: 452, alaptare: 330 } as Record<string, number>)[m.pregnancy] ?? 0;
   }
 
   if (!isChild && goal === 'slabire' && bmi < 18.5) {

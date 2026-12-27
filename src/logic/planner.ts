@@ -335,9 +335,9 @@ export function fitDailyKcal(meals: PlannedMeal[], people: { id: string; kcal: n
         for (const sd of m.sides ?? []) {
           const x = sd.shares.find((y) => y.memberId === p.id);
           if (!x || !RECIPE[sd.recipeId]) continue;
-          // pâinea se ajustează întâi (pași de 50 g); ciorba doar în jos, pentru cine mănâncă mai puțin
-          if (sd.recipeId === 'garnitura_paine') knobs.push({ get: () => x.factor, set: (v) => { x.factor = v; }, k: perServing(RECIPE[sd.recipeId]).kcal, step: 0.5, min: 0.5, max: 2, bread: true });
-          else knobs.push({ get: () => x.factor, set: (v) => { x.factor = v; }, k: perServing(RECIPE[sd.recipeId]).kcal, step: 0.25, min: 0.5, max: x.factor, bread: true });
+          // pâinea se ajustează întâi (pași de 50 g); garnitura și ciorba cresc până la o porție și jumătate doar la cine are nevoie de multe calorii
+          if (sd.recipeId === 'garnitura_paine') knobs.push({ get: () => x.factor, set: (v) => { x.factor = v; }, k: perServing(RECIPE[sd.recipeId]).kcal, step: 0.5, min: 0.5, max: target > 2600 ? 2.5 : 2, bread: true });
+          else knobs.push({ get: () => x.factor, set: (v) => { x.factor = v; }, k: perServing(RECIPE[sd.recipeId]).kcal, step: 0.25, min: 0.5, max: target > 2300 ? Math.max(x.factor, 1.5) : x.factor, bread: true });
         }
       }
       for (let guard = 0; guard < 60; guard++) {

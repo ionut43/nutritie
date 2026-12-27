@@ -75,7 +75,7 @@ export default function RecapScreen() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {r.newRecipes.filter((id) => RECIPE[id]).map((id) => (
               <View key={id} style={{ width: 96, gap: 4 }}>
-                <FoodImage recipe={RECIPE[id]} size={96} radius={16} />
+                <FoodImage recipe={RECIPE[id]} size={96} radius={48} />
                 <T v="small" numberOfLines={2} style={{ fontSize: 11 }}>{RECIPE[id].name}</T>
               </View>
             ))}
@@ -85,7 +85,7 @@ export default function RecapScreen() {
 
       {r.topRecipe && RECIPE[r.topRecipe] && (
         <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <FoodImage recipe={RECIPE[r.topRecipe]} size={64} radius={16} />
+          <FoodImage recipe={RECIPE[r.topRecipe]} size={64} radius={32} />
           <View style={{ flex: 1 }}>
             <T v="label" color={t.accent}>Ți-a plăcut</T>
             <T v="h3">{RECIPE[r.topRecipe].name}</T>

@@ -31,7 +31,7 @@ export default function Swap() {
   return (
     <Screen edges={['bottom']}>
       <Row gap={12}>
-        <FoodImage recipe={cur} size={64} radius={16} />
+        <FoodImage recipe={cur} size={64} radius={32} />
         <View style={{ flex: 1 }}>
           <T v="label">{DAY_NAMES[weekdayMon(planDate(plan, meal.day))]} · {mealLabel(meal.slot)}</T>
           <T v="h3">În loc de {cur?.name}</T>
@@ -55,7 +55,7 @@ export default function Swap() {
             else s.replaceMeal(plan.id, key, r.id);
             router.back();
           }}>
-            <FoodImage recipe={r} size={76} radius={16} />
+            <FoodImage recipe={r} size={76} radius={38} />
             <View style={{ flex: 1, gap: 4 }}>
               <T v="h3" numberOfLines={2}>{r.name}</T>
               <T v="small">{Math.round(ps.kcal)} kcal · {Math.round(ps.p)} g prot. · {r.prep} min · ~{fmtRon(costPerPortion(r, s.prices, plan.store, s.storePrices))}/porție</T>

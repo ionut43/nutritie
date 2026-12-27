@@ -228,7 +228,7 @@ function PlateMode({ pending }: { pending?: string }) {
             return (
               <Pressable key={m.slot} onPress={() => { if (found) { toggleEaten(found.plan.id, m.day, m.slot); router.back(); } }}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
-                <FoodImage recipe={r} size={56} radius={12} />
+                <FoodImage recipe={r} size={56} radius={28} />
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '600' }} numberOfLines={2}>{r?.name}</T>
                   <T v="small">{mealLabel(m.slot)}, porția din plan</T>

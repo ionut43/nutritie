@@ -533,6 +533,11 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   const [bg, fg] = tones[k];
   const small = (typeof w === 'number' ? w : 200) < 90 || h < 90;
   const word = recipe?.name.split(/\s+/)[0] ?? '';
+  if (!small && radius >= Math.min(h, typeof w === 'number' ? w : h) / 2 - 1) return (
+    <View style={[{ width: w, height: h, borderRadius: radius, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: h * 0.12 }, style]}>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: fg, fontFamily: DISPLAY_X, fontSize: Math.min(h * 0.17, (h * 1.25) / Math.max(4, word.length)), letterSpacing: -0.5 }}>{word}</Text>
+    </View>
+  );
   return (
     <View style={[{ width: w, height: h, borderRadius: radius, backgroundColor: bg, justifyContent: 'flex-end', padding: small ? 0 : 14, alignItems: small ? 'center' : 'flex-start' }, small && { justifyContent: 'center' }, style]}>
       <Text numberOfLines={small ? 1 : 2} style={{ color: fg, fontFamily: DISPLAY_X, fontSize: small ? Math.min(h, typeof w === 'number' ? w : h) * 0.42 : Math.min(34, h * 0.16), letterSpacing: -0.5 }}>
