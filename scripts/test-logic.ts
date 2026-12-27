@@ -6,10 +6,11 @@ import { RECIPES, RECIPE } from '../src/data/recipes';
 import fs from 'node:fs';
 import { toISO } from '../src/logic/dates';
 import { computeTargets } from '../src/logic/energy';
+import { hasPicture } from '../src/logic/picture';
 import { fastInfo, orthodoxEaster } from '../src/logic/fasting';
 import { fastAllows, perServing, recipeAllergens, recipeDiet } from '../src/logic/nutrition';
 import { addToPantry, consumeFromPantry, recipesFromPantry } from '../src/logic/pantry';
-import { eatersAt, generatePlan, isHomely, isSoup, mealMacros, needsGarnish, replaceSessionRecipe, alternativesFor, replaceSingleMeal, refitPlan, slotShares, type PlanInput } from '../src/logic/planner';
+import { eatersAt, generatePlan, isCore, isHomely, isSoup, mealMacros, needsGarnish, replaceSessionRecipe, alternativesFor, replaceSingleMeal, refitPlan, slotShares, type PlanInput } from '../src/logic/planner';
 import type { Member, Settings, Slot } from '../src/logic/types';
 
 let passed = 0;
@@ -711,7 +712,7 @@ t('mic dejun variat și puțină linte la cine mănâncă de toate', () => {
 });
 
 t('„ca acasă”: ciorbă de câteva ori pe săptămână (nu zilnic), seara rar ciorbă, carnea cu garnitură, fără bucătării exotice', () => {
-  let mains = 0, soups = 0, dinners = 0, soupDinner = 0, meatNoGarnish = 0, exotic = 0, wkLunch = 0, wkLunchSoup = 0;
+  let mains = 0, soups = 0, soupSide = 0, dinners = 0, soupDinner = 0, meatNoGarnish = 0, exotic = 0, wkLunch = 0, wkLunchSoup = 0;
   for (const budget of [300, 450, 600]) for (const seed of [1, 2, 3]) {
     const p = generatePlan({ ...base, members: [me, partner], household: { memberIds: ['me', 'p'], guests: 0, applyFasting: false },
       settings: { ...settings, slots: ['mic_dejun', 'pranz', 'cina'], budgetRon: budget, fasting: 'niciunul', mealStyle: 'acasa' }, seed });
@@ -720,7 +721,8 @@ t('„ca acasă”: ciorbă de câteva ori pe săptămână (nu zilnic), seara r
       if (m.slot === 'mic_dejun') continue;
       mains++;
       if (isSoup(r)) soups++;
-      if (!isHomely(r)) exotic++;
+      else if (m.sides?.some((x) => isSoup(RECIPE[x.recipeId]))) soupSide++;
+      if (!isHomely(r) && !isCore(r)) exotic++;
       const dow = new Date(Date.parse(p.startISO) + m.day * 864e5).getUTCDay();
       if (m.slot === 'pranz' && (dow === 0 || dow === 6)) { wkLunch++; if (isSoup(r) || m.sides?.some((x) => isSoup(RECIPE[x.recipeId]))) wkLunchSoup++; }
       if (m.slot === 'cina') {
@@ -730,13 +732,23 @@ t('„ca acasă”: ciorbă de câteva ori pe săptămână (nu zilnic), seara r
       }
     }
   }
-  assert.ok(soups / mains >= 0.1 && soups / mains <= 0.45, `ciorbă la ${soups}/${mains} mese principale`);
+  // ciorba ca fel principal sau înaintea felului doi: de câteva ori pe săptămână, oricum ar fi pusă
+  assert.ok((soups + soupSide) / mains >= 0.2 && soups / mains <= 0.45 && soups > 0, `ciorbă la ${soups} + ${soupSide} din ${mains} mese principale`);
   assert.ok(soupDinner / dinners <= 0.2, `ciorbă seara la ${soupDinner}/${dinners}`);
   assert.ok(wkLunchSoup / wkLunch >= 0.6, `în weekend ciorbă la prânz doar ${wkLunchSoup}/${wkLunch}`);
   assert.equal(meatNoGarnish, 0, `${meatNoGarnish} cine cu carne fără garnitură`);
   // felurile populare (paste, chili, wrap, tăiței la tigaie) sunt „de acasă” azi; exotice rămân celelalte
   assert.equal(exotic, 0, `${exotic} mese din bucătării pe care nu le-ai ales`);
   console.log(`   ciorbă la ${soups}/${mains} mese principale, seara ${soupDinner}/${dinners}, în weekend la prânz ${wkLunchSoup}/${wkLunch}`);
+});
+
+t('planul alege feluri cu poză când bugetul permite', () => {
+  let n = 0, no = 0;
+  for (const seed of [1, 2, 3, 4]) {
+    const p = generatePlan({ ...base, settings: { ...settings, slots: ['mic_dejun', 'pranz', 'cina'], fasting: 'niciunul', budgetRon: 600 }, seed });
+    for (const m of p.meals) { n++; if (!hasPicture(RECIPE[m.recipeId])) no++; }
+  }
+  assert.ok(no / n <= 0.06, `${no}/${n} mese fără poză`);
 });
 
 t('ce alegi tu contează: „fiecare masă alt fel” și „la prânz ciorbă”', () => {

@@ -1,6 +1,6 @@
 import { ING } from '../data/ingredients';
 import { BREAKFAST_FAVORITES } from '../data/curation';
-import { HAS_PHOTO } from '../data/photo_ids';
+import { hasPicture } from './picture';
 import { BUILT_IN_IDS, RECIPES, RECIPE } from '../data/recipes';
 import { addDays, DAY_NAMES, fromISO, toISO, weekdayMon } from './dates';
 import { computeTargets } from './energy';
@@ -47,6 +47,8 @@ export interface PlanInput {
   history?: Record<string, number>;
   /** bugetul nu ajunge cu felurile „de acasă”: se lărgește la toate felurile cunoscute (linte, paste simple…) */
   widePool?: boolean;
+  /** buget foarte strâns: pot intra și feluri fără poză */
+  anyPhoto?: boolean;
   /** alese prin swipe pentru săptămâna asta (dreapta) și respinse (stânga) */
   wanted?: string[];
   skipped?: string[];
@@ -548,7 +550,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
       if (mainKinds[mainKinds.length - 2] === k) s -= 0.6;
     }
     // ce are poză apare mai des (poza te face să vrei să gătești); dimineața contează și mai mult
-    if (!HAS_PHOTO.has(r.id) && !r.img && !r.video && !r.photo) s -= slot === 'mic_dejun' ? 1.2 : 0.8;
+    if (!hasPicture(r)) s -= slot === 'mic_dejun' ? 1.2 : 0.8;
     // micul dejun care te scoală din pat: ouă, avocado, clătite, sandviș cald (nu doar terci)
     if (slot === 'mic_dejun' && BREAKFAST_FAVORITES.has(r.id)) s += 1.5;
     // ca acasă: felurile românești înaintea pastelor și pizzei (care rămân, dar mai rar)
@@ -561,7 +563,8 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
       if (style !== 'variat') {
         // ciorbă de câteva ori pe săptămână (cam o masă principală din patru), nu în fiecare zi și nu deloc
         const pace = soupMeals - SOUP_SHARE * mainMealsSoFar;
-        if (soup) s += clamp(-pace * 2.5, -5, 2) + (slot === 'cina' ? -2.5 : 0);
+        // ciorbele cu poză sunt mai puține: le ajut puțin, ca preferința pentru poze să nu le scoată din plan
+        if (soup) s += (input.anyPhoto ? 0 : 2.4) + clamp(-pace * 2.5, -5, 2) + (slot === 'cina' ? -2.5 : 0);
         // ciorbele de acasă (de pui, de perișoare, borș) înaintea supelor de ceapă sau de usturoi
         if (soup && /^(Ciorb|Borș|Bors|Zeam)/.test(r.name)) s += 0.8;
         // în timpul săptămânii cina e masa caldă a zilei (carne cu cartofi, piure, mămăligă); în weekend, prânzul
@@ -621,7 +624,10 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     return s;
   };
 
-  const best = (cands: Recipe[], slot: Slot, kind: 'main' | 'quick', avoid: (string | undefined)[]) => {
+  const best = (cands0: Recipe[], slot: Slot, kind: 'main' | 'quick', avoid: (string | undefined)[]) => {
+    // farfuria fără poză își pierde farmecul: când sunt destule feluri cu poză, aleg dintre ele (ce ai cerut tu rămâne)
+    const shown = cands0.filter((r) => hasPicture(r) || input.liked.includes(r.id) || !!input.wanted?.includes(r.id));
+    const cands = !input.anyPhoto && shown.length >= (kind === 'main' ? 8 : 3) ? shown : cands0;
     let top: Recipe | undefined;
     let topS = -Infinity;
     const dbg = (globalThis as { __planDebug?: (x: { slot: Slot; kind: string; costWeight: number; list: [string, number][] }) => void }).__planDebug;
@@ -953,6 +959,11 @@ export function generatePlan(input: PlanInput): WeekPlan {
   }
   let plan = bestPlan!;
   if (plan.cost > budget + BUDGET_SLACK * 0.6) plan = tighten(plan, input);
+  // tot nu încape: schimb doar câteva feluri cu unele mai ieftine, chiar dacă n-au poză; abia apoi tot planul
+  if (plan.cost > budget + BUDGET_SLACK && !input.anyPhoto) {
+    plan = tighten(plan, { ...input, anyPhoto: true });
+    if (plan.cost > budget + BUDGET_SLACK) { const any = generatePlan({ ...input, anyPhoto: true }); if (any.cost < plan.cost) return any; }
+  }
   // felurile de acasă nu încap în buget: încerc și cu restul felurilor cunoscute (mai ieftine), înainte să zic că nu se poate
   if (plan.cost > budget + BUDGET_SLACK && !input.widePool && (input.settings.mealStyle ?? 'acasa') !== 'variat') {
     const wide = generatePlan({ ...input, widePool: true });
@@ -995,12 +1006,14 @@ function tighten(plan0: WeekPlan, input: PlanInput): WeekPlan {
       if (!main && own[0].slot !== 'mic_dejun') continue;
       const wd = weekdayMon(addDays(start, s.day));
       const limit = main ? (wd >= 5 ? input.settings.maxPrepWeekend : input.settings.maxPrepWeekday) : Math.max(20, cur.prep);
-      const cands = alternativesFor(plan, { sessionId: s.id }, input, 400).filter((r) => {
+      const cands0 = alternativesFor(plan, { sessionId: s.id }, input, 400).filter((r) => {
         const a = ago[dishFamily(r)] ?? 9;
         return a > 2 && !fams.has(dishFamily(r)) && r.prep <= limit && kcalCost(r) < kcalCost(cur) && !isSweet(r)
           && (!r.tags?.includes('primavara') || (month >= 3 && month <= 6))
           && (!main || (isSoup(r) === isSoup(cur) && MEAT.has(proteinKind(r)) === MEAT.has(proteinKind(cur)) && !r.tags?.includes('greu') && familiarity(r) >= 0.55));
-      }).sort((a, b) => kcalCost(a) - kcalCost(b)).slice(0, 10);
+      });
+      const shown = cands0.filter(hasPicture);
+      const cands = (input.anyPhoto ? cands0 : shown.length ? shown : hasPicture(cur) ? [] : cands0).sort((a, b) => kcalCost(a) - kcalCost(b)).slice(0, 10);
       for (const r of cands) {
         const p = replaceSessionRecipe(plan, s.id, r.id, input);
         if (p.cost < (bestSwap?.p.cost ?? plan.cost - 2)) bestSwap = { p, from: cur.name };
@@ -1132,7 +1145,7 @@ export function alternativesFor(plan: WeekPlan, mealKeyOrSession: { sessionId?: 
       const real = r.ing.filter(([id]) => !ING[id]?.staple);
       const cov = real.filter(([id]) => (pan[id] ?? 0) > 0).length / (real.length || 1);
       const fam = type === 'principal' ? familiarity(r) : 1;
-      const photo = HAS_PHOTO.has(r.id) || r.img || r.video || r.photo ? 0.5 : 0;
+      const photo = hasPicture(r) ? 2.5 : 0;
       // la ce masă schimbi: ca acasă, seara vrei fel cu carne (nu încă o ciorbă), iar ce ai cerut la masa asta are prioritate
       const pref = st.slotPrefs?.[slot];
       const soup = isSoup(r);
@@ -1197,8 +1210,7 @@ export function swipeDeck(input: PlanInput, n = 30): Recipe[] {
     if (sw) s += sw > 0 ? 0.8 : -2;
     const pref = st.cuisines?.[r.cuisine ?? 'eu'];
     s += pref === 1 ? 1 : pref === -1 ? -2.5 : CUISINE_DEFAULT[r.cuisine ?? 'eu'] ?? 0;
-    if (HAS_PHOTO.has(r.id) || r.img || r.video || r.photo) s += 0.4;
-    else s -= 0.6;
+    s += hasPicture(r) ? 0.4 : -4;
     // în pachet apar mai ales felurile familiare; cele exotice doar dacă îți plac bucătăriile lor
     if (pref !== 1) s += (familiarity(r) - 0.8) * 6;
     return s;

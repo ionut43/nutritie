@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
-import { addDays, DAY_NAMES, DAY_SHORT, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../../logic/dates';
+import { addDays, DAY_NAMES, fromISO, todayISO, toISO, weekdayMon } from '../../logic/dates';
 import { computeTargets } from '../../logic/energy';
 import { daysLeft } from '../../logic/pantry';
 import { cookNext, mealKey, mealMacros, missingFor, sidesLabel, SLOT_ORDER } from '../../logic/planner';
@@ -15,11 +15,16 @@ import { MealsPerDay } from '../../ui/forms';
 import { success, tick } from '../../ui/haptics';
 import { Btn, DISPLAY, Icon, Row, T, useTheme } from '../../ui/kit';
 import { MealSheet } from '../../ui/MealSheet';
-import { MealTable, Paper, SLOT_SHORT, type TableAction } from '../../ui/MealTable';
+import { SLOT_SHORT, type TableAction, type TableDay, WeekTable } from '../../ui/MealTable';
 import { RefitBanner } from '../../ui/RefitBanner';
-import { Cloth, Dish, LineRow } from '../../ui/table';
+import { LineRow } from '../../ui/table';
 import { Toast } from '../../ui/Toast';
 import { UpdateBanner } from '../../ui/UpdateBanner';
+
+const stateIn = (plan: WeekPlan | undefined, who: string, m: PlannedMeal) => {
+  const key = eatenKey(who, m.day, m.slot);
+  return plan?.eaten.includes(key) ? 'done' : plan?.skipped?.includes(key) ? 'skipped' : 'todo';
+};
 
 /**
  * Săptămâna: masa pusă, câte o farfurie mică pentru fiecare masă a zilei; apeși una și se mărește, iar jos schimbi doar ziua. Dedesubt banii, caloriile tale,
@@ -34,7 +39,6 @@ export default function Week() {
   const pantryOn = useFeature('camara');
   const owner = members.find((m) => m.isMain)?.id;
   const today = todayISO();
-  const [sel, setSel] = useState(today);
   const [open, setOpen] = useState<{ plan: WeekPlan; meal: PlannedMeal } | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,10 +47,6 @@ export default function Week() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), 4000);
   };
-  // aplicația rămasă deschisă peste noapte: pagina trece singură pe ziua nouă
-  const [seenDay, setSeenDay] = useState(today);
-  useEffect(() => { if (seenDay !== today) { setSeenDay(today); setSel(today); } }, [today, seenDay]);
-
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => {
     const iso = toISO(addDays(fromISO(today), i));
     const f = planForDate(plans, iso);
@@ -54,14 +54,23 @@ export default function Week() {
       .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)) : [];
     return { iso, plan: f?.plan, day: f?.day ?? -1, meals };
   }), [plans, today, main]);
+  // masa primește doar ce se vede pe ea; ziua aleasă o ține ea, ca pagina asta să nu se refacă la fiecare zi
+  const table = useMemo<TableDay[]>(() => days.map((d) => ({
+    id: d.iso, hasPlan: !!d.plan,
+    meals: main ? d.meals.map((m) => ({
+      meal: m, state: stateIn(d.plan, main.id, m),
+      sub: [SLOT_SHORT[m.slot], `${RECIPE[m.recipeId]?.prep ?? 0} min`, `${Math.round(mealMacros(m, main.id).kcal)} kcal`, sidesLabel(m)].filter(Boolean).join(', '),
+    })) : [],
+  })), [days, main]);
+  const ref = useRef<{ actions: (id: string, m: PlannedMeal) => TableAction[]; more: (id: string, m: PlannedMeal) => void }>({ actions: () => [], more: () => {} });
+  const getActions = useCallback((id: string, m: PlannedMeal) => ref.current.actions(id, m), []);
+  const more = useCallback((id: string, m: PlannedMeal) => ref.current.more(id, m), []);
+  const settingsPage = useCallback(() => router.push('/profil'), [router]);
+  const planPage = useCallback(() => router.push('/bucatarii'), [router]);
   if (!main) return null;
 
-  const cur = days.find((d) => d.iso === sel) ?? days[0];
-  const isToday = cur.iso === today;
-  const { plan, meals } = cur;
   const log = foodLog.filter((f) => f.dateISO === today && ownedBy(main.id, owner, f.memberId));
-  const stateOf = (m: PlannedMeal) => (plan?.eaten.includes(eatenKey(main.id, m.day, m.slot)) ? 'done' : plan?.skipped?.includes(eatenKey(main.id, m.day, m.slot)) ? 'skipped' : 'todo');
-  const next = isToday ? meals.find((m) => stateOf(m) === 'todo') : undefined;
+  const next = days[0].meals.find((m) => stateIn(days[0].plan, main.id, m) === 'todo');
 
   const target = computeTargets(main).kcal;
   const left = Math.round(target - log.reduce((a, f) => a + f.kcal, 0));
@@ -77,8 +86,7 @@ export default function Week() {
   const pendingY = pendingMeals(yesterday);
   const expiring = pantryOn ? pantry.filter((p) => daysLeft(p, today) <= 2 && !ING[p.ingId]?.staple) : [];
 
-  const eat = (m: PlannedMeal) => {
-    if (!plan) return;
+  const eat = (plan: WeekPlan, m: PlannedMeal) => {
     const name = RECIPE[m.recipeId]?.name ?? 'Masa';
     toggleEaten(plan.id, m.day, m.slot);
     success();
@@ -87,64 +95,30 @@ export default function Week() {
   const goCook = (s: { id: string; recipeId: string; portions: number }) =>
     router.push({ pathname: '/gatit/[id]', params: { id: s.recipeId, portions: String(s.portions), planId: active?.id ?? '', sessionId: s.id } });
 
-  const dayWord = isToday ? 'Azi' : cur.iso === days[1].iso ? 'Mâine' : DAY_NAMES[weekdayMon(fromISO(cur.iso))];
   const top = Math.max(insets.top, 14) + 8;
-  const win = useWindowDimensions();
   // ce poți face cu masa mărită; restul (cine mănâncă, lacătul, altceva, nu-mi place) e la „…”
-  const actionsFor = (m: PlannedMeal): TableAction[] => {
-    if (!plan) return [];
+  const actionsFor = (id: string, m: PlannedMeal): TableAction[] => {
+    const cur = days.find((d) => d.iso === id);
+    const plan = cur?.plan;
+    if (!cur || !plan) return [];
+    const isToday = id === today;
     const s = plan.sessions.find((x) => x.id === m.sessionId);
-    const state = stateOf(m);
+    const state = stateIn(plan, main.id, m);
     const toCook = !!s && !s.done && !s.nocook && s.day <= cur.day && isToday;
     const recipe: TableAction = { label: 'Rețeta', run: () => router.push({ pathname: '/reteta/[id]', params: { id: m.recipeId, portions: String(s?.portions ?? 1) } }) };
     const swap: TableAction = { label: 'Schimbă', run: () => router.push({ pathname: '/schimba', params: { planId: plan.id, key: mealKey(m.day, m.slot) } }) };
     if (!isToday) return [{ ...recipe, main: true }, swap];
     if (state === 'done') return [{ label: 'N-am mâncat-o', run: () => toggleEaten(plan.id, m.day, m.slot, true), close: true }, recipe];
-    const ate: TableAction = { label: 'Am mâncat-o', run: () => eat(m), close: true };
+    const ate: TableAction = { label: 'Am mâncat-o', run: () => eat(plan, m), close: true };
     return toCook ? [{ label: 'Gătește', main: true, run: () => goCook(s!) }, ate, swap] : [{ ...ate, main: true }, recipe, swap];
   };
+
+  ref.current = { actions: actionsFor, more: (id, m) => { const plan = days.find((d) => d.iso === id)?.plan; if (plan) setOpen({ plan, meal: m }); } };
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
-        <Cloth style={{ paddingTop: top, paddingBottom: 16, gap: 10 }}>
-          <Row gap={12} style={{ justifyContent: 'space-between', paddingHorizontal: 16 }}>
-            <Paper style={{ paddingHorizontal: 14, paddingVertical: 7, flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-              <T style={{ fontFamily: DISPLAY, fontSize: 21, lineHeight: 27 }}>{dayWord}</T>
-              <T style={{ fontSize: 14 }} color={t.muted}>{fmtDate(fromISO(cur.iso))}</T>
-            </Paper>
-            <Pressable onPress={() => router.push('/profil')} accessibilityRole="button" accessibilityLabel="Setări"
-              style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
-              <Icon name="options-outline" size={24} />
-            </Pressable>
-          </Row>
-
-          {plan && meals.length > 0 ? (
-            <MealTable dayKey={{ id: cur.iso, order: days.indexOf(cur) }} actions={actionsFor} onMore={(m) => setOpen({ plan, meal: m })}
-              meals={meals.map((m) => ({ meal: m, state: stateOf(m), sub: [SLOT_SHORT[m.slot], `${RECIPE[m.recipeId]?.prep ?? 0} min`, `${Math.round(mealMacros(m, main.id).kcal)} kcal`, sidesLabel(m)].filter(Boolean).join(', ') }))} />
-          ) : (
-            <View style={{ alignItems: 'center', gap: 16, paddingVertical: 14 }}>
-              <Dish size={Math.min(230, win.width * 0.6)} />
-              <Paper style={{ paddingHorizontal: 18, paddingVertical: 12, alignItems: 'center', gap: 10 }}>
-                <T style={{ fontFamily: DISPLAY, fontSize: 20 }}>{plan ? 'Nu mănânci acasă' : isToday ? 'Masa e goală' : 'Nimic în plan'}</T>
-                {!plan && <Btn title="Fă planul săptămânii" onPress={() => router.push('/bucatarii')} />}
-              </Paper>
-            </View>
-          )}
-
-          <Paper style={{ marginHorizontal: 14, marginTop: 4, padding: 5, flexDirection: 'row' }}>
-            {days.map((d) => {
-              const on = d.iso === cur.iso;
-              return (
-                <Pressable key={d.iso} onPress={() => { tick(); setSel(d.iso); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${DAY_NAMES[weekdayMon(fromISO(d.iso))]}, ${fmtDate(fromISO(d.iso))}`}
-                  style={{ flex: 1, height: 52, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.primary : 'transparent' }}>
-                  <T style={{ fontFamily: DISPLAY, fontSize: 16, lineHeight: 20 }} color={on ? t.onPrimary : t.text}>{d.iso === today ? 'Azi' : DAY_SHORT[weekdayMon(fromISO(d.iso))]}</T>
-                  <T v="small" style={{ fontSize: 13, lineHeight: 16 }} color={on ? t.onPrimary : t.muted}>{fromISO(d.iso).getDate()}</T>
-                </Pressable>
-              );
-            })}
-          </Paper>
-        </Cloth>
+        <WeekTable days={table} today={today} top={top} actions={getActions} onMore={more} onSettings={settingsPage} onPlan={planPage} />
 
         <View style={{ paddingHorizontal: 24, paddingTop: 20 }}>
           <UpdateBanner />

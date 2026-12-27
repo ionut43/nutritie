@@ -566,7 +566,7 @@ export const isRoundDish = (r?: Recipe) => !!r && !r.photo && !BAD_PHOTO.has(r.i
 
 function VideoThumb({ id, big, style }: { id: string; big: boolean; style: StyleProp<ImageStyle> }) {
   const [q, setQ] = useState(big ? 'hq720' : 'mqdefault');
-  return <Image source={{ uri: `https://i.ytimg.com/vi/${id}/${q}.jpg` }} onError={() => { if (q !== 'mqdefault') setQ('mqdefault'); }} resizeMode="cover" style={style} />;
+  return <Image source={{ uri: `https://i.ytimg.com/vi/${id}/${q}.jpg` }} onError={() => { if (q !== 'mqdefault') setQ('mqdefault'); }} resizeMode="cover" resizeMethod="resize" fadeDuration={120} style={style} />;
 }
 
 const AISLE_ICON: Record<Aisle, IconName> = {
