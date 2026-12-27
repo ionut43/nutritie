@@ -21,10 +21,10 @@ export let lastUpdateError = '';
 let lastCheck = 0;
 let cached: Update | null = null;
 
-/** versiunea nouă, dacă există (cel mult o verificare la 6 ore) */
+/** versiunea nouă, dacă există (cel mult o verificare la 15 minute) */
 export async function checkForUpdate(force = false): Promise<Update | null> {
   if (Platform.OS !== 'android') return null;
-  if (!force && Date.now() - lastCheck < 6 * 3600_000) return cached;
+  if (!force && Date.now() - lastCheck < 15 * 60_000) return cached;
   lastCheck = Date.now();
   try {
     const r = await fetch(`https://api.github.com/repos/${repo()}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });

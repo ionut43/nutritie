@@ -54,6 +54,7 @@ export function ProfileScreen() {
         <T v="h3">Fața de masă</T>
         <ClothPicker value={settings.theme ?? 'email'} onChange={(theme) => updateSettings({ theme })} />
       </View>
+      {Platform.OS === 'android' && <Card style={{ gap: 6 }}><AppVersionRow /></Card>}
       <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
         <LineRow title="Greutate și calorii" value="doar tu le vezi" onPress={() => router.push('/tu')} />
         <LineRow title="Date personale și obiectiv" value={GOAL_SHORT[tg.goal].toLowerCase()} onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} />
@@ -136,7 +137,6 @@ export function ProfileScreen() {
             if (v && !(await biometricsAvailable())) { Alert.alert('Nu e disponibil', 'Activează Face ID, amprenta sau un cod în setările telefonului.'); return; }
             if (await confirmIdentity()) setLock(v);
           }} />
-        {Platform.OS === 'android' && <Card style={{ gap: 6 }}><AppVersionRow /></Card>}
         <Card style={{ gap: 10 }}>
           <T v="h3">Backup</T>
           <T v="small">{lastBackupISO ? `Ultimul backup: acum ${Math.max(0, daysBetween(lastBackupISO.slice(0, 10), todayISO()))} zile` : 'Nu ai făcut încă niciun backup.'} Salvează-l în iCloud Drive, Google Drive sau pe e-mail.</T>

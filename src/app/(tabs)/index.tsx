@@ -152,6 +152,7 @@ export default function Week() {
         </View>
 
         <View style={{ paddingHorizontal: 24, paddingTop: 42 }}>
+          <UpdateBanner />
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 12 }}>
             <Figure value={active ? fmtRon(active.cost) : fmtRon(settings.budgetRon)} sub={active ? `din ${fmtRon(active.budget)} pe plan` : 'bugetul pe săptămână'}
               onPress={() => router.push(active ? { pathname: '/lista', params: { tab: 'lista' } } : '/setari')} />
@@ -184,7 +185,6 @@ export default function Week() {
           {active && <LineRow title="Toată săptămâna" value="mese, gătit, plan nou" onPress={() => router.push('/saptamana')} />}
 
           <View style={{ gap: 12, paddingTop: 4 }}>
-            <UpdateBanner />
             <RefitBanner />
           </View>
           {pendingY.length > 0 && (

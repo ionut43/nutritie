@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { AppState, Platform, Pressable, View } from 'react-native';
 import { checkForUpdate, currentVersion, installUpdate, lastUpdateError, type Update } from './appUpdate';
 import { Icon, Progress, T, useTheme } from './kit';
 
-/** o bandă discretă pe „Azi” când există o versiune nouă; o atingi și se instalează peste, cu datele păstrate */
+/** o bandă discretă pe prima pagină când există o versiune nouă; o atingi și se instalează peste, cu datele păstrate */
 export function UpdateBanner() {
   const t = useTheme();
   const [u, setU] = useState<Update | null>(null);
@@ -11,8 +11,11 @@ export function UpdateBanner() {
   const [err, setErr] = useState('');
   useEffect(() => {
     let alive = true;
-    const h = setTimeout(() => { checkForUpdate().then((x) => { if (alive) setU(x); }); }, 2500);
-    return () => { alive = false; clearTimeout(h); };
+    const look = () => { checkForUpdate().then((x) => { if (alive) setU(x); }); };
+    const h = setTimeout(look, 2500);
+    // și când revii în aplicație, nu doar la prima pornire
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') look(); });
+    return () => { alive = false; clearTimeout(h); sub.remove(); };
   }, []);
   if (!u) return null;
   const go = async () => {
@@ -23,7 +26,7 @@ export function UpdateBanner() {
   };
   return (
     <Pressable onPress={go} accessibilityRole="button" accessibilityLabel="Actualizează aplicația"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: t.primarySoft }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginBottom: 14, borderRadius: 18, backgroundColor: t.primarySoft }}>
       <Icon name="arrow-down-circle" color={t.primary} size={26} />
       <View style={{ flex: 1, gap: 4 }}>
         <T style={{ fontWeight: '700' }} color={t.primary}>{pct !== null ? `Se descarcă ${Math.round(pct * 100)}%` : 'E o versiune nouă a aplicației'}</T>
@@ -36,7 +39,7 @@ export function UpdateBanner() {
   );
 }
 
-/** în Profil: ce versiune ai și un buton „Caută actualizări” (doar pe Android) */
+/** în Setări: ce versiune ai și un buton „Caută actualizări” (doar pe Android) */
 export function AppVersionRow() {
   const t = useTheme();
   const [msg, setMsg] = useState('');
