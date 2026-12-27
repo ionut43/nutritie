@@ -9,6 +9,7 @@ import { ROMANESTI } from './retete/romanesti';
 import { BAD_VIDEO, CUISINE_DEFAULT, CUISINE_FIX, HOME_CORE, LESS_COMMON_INGREDIENTS, NOT_FAMILIAR, PLAIN_NAME, POPULAR, PREP_FIX, SIDE_DISH, SPRING_ONLY } from './curation';
 import { SIMPLE } from './retete/simple';
 import { STUDENTI } from './retete/studenti';
+import { COMMONS_CREDIT } from './photos_commons_credit';
 import { EXTRA_CREDIT } from './photos_extra_credit';
 
 /*
@@ -86,7 +87,7 @@ const BUILT_IN: Recipe[] = RAW.map((r00) => {
   // timpul real pentru felurile laborioase (sursele dau adesea doar timpul „la aragaz”)
   const prep = PREP_FIX[r.id] ?? (hard ? Math.max(r.prep, /sarmal/i.test(name) ? 150 : 90) : r.prep);
   // poză Openverse găsită mai târziu pentru o rețetă clasică (cu autorul și licența)
-  const photo = !r.img && EXTRA_CREDIT[r.id];
+  const photo = COMMONS_CREDIT[r.id] ?? (!r.img && EXTRA_CREDIT[r.id]);
   if (photo) return { ...r, name, familiar, tags, prep, img: photo.img, credit: photo.credit };
   return familiar === r.familiar && name === r.name && tags === r.tags && prep === r.prep ? r : { ...r, name, familiar, tags, prep };
 });

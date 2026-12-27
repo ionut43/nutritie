@@ -28,7 +28,7 @@ t('integritate date', () => {
 });
 
 t('poze reale doar unde există, fără imagini generate', () => {
-  const photos = fs.readFileSync('src/data/photos.ts', 'utf8') + fs.readFileSync('src/data/photos_import.ts', 'utf8') + fs.readFileSync('src/data/photos_ro.ts', 'utf8') + fs.readFileSync('src/data/photos_extra.ts', 'utf8');
+  const photos = fs.readFileSync('src/data/photos.ts', 'utf8') + fs.readFileSync('src/data/photos_import.ts', 'utf8') + fs.readFileSync('src/data/photos_ro.ts', 'utf8') + fs.readFileSync('src/data/photos_extra.ts', 'utf8') + fs.readFileSync('src/data/photos_commons.ts', 'utf8');
   for (const r of RECIPES) {
     const has = fs.existsSync(`assets/food/r/${r.id}.jpg`) || fs.existsSync(`assets/food/r/${r.id}.webp`);
     // o rețetă are poză doar dacă e o fotografie reală a felului

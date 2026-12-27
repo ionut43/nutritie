@@ -564,7 +564,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
         // ciorbă de câteva ori pe săptămână (cam o masă principală din patru), nu în fiecare zi și nu deloc
         const pace = soupMeals - SOUP_SHARE * mainMealsSoFar;
         // ciorbele cu poză sunt mai puține: le ajut puțin, ca preferința pentru poze să nu le scoată din plan
-        if (soup) s += (input.anyPhoto ? 0 : 2.4) + clamp(-pace * 2.5, -5, 2) + (slot === 'cina' ? -2.5 : 0);
+        if (soup) s += (input.anyPhoto ? 0 : 0.8) + clamp(-pace * 2.5, -5, 2) + (slot === 'cina' ? -2.5 : 0);
         // ciorbele de acasă (de pui, de perișoare, borș) înaintea supelor de ceapă sau de usturoi
         if (soup && /^(Ciorb|Borș|Bors|Zeam)/.test(r.name)) s += 0.8;
         // în timpul săptămânii cina e masa caldă a zilei (carne cu cartofi, piure, mămăligă); în weekend, prânzul
