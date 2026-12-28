@@ -1,3 +1,5 @@
+import { useLang } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, useFonts } from '@expo-google-fonts/bricolage-grotesque';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
@@ -60,6 +62,7 @@ export default function RootLayout() {
     return () => clearTimeout(h);
   }, [hydrated, pantry, notifyExpiry]);
   const t = useTheme();
+  const lang = useLang();
   if (!hydrated || (!fontsOk && !fontErr)) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}>
@@ -70,42 +73,42 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style={themeId === 'piata' || themeId === 'alexia' ? 'light' : 'auto'} />
-      <LockGate key={themeId}>
+      <LockGate key={`${themeId}-${lang}`}>
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: t.bg },
           headerTintColor: t.text,
           headerTitleStyle: { color: t.text, fontFamily: DISPLAY },
           headerShadowVisible: false,
-          headerBackTitle: 'Înapoi',
+          headerBackTitle: tr('Înapoi'),
           contentStyle: { backgroundColor: t.bg },
           headerTransparent: false,
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="reteta/[id]" options={{ title: 'Rețetă' }} />
-        <Stack.Screen name="membru/[id]" options={{ title: 'Membru' }} />
-        <Stack.Screen name="schimba" options={{ title: 'Schimbă rețeta', presentation: 'modal' }} />
-        <Stack.Screen name="setari" options={{ title: 'Mese și zile de gătit' }} />
-        <Stack.Screen name="preturi" options={{ title: 'Prețuri ingrediente' }} />
-        <Stack.Screen name="reteta-noua" options={{ title: 'Rețetă nouă' }} />
-        <Stack.Screen name="import" options={{ title: 'Rețetă primită' }} />
-        <Stack.Screen name="familie" options={{ title: 'Familia pe mai multe telefoane' }} />
-        <Stack.Screen name="comunitate" options={{ title: 'Rețete de la alții' }} />
-        <Stack.Screen name="gatit/[id]" options={{ title: 'Mod de gătit', presentation: 'fullScreenModal', headerShown: false }} />
-        <Stack.Screen name="scanare" options={{ title: 'Scanează', headerShown: false }} />
+        <Stack.Screen name="reteta/[id]" options={{ title: tr('Rețetă') }} />
+        <Stack.Screen name="membru/[id]" options={{ title: tr('Membru') }} />
+        <Stack.Screen name="schimba" options={{ title: tr('Schimbă rețeta'), presentation: 'modal' }} />
+        <Stack.Screen name="setari" options={{ title: tr('Mese și zile de gătit') }} />
+        <Stack.Screen name="preturi" options={{ title: tr('Prețuri ingrediente') }} />
+        <Stack.Screen name="reteta-noua" options={{ title: tr('Rețetă nouă') }} />
+        <Stack.Screen name="import" options={{ title: tr('Rețetă primită') }} />
+        <Stack.Screen name="familie" options={{ title: tr('Familia pe mai multe telefoane') }} />
+        <Stack.Screen name="comunitate" options={{ title: tr('Rețete de la alții') }} />
+        <Stack.Screen name="gatit/[id]" options={{ title: tr('Mod de gătit'), presentation: 'fullScreenModal', headerShown: false }} />
+        <Stack.Screen name="scanare" options={{ title: tr('Scanează'), headerShown: false }} />
         <Stack.Screen name="adauga" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="recap" options={{ headerShown: false, presentation: 'modal' }} />
-        <Stack.Screen name="cheltuieli" options={{ title: 'Cheltuieli' }} />
-        <Stack.Screen name="magazine" options={{ title: 'Magazinele tale' }} />
-        <Stack.Screen name="preferinte" options={{ title: 'Ce mănânc' }} />
-        <Stack.Screen name="gusturi" options={{ title: 'Ce-ți place' }} />
+        <Stack.Screen name="cheltuieli" options={{ title: tr('Cheltuieli') }} />
+        <Stack.Screen name="magazine" options={{ title: tr('Magazinele tale') }} />
+        <Stack.Screen name="preferinte" options={{ title: tr('Ce mănânc') }} />
+        <Stack.Screen name="gusturi" options={{ title: tr('Ce-ți place') }} />
         <Stack.Screen name="profil" options={{ headerShown: false }} />
         <Stack.Screen name="tu" options={{ headerShown: false }} />
         <Stack.Screen name="saptamana" options={{ headerShown: false }} />
-        <Stack.Screen name="unelte" options={{ title: 'Ce ai în bucătărie' }} />
-        <Stack.Screen name="problema" options={{ title: 'Raportează o problemă' }} />
+        <Stack.Screen name="unelte" options={{ title: tr('Ce ai în bucătărie') }} />
+        <Stack.Screen name="problema" options={{ title: tr('Raportează o problemă') }} />
         <Stack.Screen name="bucatarii" options={{ headerShown: false, presentation: 'modal' }} />
         <Stack.Screen name="alege" options={{ headerShown: false, presentation: 'fullScreenModal', gestureEnabled: false }} />
       </Stack>

@@ -9,8 +9,8 @@ export const CUISINE_LABEL: Record<Cuisine, string> = {
 
 /** rețeta cu poza care reprezintă cel mai bine bucătăria (pentru alegerea gusturilor) */
 export const CUISINE_SAMPLE: Partial<Record<Cuisine, string>> = {
-  ro: 'sarmale', eu: 'stroganoff_vita', it: 'lasagna_carne', med: 'salata_greceasca_pui', or: 'shaorma_pui',
-  as: 'pui_kung_pao', in: 'pui_tandoori', mx: 'chili_con_carne', us: 'burger_vita_ou',
+  ro: 'sarmale', eu: 'cartofi_smantana_bacon', it: 'lasagna_carne', med: 'cuscus_legume', or: 'shaorma_pui',
+  as: 'pui_wok_legume', in: 'curry_pui', mx: 'chili_carne', us: 'burger_vita',
 };
 
 /** 1.25 → „1¼” */

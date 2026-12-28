@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -13,15 +14,15 @@ export default function Prices() {
   const [q, setQ] = useState('');
   const [store, setStore] = useState<StoreId>(settings.mainStore ?? settings.stores?.[0] ?? 'lidl');
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const list = INGREDIENTS.filter((i) => !i.staple && norm(i.name).includes(norm(q)));
+  const list = INGREDIENTS.filter((i) => !i.staple && (norm(i.name).includes(norm(q)) || norm(tr(i.name)).includes(norm(q))));
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Prețuri' }} />
+      <Stack.Screen options={{ title: tr('Prețuri') }} />
       <T v="small">Verde: preț real de pe bonul tău de la {STORE[store].name}. Portocaliu: corectat de tine. Restul sunt estimate. Bonurile scanate actualizează singure prețurile.</T>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {(settings.stores ?? [store]).map((s) => <Chip key={s} label={STORE[s].name} selected={store === s} color={STORE[s].color} onPress={() => setStore(s)} />)}
       </ScrollView>
-      <Field value={q} onChangeText={setQ} placeholder="Caută ingredient" icon="search" />
+      <Field value={q} onChangeText={setQ} placeholder={tr("Caută ingredient")} icon="search" />
       {AISLE_ORDER.map((a) => {
         const items = list.filter((i) => i.aisle === a);
         if (!items.length) return null;

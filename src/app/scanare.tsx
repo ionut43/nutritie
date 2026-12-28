@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -181,7 +182,7 @@ function PlateMode({ pending }: { pending?: string }) {
     if (q.trim().length < 2) return [];
     const n = norm(q);
     return [...RECIPES.map((r) => r.id), ...Object.keys(GENERIC)]
-      .map((id) => candidateOf(id, dark)!).filter((c) => c && norm(c.name).includes(n)).slice(0, 8);
+      .map((id) => candidateOf(id, dark)!).filter((c) => c && (norm(c.name).includes(n) || norm(tr(c.name)).includes(n))).slice(0, 8);
   }, [q, dark]);
 
   // Android a închis aplicația cât era deschisă galeria/camera: poza aleasă vine înapoi de aici
@@ -272,7 +273,7 @@ function PlateMode({ pending }: { pending?: string }) {
 
       {photo && (
         <View style={{ gap: 8 }}>
-          <Field value={q} onChangeText={setQ} placeholder="Nu e aici? Scrie ce e (ex. sarmale)" icon="search" />
+          <Field value={q} onChangeText={setQ} placeholder={tr("Nu e aici? Scrie ce e (ex. sarmale)")} icon="search" />
           {search.map((x) => (
             <Pressable key={x.id} onPress={() => { setChosen(x.id); setQ(''); }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 6 }}>
               <CandImage id={x.id} size={40} /><T style={{ flex: 1 }}>{x.name}</T><T v="small">{Math.round(x.kcal)} kcal</T>
@@ -380,7 +381,7 @@ function BarcodeMode() {
       )}
       <T v="small" style={{ textAlign: 'center' }}>Ține codul de bare în chenar. Datele vin gratuit din Open Food Facts.</T>
       <Row>
-        <View style={{ flex: 1 }}><Field value={manual} onChangeText={setManual} placeholder="sau scrie codul" keyboardType="decimal-pad" /></View>
+        <View style={{ flex: 1 }}><Field value={manual} onChangeText={setManual} placeholder={tr("sau scrie codul")} keyboardType="decimal-pad" /></View>
         <Btn title="Caută" small disabled={manual.length < 8} onPress={() => lookup(manual.trim())} />
       </Row>
     </View>
@@ -448,7 +449,7 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
           {suggestion && <Chip label={`Ca ${ING[suggestion]?.name}`} selected={asIng === suggestion} onPress={() => setAsIng(suggestion)} />}
           <Chip label="Produs separat" selected={!asIng} onPress={() => setAsIng(undefined)} />
         </Row>
-        <Field label="Preț plătit (opțional)" value={price} onChangeText={setPriceTxt} placeholder="ex. 7,49" keyboardType="decimal-pad" />
+        <Field label="Preț plătit (opțional)" value={price} onChangeText={setPriceTxt} placeholder={tr("ex. 7,49")} keyboardType="decimal-pad" />
         <Btn title="Pune în cămară" icon="file-tray-stacked-outline" variant="secondary" onPress={() => {
           const p = persist();
           const target = asIng ?? p.id;
@@ -510,7 +511,7 @@ function LabelMode() {
         <Card style={{ gap: 10 }}>
           <T v="h3">Am citit (la 100 g){vals.confident ? ' ✓' : ''}</T>
           {!vals.confident && <T v="small">Verifică valorile: caloriile nu se potrivesc perfect cu proteinele, carbohidrații și grăsimile.</T>}
-          <Field label="Numele produsului" value={name} onChangeText={setName} placeholder="ex. Fulgi de ovăz X" />
+          <Field label="Numele produsului" value={name} onChangeText={setName} placeholder={tr("ex. Fulgi de ovăz X")} />
           {([['kcal', 'Calorii (kcal)'], ['p', 'Proteine (g)'], ['c', 'Carbohidrați (g)'], ['f', 'Grăsimi (g)'], ['fib', 'Fibre (g)'], ['sug', 'Zaharuri (g)'], ['salt', 'Sare (g)'], ['netG', 'Cantitate în ambalaj (g)']] as const).map(([k, l]) => (
             <NumberField key={k} label={l} value={Number(vals[k] ?? 0)} step={k === 'salt' ? 0.1 : 1} decimals={1} min={0} max={k === 'kcal' ? 900 : k === 'netG' ? 20000 : 100} onChange={(v) => edit(k, v)} />
           ))}

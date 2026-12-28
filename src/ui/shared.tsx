@@ -1,7 +1,8 @@
+import { Text } from '../i18n/Text';
 import { Dish } from './table';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { RECIPE } from '../data/recipes';
 import { FAST_LABEL } from '../logic/fasting';
 import { perServing } from '../logic/nutrition';

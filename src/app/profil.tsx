@@ -1,6 +1,9 @@
+import { LangPicker } from '../ui/LangPicker';
+import { Alert } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, Share, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, Share, TextInput, View } from 'react-native';
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { addDays, daysBetween, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
@@ -50,6 +53,10 @@ export function ProfileScreen() {
   return (
     <Screen>
       <PageTitle title="Setări" onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      <View style={{ gap: 10, marginTop: 4 }}>
+        <T v="h3">Limba</T>
+        <LangPicker />
+      </View>
       <View style={{ gap: 10, marginTop: 4 }}>
         <T v="h3">Fața de masă</T>
         <ClothPicker value={settings.theme ?? 'email'} onChange={(theme) => updateSettings({ theme })} />
@@ -173,10 +180,10 @@ export function ProfileScreen() {
         <Pressable onPress={() => setFb(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
           <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 12, paddingBottom: 34 }}>
             <T v="h2">Ce nu-ți place?</T>
-            <TextInput value={fbText} onChangeText={setFbText} multiline placeholder="ex. mi-e greu să găsesc unde adaug o masă" placeholderTextColor={t.muted}
+            <TextInput value={fbText} onChangeText={setFbText} multiline placeholder={tr("ex. mi-e greu să găsesc unde adaug o masă")} placeholderTextColor={t.muted}
               style={{ minHeight: 120, borderRadius: 14, borderWidth: 1, borderColor: t.border, padding: 12, fontSize: 16, color: t.text, backgroundColor: t.card, textAlignVertical: 'top' }} />
             <Btn title="Trimite" icon="send" disabled={!fbText.trim()} onPress={() => {
-              Share.share({ message: `Părere despre Nam-nam:\n\n${fbText.trim()}` }).then(() => { setFb(false); setFbText(''); }).catch(() => {});
+              Share.share({ message: `${tr('Părere despre Nam-nam:')}\n\n${fbText.trim()}` }).then(() => { setFb(false); setFbText(''); }).catch(() => {});
             }} />
           </Pressable>
         </Pressable>
@@ -194,7 +201,7 @@ export function ProfileScreen() {
       <Section title="Despre">
         <T v="small">
           Necesarul caloric: ecuațiile EER 2023 ale Academiilor Naționale din SUA, făcute pe consumul măsurat la circa 8.000 de oameni. E o estimare: ținta se corectează după cântăririle tale.
-          Valori nutriționale: USDA FoodData Central. Poze rețete: TheMealDB. Aplicația nu înlocuiește sfatul unui medic sau nutriționist.
+          Valori nutriționale: USDA FoodData Central. Rețetele sunt scrise de noi, iar imaginile lor sunt generate cu AI. Aplicația nu înlocuiește sfatul unui medic sau nutriționist.
         </T>
         <Btn title="Șterge toate datele" variant="danger" icon="trash" small onPress={() => Alert.alert('Ștergi tot?', 'Profilul, planurile, cămara și istoricul se șterg de pe telefon.', [
           { text: 'Nu', style: 'cancel' }, { text: 'Șterge tot', style: 'destructive', onPress: () => { resetAll(); router.replace('/onboarding'); } },

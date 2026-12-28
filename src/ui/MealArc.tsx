@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
@@ -88,7 +89,7 @@ export function MealArc({ target, pieces, ghost = 0, preview = 0, size = 300, st
       </Svg>
       {slots.map((b) => b && (
         <Pressable key={`u${b.i}`} onPress={onUpcoming ? () => onUpcoming(b.i) : undefined} disabled={!onUpcoming} hitSlop={6}
-          accessibilityRole="button" accessibilityLabel={`Notează ${b.recipe?.name.toLowerCase() ?? 'masa'}`}
+          accessibilityRole="button" accessibilityLabel={tr(`Notează ${b.recipe?.name.toLowerCase() ?? 'masa'}`)}
           style={({ pressed }) => ({ position: 'absolute', left: b.x, top: b.y, width: badge, height: badge, transform: [{ scale: pressed ? 0.9 : 1 }] })}>
           <View style={{ width: badge, height: badge, borderRadius: badge / 2, borderWidth: 2, borderStyle: 'dashed', borderColor: t.primary, backgroundColor: t.card, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
             <View style={{ opacity: 0.45 }}>
@@ -126,7 +127,7 @@ function Badge({ x, y, size, color, recipe, onPress }: { x: number; y: number; s
   useEffect(() => { Animated.spring(s, { toValue: 1, friction: 5, tension: 140, useNativeDriver: true }).start(); }, []);
   return (
     <Animated.View style={{ position: 'absolute', left: x, top: y, transform: [{ scale: s }] }}>
-      <Pressable onPress={onPress} disabled={!onPress} hitSlop={6} accessibilityLabel={recipe?.name ?? 'Masă notată'}
+      <Pressable onPress={onPress} disabled={!onPress} hitSlop={6} accessibilityLabel={tr(recipe?.name ?? 'Masă notată')}
         style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: t.card, overflow: 'hidden', backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
         {recipe ? <FoodImage recipe={recipe} size={size - 6} radius={(size - 6) / 2} /> : <Icon name="restaurant" size={size * 0.42} color="#fff" />}
       </Pressable>

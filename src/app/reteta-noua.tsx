@@ -1,8 +1,10 @@
+import { Alert } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, Image, Pressable, TextInput, View } from 'react-native';
+import { Image, Pressable, TextInput, View } from 'react-native';
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { fmtQty } from '../logic/format';
@@ -75,10 +77,10 @@ export default function RecipeEditor() {
 
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: existing ? 'Editează rețeta' : 'Rețetă nouă', headerRight: () => <Btn title="Salvează" small variant="ghost" onPress={save} /> }} />
+      <Stack.Screen options={{ title: tr(existing ? 'Editează rețeta' : 'Rețetă nouă'), headerRight: () => <Btn title="Salvează" small variant="ghost" onPress={save} /> }} />
       <Notice tone="primary" icon="calculator" text="Scrii doar ingredientele în grame. Caloriile, proteinele, fibrele, sarea, alergenii, dieta și compatibilitatea cu postul se calculează automat." />
       {!existing && <Btn title="Am primit o rețetă (lipesc linkul)" icon="link" small variant="ghost" onPress={() => router.push('/import')} />}
-      <Field label="Nume" value={name} onChangeText={setName} placeholder="ex. Tocănița bunicii" />
+      <Field label="Nume" value={name} onChangeText={setName} placeholder={tr("ex. Tocănița bunicii")} />
 
       <Section title="Imagine">
         {photo ? (
@@ -94,7 +96,7 @@ export default function RecipeEditor() {
         {!photo && <T v="small">Fă o poză când o gătești: așa o recunoști ușor în plan și în jurnal.</T>}
       </Section>
 
-      <Field label="Făcută de" value={author} onChangeText={setAuthor} placeholder="numele tău (apare când o trimiți cuiva)" />
+      <Field label="Făcută de" value={author} onChangeText={setAuthor} placeholder={tr("numele tău (apare când o trimiți cuiva)")} />
 
       <Section title="Când se mănâncă">
         <Row wrap>
@@ -150,7 +152,7 @@ export default function RecipeEditor() {
       </Section>
 
       <Section title="Pași (câte unul pe rând)">
-        <TextInput multiline value={steps} onChangeText={setSteps} placeholder={'Călește ceapa 5 minute.\nAdaugă carnea și fierbe 30 de minute.'}
+        <TextInput multiline value={steps} onChangeText={setSteps} placeholder={tr('Călește ceapa 5 minute.\nAdaugă carnea și fierbe 30 de minute.')}
           placeholderTextColor={t.muted}
           style={{ minHeight: 140, backgroundColor: t.card, borderColor: t.border, borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 15, color: t.text, textAlignVertical: 'top' }} />
         <T v="small">Scrie timpii în minute („fierbe 20 de minute”) și modul de gătit îți pune automat cronometre.</T>

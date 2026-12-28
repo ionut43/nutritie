@@ -1,6 +1,8 @@
+import { Alert } from '../../i18n/Text';
+import { tr } from '../../i18n/tr';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert } from 'react-native';
+
 import { PORTION, portionOf } from '../../logic/energy';
 import type { Member } from '../../logic/types';
 import { newMember, useStore } from '../../store/useStore';
@@ -24,7 +26,7 @@ export default function MemberScreen() {
   const own = !!existing && !existing.isMain && hasOwnPhone(existing.id);
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: existing ? (existing.isMain ? 'Profilul meu' : existing.name) : 'Membru nou', headerRight: own ? undefined : () => <Btn title="Salvează" small variant="ghost" onPress={save} /> }} />
+      <Stack.Screen options={{ title: tr(existing ? (existing.isMain ? 'Profilul meu' : existing.name) : 'Membru nou'), headerRight: own ? undefined : () => <Btn title="Salvează" small variant="ghost" onPress={save} /> }} />
       {own || m.portion ? (
         <Card style={{ gap: 4 }}>
           <T v="h3">{m.name}, {PORTION[portionOf(m)].label}</T>

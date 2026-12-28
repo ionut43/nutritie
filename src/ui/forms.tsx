@@ -1,6 +1,8 @@
+import { Text } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Modal, Pressable, Switch, Text, View } from 'react-native';
+import { FlatList, Image, Modal, Pressable, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { INGREDIENTS, ING } from '../data/ingredients';
 import { RECIPE_PHOTO } from '../data/photos';
@@ -27,7 +29,7 @@ const YEAR = new Date().getFullYear();
 export function BodyForm({ m, onChange, showName = true }: { m: Member; onChange: (m: Member) => void; showName?: boolean }) {
   return (
     <View style={{ gap: 16 }}>
-      {showName && <Field label="Cum te cheamă?" value={m.name} onChangeText={(name) => onChange({ ...m, name })} placeholder="ex. Andrei" />}
+      {showName && <Field label="Cum te cheamă?" value={m.name} onChangeText={(name) => onChange({ ...m, name })} placeholder={tr("ex. Andrei")} />}
       <View style={{ gap: 6 }}>
         <T v="small" style={{ fontWeight: '600' }}>Sex (pentru formula de calcul)</T>
         <Segmented options={[{ label: 'Bărbat', value: 'm' }, { label: 'Femeie', value: 'f' }]} value={m.sex}
@@ -340,8 +342,8 @@ function Image2({ src, dim }: { src?: number; dim?: boolean }) {
 
 /** câteva feluri cu poză: îți place / nu-ți place, ca planul să știe de la început */
 export const TASTE_SAMPLE = [
-  'sarmale', 'shaorma_pui', 'spaghete_bolognese', 'ciorba_fasole_alba', 'pui_kung_pao', 'musaca_vinete', 'salata_greceasca_pui',
-  'chili_con_carne', 'somon_teriyaki', 'ratatouille', 'pui_tandoori', 'snitel_porc', 'pad_thai', 'tocana_porc_varza_murata', 'pita_falafel', 'clatite_branza',
+  'sarmale', 'shaorma_pui', 'bolognese', 'ciorba_fasole_afumatura', 'pui_wok_legume', 'musaca_vinete', 'salata_greceasca',
+  'chili_carne', 'somon_broccoli', 'ratatouille', 'curry_pui', 'snitel_porc', 'pizza_casa', 'gulas_secuiesc', 'falafel_lipie', 'clatite_branza',
 ];
 
 export function TasteForm({ value, onChange }: { value: Record<string, 1 | -1>; onChange: (v: Record<string, 1 | -1>) => void }) {
@@ -431,7 +433,7 @@ export function EquipmentForm({ value, onChange }: { value: Equipment[]; onChang
         {all.map((e) => {
           const on = value.includes(e);
           return (
-            <Pressable key={e} onPress={() => { tick(); onChange(toggle(value, e)); }} accessibilityRole="checkbox" accessibilityLabel={EQUIPMENT_SHORT[e]} accessibilityState={{ checked: on }}
+            <Pressable key={e} onPress={() => { tick(); onChange(toggle(value, e)); }} accessibilityRole="checkbox" accessibilityLabel={tr(EQUIPMENT_SHORT[e])} accessibilityState={{ checked: on }}
               style={({ pressed }) => ({ width: '50%', alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
               <View style={{ transform: [{ scale: on ? 1 : 0.84 }], transformOrigin: 'bottom' }}><ToolArt name={e} on={on} /></View>
               <View style={{ width: '100%', height: 10, backgroundColor: on ? '#B5713A' : t.border }} />
@@ -649,7 +651,7 @@ export function IngredientPicker({ visible, onClose, onPick, exclude = [], inclu
   const [q, setQ] = useState('');
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const list = useMemo(() => INGREDIENTS
-    .filter((i) => (includeStaples || !i.staple) && !exclude.includes(i.id) && norm(i.name).includes(norm(q)))
+    .filter((i) => (includeStaples || !i.staple) && !exclude.includes(i.id) && (norm(i.name).includes(norm(q)) || norm(tr(i.name)).includes(norm(q))))
     .sort((a, b) => a.name.localeCompare(b.name, 'ro')), [q, exclude, includeStaples]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
@@ -659,7 +661,7 @@ export function IngredientPicker({ visible, onClose, onPick, exclude = [], inclu
             <T v="h2">Alege ingredient</T>
             <Btn title="Închide" variant="ghost" small onPress={onClose} />
           </Row>
-          <Field value={q} onChangeText={setQ} placeholder="Caută (ex. roșii)" icon="search" />
+          <Field value={q} onChangeText={setQ} placeholder={tr("Caută (ex. roșii)")} icon="search" />
         </View>
         <FlatList
           data={list}

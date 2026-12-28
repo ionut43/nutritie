@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/tr';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
@@ -38,7 +39,7 @@ export default function Recipes() {
   const cover = (r: Recipe) => { const real = r.ing.filter(([id]) => !ING[id]?.staple && !ING[id]?.basic); return real.length ? real.filter(([id]) => have.has(id)).length / real.length : 0; };
   const list = useMemo(() => RECIPES.filter((r) => {
     if (r.tags?.includes('garnitura')) return false;
-    if (q && !norm(r.name).includes(norm(q)) && !norm(r.en ?? '').includes(norm(q)) && !r.ing.some(([id]) => norm(id).includes(norm(q)))) return false;
+    if (q && !norm(r.name).includes(norm(q)) && !norm(r.en ?? '').includes(norm(q)) && !r.ing.some(([id]) => norm(id).includes(norm(q)) || norm(tr(ING[id]?.name ?? '')).includes(norm(q)))) return false;
     if (fitOnly && (!recipeFits(r, rs) || !hasEquipment(r, settings.equipment))) return false;
     if (cu !== 'all' && r.cuisine !== cu) return false;
     const ps = perServing(r);
@@ -79,7 +80,7 @@ export default function Recipes() {
               <T v="big">Rețete</T>
               <Btn title="A ta" icon="add" small variant="outline" onPress={() => router.push('/reteta-noua')} />
             </Row>
-            <Field value={q} onChangeText={setQ} placeholder="Caută un fel sau un ingredient" icon="search" />
+            <Field value={q} onChangeText={setQ} placeholder={tr("Caută un fel sau un ingredient")} icon="search" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 20 }}>
               {FILTERS.map(([v, l]) => (
                 <Pressable key={v} onPress={() => setF(v)} accessibilityRole="button" accessibilityState={{ selected: f === v }} style={{ minHeight: 44, justifyContent: 'center' }}>

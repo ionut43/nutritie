@@ -6,7 +6,7 @@ const NUM: Record<string, number> = { o: 1, un: 1, una: 1, doua: 2, două: 2, tr
 export function timersInStep(step: string): StepTimer[] {
   const s = step.toLowerCase();
   const out: StepTimer[] = [];
-  const re = /(\d+(?:[.,]\d+)?|o|un|una|două|doua|trei|patru|cinci|zece|cincisprezece|douăzeci|douazeci)(?:\s*[–-]\s*(\d+))?\s*(?:de\s+)?(secunde|secundă|sec|minute|minut|min|ore|oră|ora)(?![a-zăâîșț])(\s+și\s+jumătate)?/g;
+  const re = /(\d+(?:[.,]\d+)?|o|un|una|două|doua|trei|patru|cinci|zece|cincisprezece|douăzeci|douazeci)(?:\s*[–-]\s*(\d+))?\s*(?:de\s+)?(secunde|secundă|seconds|sec|minutes|minute|minut|min|hours|hour|ore|oră|ora)(?![a-zăâîșț])(\s+și\s+jumătate)?/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(s))) {
     const a = NUM[m[1]] ?? parseFloat(m[1].replace(',', '.'));

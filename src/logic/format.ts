@@ -38,6 +38,8 @@ export function fmtQty(ingId: string, g: number): string {
 export function fmtPackage(ingId: string, packages: number): string {
   const i = ING[ingId];
   if (!i) return `${packages}`;
+  // de la cântar: „600 g”; ce se ia la bucată: „3 buc (450 g)”
+  if (i.step) return i.gPerPiece && i.gPerPiece >= 30 ? fmtQty(ingId, packages * i.pkg) : fmtMass(packages * i.pkg);
   if (i.unit === 'ml') {
     const ml = i.pkg / (i.density ?? 1);
     return `${packages} × ${ml >= 1000 ? `${nf(ml / 1000, 2)} l` : `${Math.round(ml)} ml`}`;

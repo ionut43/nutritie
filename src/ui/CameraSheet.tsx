@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
@@ -49,7 +50,7 @@ export function CameraSheet({ visible, hint, onClose, onPhoto }: {
           </View>
         )}
         <View style={{ position: 'absolute', top: insets.top + 10, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="Închide camera"
+          <Pressable onPress={onClose} hitSlop={12} accessibilityLabel={tr("Închide camera")}
             style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close" color="#fff" size={24} />
           </Pressable>
@@ -58,7 +59,7 @@ export function CameraSheet({ visible, hint, onClose, onPhoto }: {
         <View style={{ position: 'absolute', bottom: insets.bottom + 28, left: 0, right: 0, alignItems: 'center', gap: 12 }}>
           {err ? <T color="#fff">{err}</T> : null}
           {perm?.granted && (
-            <Pressable onPress={shoot} disabled={!ready || busy} accessibilityLabel="Fă poza"
+            <Pressable onPress={shoot} disabled={!ready || busy} accessibilityLabel={tr("Fă poza")}
               style={({ pressed }) => ({ width: 78, height: 78, borderRadius: 39, borderWidth: 5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', opacity: ready ? 1 : 0.5, transform: [{ scale: pressed ? 0.92 : 1 }] })}>
               {busy ? <ActivityIndicator color="#fff" /> : <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: t.card }} />}
             </Pressable>

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import React, { useEffect, useState } from 'react';
 import { AppState, Platform, Pressable, View } from 'react-native';
 import { checkForUpdate, currentVersion, installUpdate, lastUpdateError, type Update } from './appUpdate';
@@ -25,7 +26,7 @@ export function UpdateBanner() {
     setPct(null);
   };
   return (
-    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel="Actualizează aplicația"
+    <Pressable onPress={go} accessibilityRole="button" accessibilityLabel={tr("Actualizează aplicația")}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, marginBottom: 14, borderRadius: 18, backgroundColor: t.primarySoft }}>
       <Icon name="arrow-down-circle" color={t.primary} size={26} />
       <View style={{ flex: 1, gap: 4 }}>

@@ -50,7 +50,7 @@ ids, T, I = [], [], []
 for r in data['recipes']:
     ids.append(r['id'])
     T.append(text(f"a photo of {r['en']}, a type of food"))
-    I.append(image(os.path.join(ROOT, 'assets', 'food', 'r', r['id'] + ('.webp' if os.path.exists(os.path.join(ROOT, 'assets', 'food', 'r', r['id'] + '.webp')) else '.jpg'))) if r.get('img') else np.zeros(512, np.float32))
+    I.append(image(os.path.join(ROOT, 'assets', 'food', 'r', r['id'] + '.jpg')))
 # alimentele simple (un fruct, jeleuri, o cafea): media mai multor formulări, ca să nu depindă de un singur cuvânt
 for g in data['generic']:
     ids.append(g['id'])
@@ -71,4 +71,4 @@ si, di = q8(I)
 out = {'model': 'Xenova/clip-vit-base-patch32', 'dim': 512, 'ids': ids,
        'text': {'scale': st, 'data': dt}, 'image': {'scale': si, 'data': di}}
 json.dump(out, open(os.path.join(ROOT, 'src', 'data', 'vision_embeddings.json'), 'w'))
-print(len(ids), 'etichete;', sum(1 for r in data['recipes'] if r.get('img')), 'cu poză')
+print(len(ids), 'etichete;', len(data['recipes']), 'cu poză')

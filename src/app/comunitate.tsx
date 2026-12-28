@@ -1,6 +1,8 @@
+import { Alert } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { Stack, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { MOMENT_LABEL, type Moment } from '../logic/recipeShare';
 import { friendly } from '../sync/family';
 import { importParam, listPublic, myUserId, type PublicRecipe, reportRecipe } from '../sync/publicRecipes';
@@ -35,9 +37,9 @@ export default function Comunitate() {
 
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Rețete de la alții' }} />
+      <Stack.Screen options={{ title: tr('Rețete de la alții') }} />
       <T v="small">Rețete scrise de oamenii care folosesc aplicația. Le vezi, le pui la rețetele tale și intră în plan ca oricare alta. Pe ale tale le publici din rețetă, cu „Publică pentru toți”.</T>
-      <Field label="Caută" value={q} onChangeText={setQ} placeholder="ex. ciorbă, clătite, pui" icon="search" />
+      <Field label="Caută" value={q} onChangeText={setQ} placeholder={tr("ex. ciorbă, clătite, pui")} icon="search" />
       <Row wrap gap={8}>
         {MOMENTS.map((m) => <Chip key={m} label={MOMENT_LABEL[m]} selected={moment === m} onPress={() => setMoment(moment === m ? undefined : m)} />)}
       </Row>

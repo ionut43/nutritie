@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { tr } from '../i18n/tr';
 import { expirySchedule } from '../logic/expiry';
 import type { PantryItem } from '../logic/types';
 
@@ -12,8 +13,8 @@ export function setupNotifications() {
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
   });
   if (Platform.OS === 'android') {
-    Notifications.setNotificationChannelAsync('expirare', { name: 'Alimente care expiră', importance: Notifications.AndroidImportance.DEFAULT }).catch(() => {});
-    Notifications.setNotificationChannelAsync('gatit', { name: 'Cronometre de gătit', importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 400, 200, 400] }).catch(() => {});
+    Notifications.setNotificationChannelAsync('expirare', { name: tr('Alimente care expiră'), importance: Notifications.AndroidImportance.DEFAULT }).catch(() => {});
+    Notifications.setNotificationChannelAsync('gatit', { name: tr('Cronometre de gătit'), importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 400, 200, 400] }).catch(() => {});
   }
 }
 
@@ -41,7 +42,7 @@ export async function rescheduleExpiry(pantry: PantryItem[], enabled: boolean) {
     if (!perm.granted && perm.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) return;
     for (const n of expirySchedule(pantry)) {
       await Notifications.scheduleNotificationAsync({
-        content: { title: n.title, body: n.body, data: { kind: 'expiry', url: '/lista?tab=camara' } },
+        content: { title: tr(n.title), body: tr(n.body), data: { kind: 'expiry', url: '/lista?tab=camara' } },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId: 'expirare' },
       });
     }
@@ -56,7 +57,7 @@ export async function scheduleTimer(seconds: number, body: string): Promise<stri
   try {
     if (!(await ensurePermission())) return undefined;
     return await Notifications.scheduleNotificationAsync({
-      content: { title: '⏰ Gata!', body, data: { kind: 'timer' }, sound: true },
+      content: { title: tr('⏰ Gata!'), body: tr(body), data: { kind: 'timer' }, sound: true },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.max(1, Math.round(seconds)), channelId: 'gatit' },
     });
   } catch {

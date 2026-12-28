@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -141,7 +142,7 @@ export default function AddFood() {
             </View>
           ) : (
             <View style={{ gap: 12 }}>
-              <Field value={q} onChangeText={setQ} placeholder="ex. o shaorma mare și un ayran" icon="create-outline" autoFocus={!planMeals.length} />
+              <Field value={q} onChangeText={setQ} placeholder={tr("ex. o shaorma mare și un ayran")} icon="create-outline" autoFocus={!planMeals.length} />
 
               {parsed.length > 0 && (
                 <Card style={{ gap: 8 }}>
@@ -299,7 +300,7 @@ function QuickKcal({ visible, onClose, onAdd }: { visible: boolean; onClose: () 
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
         <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 14, paddingBottom: 34 }}>
           <T v="h2">Doar calorii</T>
-          <Field value={label} onChangeText={setLabel} placeholder="Ce ai mâncat (ex. covrig)" />
+          <Field value={label} onChangeText={setLabel} placeholder={tr("Ce ai mâncat (ex. covrig)")} />
           <NumberField label="Calorii" value={kcal} onChange={setKcal} step={25} min={0} max={5000} suffix="kcal" />
           <NumberField label="Proteine (dacă știi)" value={p} onChange={setP} step={1} min={0} max={300} suffix="g" />
           <Btn title="Adaugă" icon="add" disabled={kcal <= 0} onPress={() => { onAdd(label.trim() || 'Altceva', kcal, p); setLabel(''); }} />

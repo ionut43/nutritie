@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { Stack } from 'expo-router';
 import React from 'react';
 import { learnedCount, STORE } from '../logic/stores';
@@ -12,7 +13,7 @@ export default function Stores() {
   const known = (settings.stores ?? []).filter((s) => learnedCount(s, storePrices) > 0);
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Magazinele tale' }} />
+      <Stack.Screen options={{ title: tr('Magazinele tale') }} />
       <StoresForm s={settings} onChange={updateSettings} />
       <Section title="Prețuri de azi" sub="Din Monitorul Prețurilor: magazinele raportează zilnic prețurile la Consiliul Concurenței.">
         <LivePricesCard />

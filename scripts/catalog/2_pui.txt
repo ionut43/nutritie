@@ -1,0 +1,257 @@
+pui_cuptor_cartofi|ll_pulpe_de_pui_cu_cartofi_la_cuptor,ll_pulpe_de_pui_la_cuptor_cu_rosii_si_carto|P|ro|4|70|c|2|
+Pulpe de pui cu cartofi la cuptor|Roast chicken legs with potatoes
+pui_pulpe_os:1000 cartofi:1000 ceapa:150 usturoi:15 ulei:25 boia:5 cimbru:2 sare:6 piper:1
+Încinge cuptorul la 200°C. / Taie cartofii sferturi și ceapa felii și amestecă-le în tavă cu jumătate din ulei, sare și cimbru. / Freacă pulpele cu restul de ulei, usturoi pisat, boia, sare și piper și așază-le peste cartofi. / Coace 55 de minute; întoarce cartofii la jumătatea timpului.
+Heat the oven to 200°C. / Cut the potatoes into wedges and slice the onion; toss them in a tray with half the oil, salt and thyme. / Rub the chicken legs with the rest of the oil, crushed garlic, paprika, salt and pepper and place on the potatoes. / Roast for 55 minutes, turning the potatoes halfway.
+
+pui_intreg_cuptor|pui_intreg_cuptor,ll_pui_fript_la_perfectie_metoda_cuptorului|P|ro|5|100|c|3|
+Pui întreg la cuptor cu legume|Whole roast chicken with vegetables
+pui_intreg:1600 cartofi:900 morcov:300 ceapa:200 unt:40 lamaie:40 usturoi:15 rozmarin:2 sare:8 piper:1
+Încinge cuptorul la 200°C și șterge puiul bine cu șervețele. / Unge-l cu untul moale amestecat cu usturoi, rozmarin, sare și piper, inclusiv sub piele; pune lămâia înăuntru. / Întinde legumele tăiate mare în tavă și așază puiul deasupra. / Coace 80 de minute, stropind de două ori cu sucul din tavă; lasă-l 10 minute înainte să-l tai.
+Heat the oven to 200°C and pat the chicken dry. / Rub it, also under the skin, with the soft butter mixed with garlic, rosemary, salt and pepper; put the lemon inside. / Spread the chunky vegetables in a tray and set the chicken on top. / Roast for 80 minutes, basting twice with the juices; rest for 10 minutes before carving.
+
+pui_vin_usturoi|ll_pulpe_de_pui_la_cuptor_cu_vin_si_usturoi|P|ro|4|70|c|3|
+Pulpe de pui la cuptor cu vin și usturoi|Chicken legs baked with wine and garlic
+pui_pulpe_os:1100 usturoi:30 vin_alb:200 ulei:20 cimbru:2 patrunjel:10 sare:6 piper:1
+Condimentează pulpele cu sare, piper și cimbru și rumenește-le în ulei, 4 minute pe fiecare parte. / Mută-le în tavă cu usturoiul feliat, vinul și 100 ml de apă. / Acoperă tava și coace 30 de minute la 190°C. / Descoperă și mai lasă 20 de minute, până se rumenește pielea; pătrunjel la final.
+Season the legs with salt, pepper and thyme and brown them in the oil, 4 minutes per side. / Move to a tray with the sliced garlic, wine and 100 ml of water. / Cover and bake for 30 minutes at 190°C. / Uncover and bake 20 minutes more until the skin is golden; finish with parsley.
+
+pui_iaurt|ll_pulpe_de_pui_marinate_in_iaurt_la_cuptor|P|ro|4|60|ca|3|
+Pulpe de pui marinate în iaurt|Yogurt-marinated chicken legs
+pui_pulpe_os:1100 iaurt:200 usturoi:15 lamaie:30 boia:5 curry:3 ulei:15 sare:6
+Amestecă iaurtul cu usturoi pisat, suc de lămâie, boia, curry, ulei și sare. / Unge pulpele și lasă-le la rece măcar o oră, ideal peste noapte. / Scutură marinada în plus și așază-le pe o tavă cu grătar. / Coace 45 de minute la 200°C, până se rumenesc.
+Mix the yogurt with crushed garlic, lemon juice, paprika, curry powder, oil and salt. / Coat the legs and chill for at least an hour, ideally overnight. / Shake off the excess marinade and set them on a rack over a tray. / Bake for 45 minutes at 200°C, until well browned.
+
+pui_miere_legume|ll_pui_marinat_in_suc_de_mere_cu_legume_rad,pui_miere_balsamic|P|eu|4|65|c|2|
+Pui la cuptor cu miere și legume rădăcinoase|Honey chicken with root vegetables
+pui_pulpe_os:900 cartofi:500 morcov:300 pastarnac:200 mar:180 ceapa:150 miere:25 mustar:20 ulei:20 cimbru:2 sare:6
+Amestecă mierea cu muștarul, jumătate din ulei, cimbrul și sarea și unge pulpele. / Taie legumele și mărul bucăți și amestecă-le în tavă cu restul de ulei. / Pune puiul deasupra și coace 50 de minute la 200°C. / Unge puiul cu sucul din tavă în ultimele 10 minute.
+Mix the honey with the mustard, half the oil, thyme and salt and coat the chicken legs. / Cut the vegetables and apple into chunks and toss in a tray with the rest of the oil. / Place the chicken on top and roast for 50 minutes at 200°C. / Brush the chicken with the tray juices for the last 10 minutes.
+
+pui_40_usturoi|ll_pui_cu_40_de_catei_de_usturoi|P|fr|4|80|c|3|
+Pui cu mult usturoi copt|Chicken with roasted garlic cloves
+pui_pulpe_os:1100 usturoi:100 vin_alb:150 unt:20 ulei:15 cimbru:2 foi_dafin:1 sare:6 piper:1
+Rumenește puiul sărat și piperat în ulei și unt, pe toate părțile. / Pune-l într-un vas cu capac, cu cățeii de usturoi necurățați, vinul, cimbrul și dafinul. / Coace acoperit o oră la 180°C. / Stoarce câțiva căței copți în sos, amestecă și toarnă-l peste pui.
+Brown the seasoned chicken in the oil and butter on all sides. / Place in a lidded dish with the unpeeled garlic cloves, wine, thyme and bay leaf. / Bake covered for an hour at 180°C. / Squeeze a few soft cloves into the sauce, stir and pour it over the chicken.
+
+pui_punga|ll_pui_la_cuptor_in_punga_de_hartie_reteta|P|ro|4|75|c|3|
+Pui la cuptor în pungă, cu morcovi și cartofi|Chicken roasted in a bag with carrots and potatoes
+pui_pulpe_os:1000 cartofi:700 morcov:250 ceapa:150 usturoi:12 ulei:20 boia:5 cimbru:2 sare:6
+Condimentează puiul cu ulei, boia, cimbru, usturoi pisat și sare. / Pune cartofii și legumele bucăți în punga de copt, apoi puiul, și leagă punga. / Înțeap-o de două ori sus și coace o oră la 190°C. / Taie punga și mai lasă 10 minute, ca să se rumenească.
+Season the chicken with oil, paprika, thyme, crushed garlic and salt. / Put the chunky potatoes and vegetables into a roasting bag, then the chicken, and tie it. / Pierce the top twice and bake for an hour at 190°C. / Cut the bag open and give it 10 minutes more to brown.
+
+aripioare_cuptor|ll_aripioare_de_pui_la_cuptor_crocante_si_p,ll_aripioare_la_friteuza_cu_aer_cald_gustoa|P|us|3|45|ca|2|o
+Aripioare crocante la cuptor sau air fryer|Crispy chicken wings (oven or air fryer)
+aripioare:1000 praf_copt:8 usturoi:10 boia:5 boia_iute:1 ulei:10 iaurt_grec:150 marar:5 sare:6
+Usucă foarte bine aripioarele cu șervețele. / Amestecă-le cu praf de copt, boia, boia iute, sare și ulei. / Coace-le într-un singur strat 40 de minute la 210°C (sau 24 de minute la 200°C în air fryer), întorcându-le o dată. / Servește cu iaurt amestecat cu usturoi și mărar.
+Pat the wings very dry. / Toss with the baking powder, both paprikas, salt and oil. / Bake in a single layer for 40 minutes at 210°C (or 24 minutes at 200°C in an air fryer), turning once. / Serve with yogurt mixed with garlic and dill.
+
+aripioare_gratar|ll_aripioare_de_pui_la_gratar|P|ro|3|40|g|2|o
+Aripioare marinate la grătar|Marinated grilled chicken wings
+aripioare:1000 usturoi:15 miere:15 mustar:15 sos_soia:20 ulei:15 boia:5 piper:1
+Fă o marinadă din usturoi pisat, miere, muștar, sos de soia, ulei, boia și piper. / Ține aripioarele în ea măcar 30 de minute. / Frige-le pe grătar la foc mediu 20–25 de minute, întorcându-le des, ca să nu se ardă mierea. / Unge-le o dată cu restul de marinadă la mijlocul fripturii, nu la final.
+Make a marinade of crushed garlic, honey, mustard, soy sauce, oil, paprika and pepper. / Leave the wings in it for at least 30 minutes. / Grill over medium heat for 20–25 minutes, turning often so the honey doesn't burn. / Brush with the leftover marinade halfway through, not at the end.
+
+pui_crocant|ll_pulpe_si_aripioare_de_pui_in_crusta_croc,pui_crocant_kfc|P|us|4|50|p|1|o
+Pui în crustă crocantă|Crispy fried chicken
+pui_pulpe:800 kefir:300 faina:180 amidon:40 boia:8 usturoi:10 oregano:2 boia_iute:1 ulei:60 sare:7 piper:2
+Ține bucățile de pui 30 de minute în kefir cu usturoi pisat și jumătate din sare. / Amestecă făina cu amidonul, condimentele și restul de sare. / Tăvălește puiul prin făină, apasă bine, trece-l iar prin kefir și din nou prin făină. / Prăjește la foc mediu 6–7 minute pe fiecare parte și scurge pe un grătar.
+Soak the chicken pieces for 30 minutes in the kefir with crushed garlic and half the salt. / Mix the flour with the cornstarch, spices and remaining salt. / Press the chicken firmly into the flour, dip back into the kefir and coat with flour again. / Fry over medium heat for 6–7 minutes per side and drain on a rack.
+
+crispy_pui|ll_crispy_de_pui_la_air_fryer_reteta_video,er_degetele_de_pui_crocante_in_air_fryer|P|us|3|35|ca|1|o
+Crispy de pui la air fryer sau cuptor|Crispy chicken strips (air fryer or oven)
+pui_piept:500 pesmet:80 parmezan:25 oua:100 faina:30 boia:3 ulei:15 sare:4 piper:1
+Taie pieptul fâșii groase de un deget și sărează-le. / Pregătește trei farfurii: făină, ou bătut, pesmet cu parmezan și boia. / Trece fâșiile pe rând prin toate și stropește-le cu ulei. / Gătește 12 minute la 200°C în air fryer sau 20 de minute la cuptor, întorcându-le o dată.
+Cut the breast into finger-thick strips and salt them. / Set out three plates: flour, beaten egg, and breadcrumbs with parmesan and paprika. / Coat the strips in each and drizzle with oil. / Cook for 12 minutes at 200°C in an air fryer or 20 minutes in the oven, turning once.
+
+nuggets_pui|ll_pernute_din_piept_de_pui_chicken_nuggets|P|us|3|35|pa|1|ok
+Nuggets de pui de casă|Homemade chicken nuggets
+pui_piept:500 pesmet:90 oua:50 faina:30 lapte:30 boia:3 ulei:30 sare:4 piper:1
+Taie pieptul cuburi de 3 cm și condimentează-l. / Dă bucățile prin făină, prin ou bătut cu lapte, apoi prin pesmet cu boia. / Prăjește în ulei 3 minute pe fiecare parte sau 10 minute la 200°C în air fryer. / Verifică o bucată: carnea trebuie să fie albă până la mijloc.
+Cut the breast into 3 cm cubes and season. / Coat in flour, then egg beaten with milk, then breadcrumbs with paprika. / Fry in the oil for 3 minutes per side, or air-fry for 10 minutes at 200°C. / Check one piece: the meat should be white all the way through.
+
+snitel_pui|ll_snitel_din_piept_de_pui_in_pesmet_reteta|P|ro|3|35|p|1|
+Șnițel de pui cu salată|Chicken schnitzel with salad
+pui_piept:500 pesmet:80 oua:100 faina:40 ulei:40 salata:150 lamaie:30 sare:5 piper:1
+Taie pieptul în felii subțiri și bate-le ușor, apoi pune sare și piper. / Trece-le prin făină, ou bătut și pesmet. / Prăjește-le în ulei încins 3 minute pe fiecare parte și scurge-le pe hârtie. / Servește cu salată verde și lămâie.
+Slice the breast thinly, pound lightly and season with salt and pepper. / Coat in flour, beaten egg and breadcrumbs. / Fry in hot oil for 3 minutes per side and drain on paper. / Serve with green salad and lemon.
+
+cordon_bleu|ll_piept_de_pui_cordon_bleu|P|fr|3|45|p,ca|1|o
+Cordon bleu de pui|Chicken cordon bleu
+pui_piept:500 sunca:90 cascaval:90 pesmet:70 oua:50 faina:30 ulei:25 sare:3 piper:1
+Taie pieptul în 3 bucăți, crestează-le ca pe un buzunar și bate-le ușor. / Umple-le cu șuncă și cașcaval și prinde marginea cu o scobitoare. / Trece-le prin făină, ou și pesmet și rumenește-le 2 minute pe fiecare parte. / Termină-le la cuptor, 15 minute la 190°C.
+Cut the breast into 3 pieces, slit each into a pocket and pound lightly. / Fill with ham and cheese and close with a toothpick. / Coat in flour, egg and breadcrumbs and brown for 2 minutes per side. / Finish in the oven for 15 minutes at 190°C.
+
+pui_feta_spanac|ll_piept_de_pui_umplut_cu_feta_si_spanac_re|P|gr|3|45|p,ca|2|o
+Piept de pui umplut cu spanac și feta|Chicken breast stuffed with spinach and feta
+pui_piept:550 spanac:200 feta:100 usturoi:8 ulei_masline:15 oregano:1 sare:2 piper:1
+Dezgheață spanacul, stoarce-l bine și călește-l un minut cu usturoiul; amestecă-l cu feta. / Crestează pieptul ca pe un buzunar, umple-l și închide-l cu scobitori. / Rumenește-l în ulei 3 minute pe fiecare parte, cu oregano și piper. / Coace 18 minute la 190°C și lasă-l 5 minute înainte să-l tai.
+Thaw the spinach, squeeze it dry and fry it with the garlic for a minute; mix with the feta. / Slit the breasts into pockets, fill them and close with toothpicks. / Brown in the oil for 3 minutes per side with oregano and pepper. / Bake for 18 minutes at 190°C and rest 5 minutes before slicing.
+
+rulouri_pui_fasole|ll_rulouri_din_piept_de_pui_la_airfryer_cu|P|eu|3|40|ca|2|
+Rulouri de pui cu fasole verde|Chicken rolls with green beans
+pui_piept:500 fasole_verde:300 costita:80 usturoi:8 ulei:10 boia:2 sare:3 piper:1
+Opărește fasolea 3 minute și scurge-o. / Taie pieptul felii late, bate-le subțire și unge-le cu usturoi, boia, sare și piper. / Pune câteva păstăi pe fiecare, rulează și înfășoară cu bacon. / Coace 22 de minute la 200°C (16 minute la air fryer) și servește cu restul de fasole.
+Blanch the beans for 3 minutes and drain. / Slice the breast wide, pound thin and rub with garlic, paprika, salt and pepper. / Put a few beans on each, roll up and wrap with bacon. / Bake for 22 minutes at 200°C (16 minutes in an air fryer) and serve with the remaining beans.
+
+pui_ciuperci_smantana|ll_piept_de_pui_cu_ciuperci_si_smantana_ret|P|ro|4|35|p|2|
+Pui cu ciuperci și smântână, cu orez|Chicken with mushrooms and sour cream, with rice
+pui_piept:500 ciuperci:400 ceapa:120 smantana:200 orez:240 usturoi:8 ulei:15 patrunjel:10 sare:5 piper:1
+Pune orezul la fiert în 480 ml de apă cu sare, acoperit, 15 minute. / Rumenește puiul cuburi în ulei și scoate-l. / Călește ceapa și ciupercile în aceeași tigaie până scade apa, apoi pune usturoiul. / Adaugă smântâna și puiul, lasă 3 minute la foc mic și presară pătrunjel.
+Cook the rice, covered, in 480 ml of salted water for 15 minutes. / Brown the diced chicken in the oil and set aside. / Fry the onion and mushrooms in the same pan until dry, then add the garlic. / Stir in the sour cream and chicken, simmer for 3 minutes and scatter with parsley.
+
+ciulama_pui|ll_ciulama_de_pui_cu_ciuperci_si_smantana|P|ro|4|50|p|2|
+Ciulama de pui cu ciuperci și mămăligă|Chicken and mushroom white stew with polenta
+pui_pulpe:500 ciuperci:400 ceapa:120 faina:30 lapte:300 smantana:100 unt:25 malai:240 patrunjel:10 sare:6 piper:1
+Fierbe puiul în 600 ml de apă cu sare, 20 de minute; păstrează zeama și taie carnea. / Călește ceapa și ciupercile în unt, presară făina și amestecă un minut. / Toarnă laptele și 300 ml de zeamă, bătând cu telul, și fierbe până se îngroașă. / Pune carnea și smântâna și mai lasă 5 minute. / Între timp fă o mămăligă moale din mălai și 1 litru de apă cu sare.
+Simmer the chicken in 600 ml of salted water for 20 minutes; keep the broth and cut up the meat. / Fry the onion and mushrooms in the butter, sprinkle in the flour and stir for a minute. / Whisk in the milk and 300 ml of the broth and cook until thick. / Add the meat and sour cream and simmer for 5 minutes. / Meanwhile make a soft polenta from the cornmeal and 1 litre of salted water.
+
+fricassee_pui|ll_fricassee_de_pui_cu_ciuperci_reteta_vide|P|fr|4|50|p|2|o
+Fricassée de pui cu ciuperci|Chicken fricassee with mushrooms
+pui_pulpe:600 ciuperci:350 morcov:150 ceapa:120 vin_alb:100 frisca:150 faina:20 unt:25 cimbru:1 sare:5 piper:1
+Rumenește ușor puiul bucăți în unt și scoate-l. / Călește ceapa, morcovul și ciupercile 8 minute, apoi presară făina. / Stinge cu vin, adaugă 300 ml de apă, cimbrul și puiul și fierbe acoperit 20 de minute. / Amestecă smântâna lichidă și mai lasă 3 minute.
+Lightly brown the chicken pieces in the butter and set aside. / Cook the onion, carrot and mushrooms for 8 minutes, then sprinkle in the flour. / Add the wine, 300 ml of water, thyme and chicken and simmer covered for 20 minutes. / Stir in the cream and cook 3 minutes more.
+
+papricas_pui|ll_papricas_de_pui_cu_smantana,er_papricas_de_pui_cu_galuscute_de_faina|P|ro|4|55|p|3|f
+Papricaș de pui cu găluște|Chicken paprikash with dumplings
+pui_pulpe:600 ceapa:250 ardei:200 smantana:180 faina:200 oua:100 boia:12 ulei:20 usturoi:8 sare:6
+Călește ceapa în ulei 8 minute; ia oala de pe foc și pune boiaua, apoi puiul și ardeiul cuburi. / Adaugă 300 ml de apă și sare și fierbe acoperit 25 de minute. / Bate ouăle cu făina, sare și 80 ml de apă; pune aluatul cu lingurița în apă clocotită și scoate găluștele când se ridică. / Amestecă smântâna și usturoiul în sos, apoi găluștele.
+Cook the onion in the oil for 8 minutes; off the heat add the paprika, then the chicken and diced pepper. / Add 300 ml of water and salt and simmer covered for 25 minutes. / Beat the eggs with the flour, salt and 80 ml of water; drop teaspoons into boiling water and lift the dumplings out when they float. / Stir the sour cream and garlic into the sauce, then add the dumplings.
+
+tocanita_pui_ceapa|ll_tocanita_de_pui_cu_ceapa_reteta_simpla_t|P|ro|4|60|p|3|f
+Tocăniță de pui cu ceapă și mămăligă|Chicken and onion stew with polenta
+pui_pulpe_os:900 ceapa:500 rosii_pasate:200 malai:240 boia:6 usturoi:10 ulei:20 cimbru:1 sare:7
+Rumenește pulpele în ulei și scoate-le. / Pune ceapa tăiată solzi și călește-o încet 15 minute, până se îndulcește. / Adaugă boiaua, roșiile, cimbrul, puiul și un pahar de apă și fierbe acoperit 35 de minute. / Usturoi la final; servește cu mămăligă din mălai și 1 litru de apă cu sare.
+Brown the legs in the oil and set aside. / Add the sliced onion and cook slowly for 15 minutes until sweet. / Add the paprika, tomatoes, thyme, chicken and a glass of water and simmer covered for 35 minutes. / Add garlic at the end; serve with polenta made from the cornmeal and 1 litre of salted water.
+
+ostropel_pui|ll_ostropel_de_pui|P|ro|4|50|p|3|f
+Ostropel de pui cu mămăligă|Garlic and tomato chicken with polenta
+pui_pulpe_os:900 rosii_pasate:400 usturoi:30 faina:15 malai:240 ulei:20 otet:10 zahar:4 patrunjel:10 sare:7
+Rumenește puiul în ulei pe toate părțile și scoate-l. / Amestecă făina în grăsimea rămasă, apoi pune roșiile, zahărul și 200 ml de apă. / Adaugă puiul și fierbe la foc mic 30 de minute. / Pune usturoiul feliat și oțetul în ultimele 5 minute; servește cu mămăligă și pătrunjel.
+Brown the chicken in the oil on all sides and set aside. / Stir the flour into the remaining fat, then add the tomatoes, sugar and 200 ml of water. / Return the chicken and simmer for 30 minutes. / Add the sliced garlic and vinegar for the last 5 minutes; serve with polenta and parsley.
+
+pui_ardei_copti|ll_pui_cu_sos_de_ardei_copti_reteta_video_s|P|eu|4|45|p,b|3|f
+Pui cu sos de ardei copți și orez|Chicken in roasted pepper sauce with rice
+pui_piept:550 ardei:600 orez:240 frisca:100 ceapa:120 usturoi:8 ulei:20 boia:4 sare:5
+Coace ardeii pe plită sau la cuptor până se înnegresc, curăță-i și pasează-i. / Rumenește puiul cuburi în ulei și scoate-l. / Călește ceapa și usturoiul, adaugă boiaua, piureul de ardei și smântâna lichidă și fierbe 6 minute. / Pune puiul înapoi pentru 5 minute și servește cu orez fiert în 480 ml de apă.
+Char the peppers on the hob or in the oven, peel and blend them. / Brown the diced chicken in the oil and set aside. / Soften the onion and garlic, add the paprika, pepper purée and cream and cook for 6 minutes. / Return the chicken for 5 minutes and serve with the rice cooked in 480 ml of water.
+
+pui_orzo|er_pui_cu_paste_orzo|P|gr|4|40|p|2|o
+Pui cu paste și roșii la tigaie|One-pan chicken with orzo pasta and tomatoes
+pui_piept:500 paste:280 rosii_pasate:300 spanac:150 parmezan:30 ceapa:120 usturoi:8 ulei_masline:20 oregano:1 sare:4
+Rumenește puiul felii în ulei și scoate-l. / Călește ceapa și usturoiul, adaugă pastele mici (orzo) și amestecă un minut. / Pune roșiile, oregano și 600 ml de apă și fierbe 10 minute, amestecând des. / Adaugă spanacul și puiul, lasă 3 minute și presară parmezan.
+Brown the sliced chicken in the oil and set aside. / Soften the onion and garlic, add the small pasta (orzo) and stir for a minute. / Add the tomatoes, oregano and 600 ml of water and cook for 10 minutes, stirring often. / Add the spinach and chicken, cook 3 minutes and top with parmesan.
+
+pui_teriyaki|pui_teriyaki_orez|P|as|3|30|p|2|o
+Pui teriyaki cu orez și broccoli|Teriyaki chicken with rice and broccoli
+pui_pulpe:450 orez:210 broccoli:300 sos_soia:45 miere:25 ghimbir:6 usturoi:8 amidon:6 ulei:12 susan:8
+Fierbe orezul acoperit în 420 ml de apă, 15 minute. / Amestecă sosul de soia cu mierea, ghimbirul, usturoiul, amidonul și 80 ml de apă. / Rumenește puiul bucăți în ulei 8 minute, toarnă sosul și fierbe-l până lucește. / Opărește broccoli 3 minute și servește totul cu susan.
+Cook the rice, covered, in 420 ml of water for 15 minutes. / Mix the soy sauce with the honey, ginger, garlic, cornstarch and 80 ml of water. / Brown the chicken pieces in the oil for 8 minutes, add the sauce and cook until glossy. / Blanch the broccoli for 3 minutes and serve everything with sesame.
+
+pui_dulce_acrisor|pui_dulce_acrisor|P|as|3|35|p|2|o
+Pui dulce-acrișor cu ananas și orez|Sweet and sour chicken with pineapple and rice
+pui_piept:400 ananas:200 ardei:200 ceapa:100 orez:210 ketchup:60 sos_soia:20 otet:15 zahar:15 amidon:15 ulei:20 sare:2
+Fierbe orezul în 420 ml de apă cu sare. / Dă puiul cuburi prin amidon și rumenește-l în ulei; scoate-l. / Trage la foc iute ceapa și ardeiul, 3 minute. / Pune ketchupul, soia, oțetul, zahărul, ananasul și puțin suc din conservă; fierbe 3 minute și amestecă puiul.
+Cook the rice in 420 ml of salted water. / Toss the cubed chicken in cornstarch, brown in the oil and set aside. / Stir-fry the onion and pepper over high heat for 3 minutes. / Add the ketchup, soy sauce, vinegar, sugar, pineapple and a little of its juice; cook for 3 minutes and stir in the chicken.
+
+pui_wok_legume|er_pui_chinezesc_cu_ardei_si_ciuperci,st_taitei_pui_legume|P|as|3|25|p|2|o
+Tăiței cu pui și legume la tigaie|Chicken and vegetable stir-fried noodles
+pui_piept:350 taitei:200 ardei:150 morcov:120 varza:150 ceapa_verde:30 sos_soia:40 ghimbir:5 usturoi:8 ulei:20
+Fierbe tăițeii cu un minut mai puțin decât scrie pe pachet. / Rumenește puiul fâșii pe foc iute, 5 minute. / Adaugă morcovul, ardeiul și varza tăiate fin și trage-le 4 minute, să rămână crocante. / Pune usturoiul, ghimbirul, soia și tăițeii, amestecă un minut și presară ceapă verde.
+Cook the noodles one minute less than the packet says. / Stir-fry the chicken strips over high heat for 5 minutes. / Add the thinly sliced carrot, pepper and cabbage and cook 4 minutes, keeping them crisp. / Add the garlic, ginger, soy sauce and noodles, toss for a minute and scatter with spring onion.
+
+curry_pui|curry_pui_cartofi,er_curry_de_pui_cu_unt|P|in|4|45|p|3|of
+Curry de pui cu orez|Chicken curry with rice
+pui_pulpe:550 orez:240 rosii_pasate:300 lapte_cocos:200 ceapa:150 usturoi:12 ghimbir:8 curry:10 garam_masala:3 ulei:20 sare:5
+Călește ceapa în ulei 8 minute, apoi pune usturoiul, ghimbirul și condimentele, un minut. / Adaugă puiul bucăți și rumenește-l ușor. / Pune roșiile și laptele de cocos și fierbe 20 de minute. / Servește cu orez fiert în 480 ml de apă cu sare.
+Cook the onion in the oil for 8 minutes, then add the garlic, ginger and spices for a minute. / Add the chicken pieces and brown lightly. / Add the tomatoes and coconut milk and simmer for 20 minutes. / Serve with the rice cooked in 480 ml of salted water.
+
+shaorma_pui|shaorma_pui|P|or|3|35|p|1|o
+Shaorma de pui de casă|Homemade chicken shawarma
+pui_pulpe:400 tortilla:186 cartofi:350 varza:150 castraveti_murati:80 rosii:120 iaurt_grec:120 maioneza:20 usturoi:10 boia:4 chimen:2 ulei:25 sare:4
+Amestecă puiul fâșii cu boia, chimen, jumătate din usturoi, sare și puțin ulei. / Coace sau prăjește cartofii tăiați bețe. / Rumenește puiul pe foc iute 8 minute. / Fă sosul din iaurt, maioneză și restul de usturoi. / Umple lipiile cu pui, varză, roșii, murături, cartofi și sos și rumenește-le un minut în tigaie.
+Toss the chicken strips with paprika, cumin, half the garlic, salt and a little oil. / Bake or fry the potato sticks. / Brown the chicken over high heat for 8 minutes. / Make the sauce from the yogurt, mayonnaise and remaining garlic. / Fill the wraps with chicken, cabbage, tomato, pickles, fries and sauce and toast them for a minute in the pan.
+
+frigarui_pui|ll_souvlaki_de_pui_cu_legume|P|gr|3|35|g|1|o
+Frigărui de pui cu legume și lipie|Chicken and vegetable skewers with flatbread
+pui_piept:500 ardei:200 ceapa:120 dovlecei:200 pita:180 iaurt_grec:150 castraveti:100 usturoi:6 lamaie:30 ulei_masline:20 oregano:2 sare:4
+Marinează puiul cuburi în ulei, lămâie, oregano și sare, 20 de minute. / Înșiră-l pe bețe alternativ cu legumele. / Frige pe grătar sau tigaie grill 12–14 minute, întorcând. / Servește cu lipie caldă și iaurt cu castravete ras și usturoi.
+Marinate the diced chicken in oil, lemon, oregano and salt for 20 minutes. / Thread onto skewers, alternating with the vegetables. / Grill for 12–14 minutes, turning. / Serve with warm flatbread and yogurt with grated cucumber and garlic.
+
+salata_pui_telina|ll_salata_de_pui_cu_telina_si_mar_reteta_vi|P|us|2|25|p|2|o
+Salată de pui cu țelină și măr|Chicken salad with celery and apple
+pui_piept:300 telina:150 mar:180 iaurt_grec:120 maioneza:30 nuci:30 lamaie:20 paine_integrala:100 sare:3 piper:1
+Fierbe pieptul 18 minute în apă cu sare și lasă-l să se răcească în zeamă. / Taie țelina și mărul bețișoare și stropește-le cu lămâie. / Amestecă iaurtul cu maioneza, sare și piper. / Pune totul la un loc, cu nuci pisate, și servește cu pâine integrală.
+Poach the breast for 18 minutes in salted water and let it cool in the broth. / Cut the celery and apple into matchsticks and sprinkle with lemon. / Mix the yogurt with the mayonnaise, salt and pepper. / Combine everything with chopped walnuts and serve with wholegrain bread.
+
+salata_pui_portocale|ll_salata_de_pui_cu_portocale_si_sfecla_ros|P|eu|2|30|p|1|o
+Salată de pui cu portocale și sfeclă|Chicken, orange and beetroot salad
+pui_piept:300 portocale:250 sfecla:250 salata:120 nuci:25 ulei_masline:20 otet_balsamic:10 paine_integrala:100 sare:3
+Coace sau fierbe sfecla până e fragedă și taie-o cuburi. / Rumenește pieptul de pui sărat, 6 minute pe fiecare parte, și feliază-l. / Curăță portocala și taie-o felii. / Așază totul pe salată verde, cu nuci, ulei și oțet balsamic; pâine alături.
+Roast or boil the beetroot until tender and dice it. / Fry the salted chicken breast for 6 minutes per side and slice it. / Peel and slice the orange. / Arrange everything on the lettuce with walnuts, oil and balsamic; serve with bread.
+
+salata_caesar|mdb_caesar|P|us|2|25|p|0|o
+Salată Caesar cu pui|Chicken Caesar salad
+pui_piept:300 salata:200 paine:100 parmezan:30 iaurt_grec:80 maioneza:25 mustar:6 lamaie:20 usturoi:4 ulei_masline:15 sare:3
+Rumenește pieptul de pui în puțin ulei, 6 minute pe fiecare parte, apoi feliază-l. / Prăjește pâinea cuburi cu restul de ulei până devine crocantă. / Amestecă iaurtul, maioneza, muștarul, lămâia, usturoiul și jumătate din parmezan. / Îmbracă salata cu sosul și pune deasupra puiul, crutoanele și restul de parmezan.
+Fry the chicken breast in a little oil for 6 minutes per side, then slice. / Toast the cubed bread in the remaining oil until crisp. / Mix the yogurt, mayonnaise, mustard, lemon, garlic and half the parmesan. / Dress the lettuce and top with the chicken, croutons and remaining parmesan.
+
+quesadilla_pui|st_quesadilla_pui|P|mx|2|20|p|1|o
+Quesadilla cu pui și cașcaval|Chicken and cheese quesadilla
+tortilla:248 pui_piept:250 cascaval:80 ardei:120 porumb:80 boia:3 chimen:1 ulei:10 smantana:60 sare:2
+Rumenește puiul tăiat mărunt cu ardeiul, porumbul, boiaua și chimenul, 7 minute. / Presară cașcaval pe jumătate de lipie, pune umplutura, încă puțin cașcaval și îndoaie. / Prăjește în tigaie uscată 2 minute pe fiecare parte, apăsând. / Taie triunghiuri și servește cu smântână.
+Fry the finely chopped chicken with the pepper, corn, paprika and cumin for 7 minutes. / Sprinkle cheese over half a tortilla, add the filling and a little more cheese and fold. / Toast in a dry pan for 2 minutes per side, pressing down. / Cut into triangles and serve with sour cream.
+
+wrap_pui|st_wrap_pui|P|us|2|20|p|1|o
+Wrap cu pui și salată|Chicken salad wrap
+tortilla:124 pui_piept:250 salata:80 rosii:120 castraveti:100 iaurt_grec:80 mustar:8 usturoi:4 ulei:10 boia:2 sare:2
+Rumenește puiul fâșii cu boia și sare, 7 minute. / Amestecă iaurtul cu muștarul și usturoiul. / Unge lipiile cu sos și pune salata, legumele felii și puiul. / Rulează strâns și taie pe jumătate.
+Fry the chicken strips with paprika and salt for 7 minutes. / Mix the yogurt with the mustard and garlic. / Spread the sauce on the wraps and add the lettuce, sliced vegetables and chicken. / Roll tightly and cut in half.
+
+pilaf_pui|ll_pilaf_de_orez_cu_pui,ll_pilaf_de_orez_cu_pui_si_mazare_reteta_si|P|ro|4|50|p|3|f
+Pilaf cu pui și mazăre|Chicken and pea pilaf
+pui_pulpe:500 orez:300 mazare:200 morcov:150 ceapa:120 ulei:20 patrunjel:10 cub_supa:8 piper:1
+Rumenește puiul bucăți în ulei, apoi călește alături ceapa și morcovul. / Adaugă orezul spălat și amestecă până devine lucios. / Toarnă 700 ml de apă fierbinte cu baza de supă, acoperă și lasă la foc mic 12 minute. / Pune mazărea și mai lasă 6 minute; pătrunjel și piper la final.
+Brown the chicken pieces in the oil, then soften the onion and carrot alongside. / Add the rinsed rice and stir until glossy. / Pour in 700 ml of hot water with the stock cube, cover and cook on low for 12 minutes. / Add the peas and cook 6 minutes more; finish with parsley and pepper.
+
+mazare_pui|er_mancarica_de_mazare_cu_carne_de_pui|P|ro|4|45|p|3|f
+Mâncare de mazăre cu pui|Pea stew with chicken
+mazare:700 pui_pulpe:450 ceapa:120 morcov:150 pasta_tomate:35 ulei:20 marar:15 usturoi:6 paine:200 sare:5
+Rumenește puiul bucăți în ulei și adaugă ceapa și morcovul tocate. / După 5 minute pune pasta de tomate și 350 ml de apă și fierbe 15 minute. / Adaugă mazărea și mai lasă 12 minute la foc mic. / Usturoi pisat, mult mărar și pâine proaspătă.
+Brown the chicken pieces in the oil and add the chopped onion and carrot. / After 5 minutes add the tomato paste and 350 ml of water and cook for 15 minutes. / Add the peas and simmer 12 minutes more. / Finish with crushed garlic, plenty of dill and fresh bread.
+
+chiftele_pui|chiftele_pui_marar,ll_chiftelute_de_pui_cu_dovlecei|P|ro|3|35|pa|2|f
+Chifteluțe de pui cu dovlecel|Chicken and zucchini patties
+tocata_pui:450 dovlecei:250 oua:50 pesmet:40 usturoi:8 marar:10 ulei:20 sare:4 piper:1
+Rade dovlecelul, sărează-l și stoarce-l bine. / Amestecă-l cu tocătura, oul, pesmetul, usturoiul, mărarul, sare și piper. / Formează 12 chiftele și rumenește-le în ulei 4 minute pe fiecare parte. / Verifică să fie făcute până la mijloc.
+Grate the zucchini, salt it and squeeze it dry. / Mix with the mince, egg, breadcrumbs, garlic, dill, salt and pepper. / Shape 12 patties and fry in the oil for 4 minutes per side. / Check they are cooked through.
+
+ficatei_ceapa|ll_ficatei_de_pui_cu_ceapa_la_tigaie|P|ro|3|30|p|1|
+Ficăței de pui cu ceapă și mămăligă|Chicken livers with onions and polenta
+ficat_pui:500 ceapa:300 malai:180 ulei:25 boia:3 vin_alb:50 patrunjel:10 sare:5 piper:1
+Pune mămăliga la fiert din mălai și 750 ml de apă cu sare. / Călește ceapa solzi în ulei 10 minute și scoate-o. / Rumenește ficățeii uscați bine, 3 minute pe fiecare parte; pune sarea abia la final. / Adaugă ceapa, boiaua și vinul, lasă 2 minute și presară pătrunjel.
+Start the polenta with the cornmeal and 750 ml of salted water. / Cook the sliced onion in the oil for 10 minutes and set aside. / Brown the well-dried livers for 3 minutes per side; salt only at the end. / Add the onion, paprika and wine, cook 2 minutes and scatter with parsley.
+
+pui_parmigiana|ll_pui_cu_parmezan_reteta_de_pollo_alla_par|P|it|3|45|p,ca|2|o
+Pui cu parmezan și sos de roșii|Chicken parmigiana
+pui_piept:500 rosii_pasate:300 mozzarella:125 parmezan:30 pesmet:60 oua:50 faina:25 ulei_masline:25 usturoi:6 busuioc:1 sare:3
+Fierbe roșiile cu usturoiul și busuiocul, 10 minute. / Bate feliile de pui, trece-le prin făină, ou și pesmet cu parmezan și rumenește-le 2 minute pe fiecare parte. / Pune-le în tavă, cu sos și mozzarella deasupra. / Coace 15 minute la 200°C.
+Simmer the tomatoes with the garlic and basil for 10 minutes. / Pound the chicken slices, coat in flour, egg and breadcrumbs mixed with parmesan and brown for 2 minutes per side. / Put in a dish and top with sauce and mozzarella. / Bake for 15 minutes at 200°C.
+
+curcan_legume|ll_piept_de_curcan_cu_sos_de_piper_rosu_o_r|P|eu|3|35|p|2|
+Curcan la tigaie cu legume și orez|Pan-fried turkey with vegetables and rice
+curcan_piept:450 orez:180 dovlecei:200 ardei:150 morcov:120 iaurt_grec:80 usturoi:8 ulei:20 boia:3 sare:4
+Fierbe orezul în 360 ml de apă cu sare. / Rumenește curcanul fâșii în jumătate din ulei, cu boia, 6 minute; scoate-l. / Trage legumele tăiate fin în restul de ulei, 6 minute. / Amestecă totul cu usturoi, ia tigaia de pe foc și adaugă iaurtul.
+Cook the rice in 360 ml of salted water. / Brown the turkey strips in half the oil with the paprika for 6 minutes; set aside. / Fry the thinly sliced vegetables in the rest of the oil for 6 minutes. / Combine with the garlic, take off the heat and stir in the yogurt.
+
+chiftele_curcan|chiftele_curcan|P|eu|3|40|p|3|f
+Chifteluțe de curcan în sos de roșii cu orez|Turkey meatballs in tomato sauce with rice
+tocata_curcan:450 rosii_pasate:400 orez:180 oua:50 pesmet:30 ceapa:100 usturoi:8 ulei:15 oregano:1 sare:4
+Amestecă tocătura cu oul, pesmetul, jumătate din ceapa rasă, sare și piper; fă biluțe. / Rumenește-le în ulei pe toate părțile. / Adaugă restul de ceapă, usturoiul, roșiile și oregano și fierbe 18 minute. / Servește cu orez fiert în 360 ml de apă.
+Mix the mince with the egg, breadcrumbs, half of the onion (grated), salt and pepper; roll into balls. / Brown them in the oil on all sides. / Add the rest of the onion, garlic, tomatoes and oregano and simmer for 18 minutes. / Serve with the rice cooked in 360 ml of water.
+
+varza_curcan|er_varza_curcan|P|ro|4|60|p|4|f
+Varză călită cu curcan|Braised cabbage with turkey
+varza:1200 curcan_piept:500 ceapa:150 pasta_tomate:40 ulei:25 cimbru:2 boia:4 paine:200 sare:6
+Rumenește curcanul cuburi în ulei și scoate-l. / Călește ceapa, apoi adaugă varza tăiată fideluță și sarea și înmoaie-o 15 minute. / Pune pasta de tomate, boiaua, cimbrul și un pahar de apă și lasă acoperit 20 de minute. / Adaugă curcanul și mai ține 10 minute, fără capac.
+Brown the diced turkey in the oil and set aside. / Soften the onion, add the shredded cabbage and salt and cook down for 15 minutes. / Add the tomato paste, paprika, thyme and a glass of water and cook covered for 20 minutes. / Return the turkey and cook uncovered 10 minutes more.

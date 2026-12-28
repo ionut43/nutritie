@@ -1,0 +1,215 @@
+omleta_cascaval|st_omleta_cascaval,ll_omleta_cu_sunca|M|ro|2|12|p|0|k
+Omletă cu cașcaval și roșii|Cheese and tomato omelette
+oua:300 cascaval:50 rosii:240 paine:120 unt:10 lapte:20 sare:2
+Bate ouăle cu laptele și sarea. / Topește untul și toarnă ouăle; trage marginile spre mijloc pe măsură ce se încheagă. / Presară cașcaval, îndoaie omleta și mai lasă-o un minut. / Servește cu roșii și pâine.
+Beat the eggs with the milk and salt. / Melt the butter and pour in the eggs; draw the edges to the middle as they set. / Sprinkle with cheese, fold and cook a minute more. / Serve with tomatoes and bread.
+
+omleta_legume|omleta_legume,ll_omleta_cu_legume|M|ro|2|18|p|0|
+Omletă cu legume și telemea|Vegetable omelette with white cheese
+oua:300 ardei:120 dovlecei:120 ceapa_verde:30 telemea:60 paine_integrala:100 ulei:10
+Călește ardeiul și dovlecelul cuburi mici în ulei, 5 minute. / Toarnă ouăle bătute peste ele și lasă la foc mic 4 minute. / Pune telemeaua sfărâmată și ceapa verde. / Acoperă un minut și servește cu pâine integrală.
+Fry the small-diced pepper and zucchini in the oil for 5 minutes. / Pour over the beaten eggs and cook over low heat for 4 minutes. / Add the crumbled cheese and spring onion. / Cover for a minute and serve with wholegrain bread.
+
+omleta_ciuperci|omleta_ciuperci|M|ro|2|18|p|0|
+Omletă cu ciuperci|Mushroom omelette
+oua:300 ciuperci:250 cascaval:40 paine:100 unt:12 patrunjel:5 sare:2 piper:1
+Rumenește ciupercile feliate în unt, pe foc iute, 6 minute. / Pune ouăle bătute cu sare și piper și lasă-le să se încheage la foc mic. / Adaugă cașcavalul ras și îndoaie. / Pătrunjel și pâine alături.
+Brown the sliced mushrooms in the butter over high heat for 6 minutes. / Add the eggs beaten with salt and pepper and let them set over low heat. / Add the grated cheese and fold. / Serve with parsley and bread.
+
+ochiuri_rosii|ochiuri_rosii|M|ro|2|10|p|0|
+Ochiuri cu roșii și pâine prăjită|Fried eggs with tomatoes and toast
+oua:200 rosii:240 paine:140 telemea:40 ulei:10 sare:1
+Încălzește uleiul la foc mediu și sparge ouăle în tigaie. / Acoperă un minut, ca să se încheagă albușul, dar gălbenușul să rămână moale. / Prăjește pâinea și taie roșiile. / Presară telemea peste tot.
+Heat the oil over medium heat and break in the eggs. / Cover for a minute so the whites set but the yolks stay soft. / Toast the bread and slice the tomatoes. / Crumble the cheese over everything.
+
+jumari_ceapa|jumari_ceapa_verde|M|ro|2|10|p|0|
+Jumări de ouă cu ceapă verde|Scrambled eggs with spring onion
+oua:300 ceapa_verde:40 smantana:30 unt:12 paine:120 ridichi:80 sare:2
+Bate ouăle cu smântâna și sarea. / Topește untul la foc mic și toarnă ouăle. / Amestecă încet cu o spatulă și ia tigaia de pe foc cât încă sunt cremoase. / Ceapă verde deasupra; pâine și ridichi alături.
+Beat the eggs with the sour cream and salt. / Melt the butter over low heat and pour in the eggs. / Stir slowly with a spatula and take off the heat while still creamy. / Top with spring onion; serve with bread and radishes.
+
+shakshuka|shakshuka,shakshuka_feta,ut_menemen|MP|or|2|25|p|1|o
+Ouă în sos de roșii (shakshuka)|Eggs in tomato sauce (shakshuka)
+oua:250 rosii_pasate:350 ardei:150 ceapa:100 feta:50 usturoi:6 ulei_masline:12 chimen:2 boia:3 paine:120 sare:2
+Călește ceapa și ardeiul în ulei 7 minute, apoi usturoiul și condimentele. / Adaugă roșiile și sarea și fierbe 8 minute, până se îngroașă. / Fă loc în sos și sparge ouăle. / Acoperă 5 minute, presară feta și mănâncă din tigaie, cu pâine.
+Fry the onion and pepper in the oil for 7 minutes, then the garlic and spices. / Add the tomatoes and salt and cook for 8 minutes until thick. / Make wells in the sauce and break in the eggs. / Cover for 5 minutes, crumble over the feta and eat from the pan with bread.
+
+tortilla_cartofi|ll_tortilla_de_cartofi_reteta_ieftina_si_sa,tortilla_spaniola|MP|es|3|40|p|2|ob
+Omletă spaniolă cu cartofi|Spanish potato omelette
+cartofi:600 oua:350 ceapa:120 ulei_masline:35 salata:80 sare:4
+Taie cartofii și ceapa felii subțiri și gătește-le în ulei, acoperit, 18 minute la foc mic. / Scurge-le puțin și amestecă-le cu ouăle bătute și sarea; lasă 5 minute. / Toarnă în tigaie și ține 6 minute la foc mic. / Întoarce omleta cu o farfurie și mai lasă 3 minute; salată alături.
+Thinly slice the potatoes and onion and cook in the oil, covered, for 18 minutes over low heat. / Drain a little and mix with the beaten eggs and salt; rest for 5 minutes. / Return to the pan and cook for 6 minutes over low heat. / Flip with the help of a plate and cook 3 minutes more; serve with salad.
+
+wrap_omleta|wrap_omleta|M|us|2|15|p|0|
+Lipie cu omletă și șuncă|Omelette and ham wrap
+tortilla:124 oua:200 sunca:60 cascaval:40 salata:40 rosii:120 ulei:8
+Fă din ouăle bătute două omlete subțiri, cât lipia. / Încălzește lipiile 20 de secunde pe fiecare parte. / Pune pe fiecare omleta, șunca, cașcavalul, salata și roșiile felii. / Rulează strâns și taie în două.
+Make two thin omelettes from the beaten eggs, the size of the tortilla. / Warm the tortillas for 20 seconds per side. / Layer each with omelette, ham, cheese, lettuce and sliced tomato. / Roll tightly and cut in half.
+
+sandvis_cald|st_toast_sunca_cascaval,sandvis_cald_sunca|M|eu|2|10|t|0|k
+Sandviș cald cu șuncă și cașcaval|Hot ham and cheese sandwich
+paine:200 sunca:90 cascaval:70 unt:12 mustar:8 castraveti:150
+Unge pâinea cu unt pe exterior și cu muștar în interior. / Pune șunca și cașcavalul între felii. / Prăjește în toaster sau tigaie 3 minute pe fiecare parte, apăsând ușor. / Servește cu castravete.
+Butter the outside of the bread and spread mustard inside. / Put the ham and cheese between the slices. / Toast in a sandwich maker or pan for 3 minutes per side, pressing lightly. / Serve with cucumber.
+
+sandvis_curcan|sandvis_curcan|M|eu|2|8|n|0|
+Sandviș cu piept de curcan și legume|Turkey and vegetable sandwich
+paine_integrala:180 sunca_curcan:100 crema_branza:40 rosii:120 castraveti:100 salata:40
+Unge pâinea cu cremă de brânză. / Așază salata, curcanul, roșiile și castravetele felii. / Pune deasupra a doua felie și taie sandvișul în două.
+Spread the bread with cream cheese. / Layer the lettuce, turkey, sliced tomato and cucumber. / Top with the second slice and cut in half.
+
+sandvis_ton|sandvis_ton|M|eu|2|10|n|1|
+Sandviș cu ton și porumb|Tuna and corn sandwich
+paine_integrala:180 ton:112 porumb:50 iaurt_grec:50 maioneza:10 salata:40 castraveti_murati:40 lamaie:5
+Scurge bine tonul și fărâmițează-l. / Amestecă-l cu porumbul, iaurtul, maioneza, castraveții tocați și lămâia. / Întinde pasta pe pâine și adaugă salata.
+Drain the tuna well and flake it. / Mix with the corn, yogurt, mayonnaise, chopped pickles and lemon. / Spread on the bread and add the lettuce.
+
+toast_avocado_ou|toast_avocado_ou|M|us|2|12|p,t|0|
+Pâine prăjită cu avocado și ou|Avocado toast with egg
+paine_integrala:140 avocado:150 oua:200 lamaie:10 seminte_dovleac:10 sare:1 piper:1
+Fierbe ouăle 7 minute, ca gălbenușul să rămână cremos. / Zdrobește avocado cu lămâie, sare și piper. / Prăjește pâinea și unge-o cu avocado. / Pune ouăle tăiate în două și semințele.
+Boil the eggs for 7 minutes so the yolks stay creamy. / Mash the avocado with lemon, salt and pepper. / Toast the bread and spread with the avocado. / Top with halved eggs and the seeds.
+
+toast_avocado_rosii|tartine_avocado_post|M|med|2|10|t|0|
+Tartine cu avocado și roșii|Avocado and tomato toast
+paine_integrala:180 avocado:180 rosii:160 seminte_floarea:20 lamaie:10 busuioc_verde:5 sare:1
+Prăjește feliile de pâine. / Zdrobește avocado cu lămâia și sarea și întinde-l pe pâine. / Pune roșiile feliate, semințele și busuiocul.
+Toast the bread. / Mash the avocado with the lemon and salt and spread on the bread. / Top with sliced tomato, seeds and basil.
+
+tartine_ricotta_pere|tartine_ricotta_pere|M|it|2|8|t|0|
+Tartine cu ricotta, pere și miere|Ricotta, pear and honey toast
+paine_integrala:140 ricotta:150 pere:180 miere:15 nuci:15 scortisoara:0.5
+Prăjește pâinea. / Întinde ricotta pe felii. / Așază para tăiată subțire și nucile. / Stropește cu miere și presară scorțișoară.
+Toast the bread. / Spread with ricotta. / Lay on the thinly sliced pear and the walnuts. / Drizzle with honey and dust with cinnamon.
+
+tartine_arahide_banana|tartine_arahide|M|us|2|6|t|0|k
+Tartine cu unt de arahide și banană|Peanut butter and banana toast
+paine_integrala:140 unt_arahide:40 banana:180 scortisoara:0.5
+Prăjește pâinea. / Întinde untul de arahide cât e caldă. / Pune banana rondele și un praf de scorțișoară.
+Toast the bread. / Spread with peanut butter while warm. / Top with sliced banana and a pinch of cinnamon.
+
+tartine_branza_ridichi|tartine_crema_ridichi|M|ro|2|8|n|0|
+Tartine cu brânză de vaci, ridichi și mărar|Cottage cheese, radish and dill toast
+paine:160 branza_vaci:200 smantana:30 ridichi:120 ceapa_verde:20 marar:5 sare:1
+Amestecă brânza cu smântâna, mărarul și sarea. / Întinde-o gros pe felii de pâine. / Pune ridichi feliate și ceapă verde.
+Mix the cottage cheese with the sour cream, dill and salt. / Spread thickly on the bread. / Top with sliced radishes and spring onion.
+
+tartine_fasole||M|ro|2|8|n|0|
+Tartine cu fasole, măsline și roșii|White bean, olive and tomato toast
+paine:180 fasole_conserva:180 masline:40 rosii:160 ulei_masline:10 usturoi:3 lamaie:8 patrunjel:5
+Zdrobește fasolea cu uleiul, usturoiul și lămâia. / Întinde pasta pe pâine. / Pune roșii felii, măsline tocate și pătrunjel.
+Mash the beans with the oil, garlic and lemon. / Spread on the bread. / Top with sliced tomato, chopped olives and parsley.
+
+ovaz_banana|terci_ovaz_banana|M|eu|2|10|pm|0|k
+Terci de ovăz cu banană și nuci|Oat porridge with banana and walnuts
+ovaz:100 lapte:400 banana:180 nuci:20 miere:10 scortisoara:0.5
+Fierbe ovăzul în lapte 5 minute, amestecând. / Zdrobește jumătate din banană în terci, ca să-l îndulcească. / Pune deasupra restul de banană, nucile, mierea și scorțișoara.
+Cook the oats in the milk for 5 minutes, stirring. / Mash half the banana into the porridge to sweeten it. / Top with the remaining banana, walnuts, honey and cinnamon.
+
+ovaz_mar_post|terci_soia_mar|M|eu|2|12|pm|0|
+Terci de ovăz cu măr, de post|Vegan apple porridge
+ovaz:100 lapte_soia:400 mar:250 stafide:20 seminte_floarea:20 scortisoara:1
+Pune ovăzul cu băutura de soia, mărul ras și stafidele la foc mic. / Amestecă 6 minute, până se îngroașă. / Presară semințe și scorțișoară.
+Put the oats, soy drink, grated apple and raisins over low heat. / Stir for 6 minutes until thick. / Sprinkle with seeds and cinnamon.
+
+ovaz_frigider|overnight_oats|M|us|2|8|n|2|
+Ovăz la frigider cu iaurt și fructe|Overnight oats with yogurt and berries
+ovaz:100 iaurt_grec:200 lapte:180 fructe_padure:150 chia:12 miere:15
+Amestecă ovăzul, iaurtul, laptele, chia și mierea în două borcane. / Pune fructele deasupra. / Lasă la frigider peste noapte (măcar 4 ore) și amestecă înainte să mănânci.
+Mix the oats, yogurt, milk, chia and honey in two jars. / Top with the berries. / Chill overnight (at least 4 hours) and stir before eating.
+
+ovaz_cacao|ovaz_cacao|M|eu|2|10|pm|0|k
+Terci de ovăz cu cacao și banană|Cocoa banana porridge
+ovaz:100 lapte:420 cacao:12 banana:200 unt_arahide:20
+Amestecă ovăzul cu cacaua și toarnă laptele. / Fierbe 5 minute la foc mic. / Pune banana felii și untul de arahide deasupra.
+Mix the oats with the cocoa and pour in the milk. / Cook for 5 minutes over low heat. / Top with sliced banana and the peanut butter.
+
+gris_lapte|gris_lapte|MG|ro|3|15|p|2|kd
+Griș cu lapte și dulceață|Milk semolina with jam
+gris:75 lapte:750 zahar:30 gem:60 vanilie:3 scortisoara:0.5
+Încălzește laptele cu zahărul. / Când e aproape să fiarbă, adaugă grișul în ploaie, amestecând continuu. / Fierbe 5 minute la foc mic și pune vanilia. / Servește cald sau rece, cu dulceață și scorțișoară.
+Heat the milk with the sugar. / When almost boiling, rain in the semolina, stirring constantly. / Cook for 5 minutes over low heat and add the vanilla. / Serve warm or cold with jam and cinnamon.
+
+iaurt_granola|iaurt_banana_arahide,iaurt_nuci_miere|M|eu|2|6|n|0|
+Iaurt cu ovăz, banană și nuci|Yogurt with oats, banana and nuts
+iaurt_grec:350 ovaz:60 banana:180 nuci:25 miere:15
+Rumenește ovăzul și nucile 3 minute în tigaie uscată (dacă ai timp). / Împarte iaurtul în două boluri. / Pune banana, ovăzul, nucile și mierea.
+Toast the oats and walnuts for 3 minutes in a dry pan (if you have time). / Divide the yogurt between two bowls. / Top with the banana, oats, walnuts and honey.
+
+branza_mar|branza_vaci_mar|MG|ro|2|6|n|0|
+Brânză de vaci cu măr și nuci|Cottage cheese with apple and walnuts
+branza_vaci:300 mar:250 nuci:25 miere:15 scortisoara:0.5
+Rade mărul sau taie-l cuburi. / Amestecă-l cu brânza și mierea. / Presară nuci și scorțișoară.
+Grate or dice the apple. / Mix with the cottage cheese and honey. / Sprinkle with walnuts and cinnamon.
+
+budinca_chia|chia_pudding|M|us|2|8|n|3|
+Budincă de chia cu fructe de pădure|Chia pudding with berries
+chia:50 lapte:400 iaurt_grec:100 fructe_padure:180 miere:20
+Amestecă chia cu laptele, iaurtul și mierea. / Mai amestecă o dată după 10 minute, ca să nu se facă cocoloașe. / Lasă la rece câteva ore și pune fructele deasupra.
+Mix the chia with the milk, yogurt and honey. / Stir again after 10 minutes to avoid lumps. / Chill for a few hours and top with the berries.
+
+smoothie_banana|smoothie_banana|M|us|2|5|b|0|k
+Smoothie cu banană, ovăz și unt de arahide|Banana, oat and peanut butter smoothie
+banana:240 lapte:450 ovaz:50 unt_arahide:30 cacao:5
+Pune toate ingredientele în blender. / Mixează un minut, până e fin. / Bea-l imediat, altfel ovăzul îl îngroașă.
+Put everything in the blender. / Blend for a minute until smooth. / Drink right away, or the oats will thicken it.
+
+smoothie_fructe|smoothie_fructe|M|us|2|5|b|0|
+Smoothie cu fructe de pădure și iaurt|Berry yogurt smoothie
+fructe_padure:250 iaurt:350 banana:120 ovaz:40 miere:15
+Pune fructele încă înghețate în blender cu restul ingredientelor. / Mixează până e cremos. / Subțiază cu puțină apă, dacă e prea gros.
+Put the still-frozen berries in the blender with everything else. / Blend until creamy. / Loosen with a little water if too thick.
+
+clatite_gem|ll_clatite_simple_reteta_video_pas_cu_pas,clatite_gem|MG|ro|4|35|p|2|kd
+Clătite cu dulceață|Crêpes with jam
+faina:200 lapte:400 oua:150 ulei:25 zahar:15 gem:160 sare:1
+Bate ouăle cu zahărul și sarea, apoi adaugă pe rând făina și laptele, până nu mai sunt cocoloașe. / Pune uleiul în aluat și lasă-l 15 minute. / Coace clătite subțiri, un minut pe fiecare parte, în tigaie bine încinsă. / Umple cu dulceață și rulează.
+Beat the eggs with the sugar and salt, then gradually add the flour and milk until smooth. / Stir in the oil and rest for 15 minutes. / Cook thin crêpes in a hot pan, a minute per side. / Fill with jam and roll up.
+
+clatite_branza|clatite_branza|MG|ro|4|60|p,c|2|d
+Clătite cu brânză dulce la cuptor|Baked sweet cheese crêpes
+faina:180 lapte:350 oua:200 branza_vaci:400 smantana:150 zahar:50 stafide:40 ulei:20 vanilie:5
+Fă un aluat din făină, lapte, 3 ouă și ulei și coace 8–10 clătite. / Amestecă brânza cu un ou, 40 g de zahăr, stafidele și vanilia. / Umple clătitele, rulează-le și așază-le în tavă. / Toarnă smântâna cu restul de zahăr și coace 20 de minute la 180°C.
+Make a batter from the flour, milk, 3 eggs and oil and cook 8–10 crêpes. / Mix the cottage cheese with an egg, 40 g of sugar, raisins and vanilla. / Fill and roll the crêpes and arrange in a dish. / Pour over the sour cream with the remaining sugar and bake for 20 minutes at 180°C.
+
+pancakes|clatite_americane,pancakes_banana,mini_clatite_pufoase|M|us|3|25|p|1|kd
+Clătite pufoase americane|Fluffy pancakes
+faina:200 lapte:240 oua:100 unt:25 zahar:20 praf_copt:10 miere:40 fructe_padure:100 sare:1
+Amestecă făina cu praful de copt, zahărul și sarea. / Bate separat ouăle cu laptele și untul topit și toarnă-le peste făină; amestecă puțin, câteva cocoloașe sunt în regulă. / Pune câte o jumătate de polonic în tigaie și întoarce când apar bule. / Servește cu miere și fructe.
+Mix the flour with the baking powder, sugar and salt. / Beat the eggs with the milk and melted butter and pour into the flour; stir briefly, a few lumps are fine. / Drop half ladles into the pan and flip when bubbles appear. / Serve with honey and berries.
+
+friganele|friganele|M|ro|2|15|p|0|kb
+Frigănele cu telemea|Savoury French toast with white cheese
+paine:200 oua:150 lapte:60 telemea:60 rosii:160 ulei:15
+Bate ouăle cu laptele. / Trece feliile de pâine prin ou, pe ambele părți. / Prăjește-le în ulei 2 minute pe fiecare parte. / Servește cu telemea rasă și roșii.
+Beat the eggs with the milk. / Dip the bread slices in the egg on both sides. / Fry in the oil for 2 minutes per side. / Serve with grated cheese and tomatoes.
+
+placinta_tigaie|ll_placinte_la_tigaie_cu_branza_si_verdetur|MG|ro|4|50|p|2|
+Plăcinte la tigaie cu brânză și verdeață|Pan-fried cheese and herb flatbreads
+faina:320 telemea:250 ceapa_verde:50 marar:15 oua:50 iaurt:100 ulei:25 sare:3
+Frământă făina cu iaurtul, sarea și 110 ml de apă călduță; lasă 20 de minute. / Amestecă brânza cu oul, ceapa verde și mărarul. / Împarte aluatul în 4, întinde, pune umplutura, adună marginile și aplatizează. / Prăjește-le cu puțin ulei 4 minute pe fiecare parte.
+Knead the flour with the yogurt, salt and 110 ml of lukewarm water; rest for 20 minutes. / Mix the cheese with the egg, spring onion and dill. / Divide the dough in 4, roll out, fill, gather the edges and flatten. / Fry with a little oil for 4 minutes per side.
+
+briose_oua|briose_oua|M|us|3|30|ca|3|k
+Brioșe din ouă cu legume|Vegetable egg muffins
+oua:350 ardei:120 spanac:100 cascaval:60 lapte:40 paine:120 ulei:8 sare:2
+Stoarce spanacul dezghețat și taie ardeiul cuburi mici. / Bate ouăle cu laptele, sarea și cașcavalul și amestecă legumele. / Toarnă în 6 forme unse. / Coace 18 minute la 180°C; pâine alături.
+Squeeze the thawed spinach and finely dice the pepper. / Beat the eggs with the milk, salt and cheese and stir in the vegetables. / Pour into 6 greased muffin cups. / Bake for 18 minutes at 180°C; serve with bread.
+
+tofu_jumari|tofu_scramble|M|us|2|15|p|1|x
+Tofu „jumări” cu legume|Scrambled tofu with vegetables
+tofu:300 ardei:120 ceapa_verde:30 ciuperci:120 paine_integrala:120 ulei:12 turmeric:1 boia:1 sare:2
+Rumenește ciupercile și ardeiul în ulei, 6 minute. / Sfărâmă tofu cu mâna și pune-l în tigaie cu turmeric, boia și sare. / Amestecă 4 minute. / Ceapă verde deasupra și pâine prăjită.
+Brown the mushrooms and pepper in the oil for 6 minutes. / Crumble in the tofu with the turmeric, paprika and salt. / Stir for 4 minutes. / Top with spring onion and serve with toast.
+
+ciuperci_paine|ciuperci_paine|M|ro|2|15|p,t|0|
+Pâine prăjită cu ciuperci și usturoi|Garlic mushrooms on toast
+ciuperci:350 paine:160 usturoi:6 ulei:15 patrunjel:8 cimbru:0.5 sare:2
+Rumenește ciupercile în ulei pe foc iute, 7 minute, fără să le amesteci mereu. / Pune usturoiul, cimbrul și sarea, un minut. / Servește pe pâine prăjită, cu pătrunjel.
+Brown the mushrooms in the oil over high heat for 7 minutes, without stirring constantly. / Add the garlic, thyme and salt for a minute. / Serve on toast with parsley.
+
+paine_unt_gem||MG|ro|1|4|n|0|k
+Pâine cu unt și gem|Bread with butter and jam
+paine:80 unt:10 gem:30
+Unge feliile de pâine cu unt. / Întinde gemul deasupra.
+Butter the slices of bread. / Spread the jam on top.

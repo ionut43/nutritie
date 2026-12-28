@@ -1,9 +1,11 @@
+import { tr } from '../i18n/tr';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
+import { hasPicture } from '../logic/picture';
 import { addDays, DAY_NAMES, DAY_SHORT, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
 import { computeTargets, exerciseKcal } from '../logic/energy';
 import { fastInfo } from '../logic/fasting';
@@ -115,9 +117,9 @@ export default function You() {
         <PageTitle title="Doar pentru tine" sub="Familia nu vede nimic din pagina asta." onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ gap: 10 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={10} accessibilityLabel="Ziua de dinainte" style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="chevron-back" size={20} /></Pressable>
+            <Pressable onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={10} accessibilityLabel={tr("Ziua de dinainte")} style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="chevron-back" size={20} /></Pressable>
             <Pressable onPress={() => setSel(today)}><T v="h3">{isToday ? 'Azi' : sel === yesterdayISO ? 'Ieri' : `${DAY_NAMES[weekdayMon(selDate)]}, ${selDate.getDate()} ${MONTHS[selDate.getMonth()]}`}</T></Pressable>
-            <Pressable disabled={isToday} onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={10} accessibilityLabel="Ziua următoare" style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end', opacity: isToday ? 0.2 : 1 }}><Icon name="chevron-forward" size={20} /></Pressable>
+            <Pressable disabled={isToday} onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={10} accessibilityLabel={tr("Ziua următoare")} style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end', opacity: isToday ? 0.2 : 1 }}><Icon name="chevron-forward" size={20} /></Pressable>
           </Row>
           <Row style={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
             <T v="hero">{eatenKcal.toLocaleString('ro-RO')} <T v="h2">kcal</T></T>
@@ -209,7 +211,7 @@ function WeekStrip({ log, target, sel, today, onPick }: { log: FoodLogEntry[]; t
           const over = w.kcal > target * 1.05;
           const on = w.iso === sel;
           return (
-            <Pressable key={w.iso} disabled={future} onPress={() => { tick(); onPick(w.iso); }} accessibilityRole="button" accessibilityLabel={`${DAY_NAMES[i]}, ${Math.round(w.kcal)} kcal`}
+            <Pressable key={w.iso} disabled={future} onPress={() => { tick(); onPick(w.iso); }} accessibilityRole="button" accessibilityLabel={tr(`${DAY_NAMES[i]}, ${Math.round(w.kcal)} kcal`)}
               style={{ flex: 1, alignItems: 'center', gap: 4, minHeight: 44 }}>
               <MiniArc value={w.kcal} max={target} size={40} stroke={5} color={over ? t.warn : on ? t.primary : t.arcMid} dashed={future} />
               <T style={{ fontSize: 13, fontFamily: on ? DISPLAY_X : undefined }} color={on ? t.primary : t.muted}>{DAY_SHORT[i].slice(0, 1)}</T>
@@ -373,7 +375,7 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
   if (next && !done) {
     return (
       <Squish onPress={onOpen} style={{ backgroundColor: t.card, borderRadius: 22, borderWidth: 2, borderColor: t.primary, overflow: 'hidden' }}>
-        {r?.img ? (
+        {(r && hasPicture(r)) ? (
           <View>
             <FoodImage recipe={r} width="100%" height={150} radius={0} />
             <View style={{ position: 'absolute', left: 10, top: 10 }}><NextChip label={label} /></View>
@@ -381,9 +383,9 @@ function MealCard({ row, next, cooking, mainId, plan, onOpen, onCheck }: {
         ) : null}
         <View style={{ padding: 12, gap: 10 }}>
           <Row gap={12} style={{ alignItems: 'center' }}>
-            {!r?.img && <FoodImage recipe={r} size={72} radius={36} />}
+            {!(r && hasPicture(r)) && <FoodImage recipe={r} size={72} radius={36} />}
             <View style={{ flex: 1, gap: 2, alignItems: 'flex-start' }}>
-              {!r?.img && <NextChip label={label} />}
+              {!(r && hasPicture(r)) && <NextChip label={label} />}
               <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 18 }}>{r?.name}</T>
               {sidesTxt ? <T v="small" numberOfLines={1} color={t.text}>{sidesTxt}</T> : null}
               <T v="small">{kcal.toLocaleString('ro-RO')} kcal{f !== 1 ? `, porția ×${nf(f)}` : ''}{extra}</T>
@@ -435,7 +437,7 @@ function NextChip({ label }: { label: string }) {
 function EatButton({ onPress }: { onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel="Am mâncat-o"
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={tr("Am mâncat-o")}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23,
         backgroundColor: t.primary, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       <Icon name="checkmark-circle" size={22} color={t.onPrimary} />
@@ -456,7 +458,7 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
         <T numberOfLines={1} style={{ fontFamily: DISPLAY, fontSize: 16 }}>{entry.label}</T>
         <T v="small">{entry.approx ? '≈ ' : ''}{Math.round(entry.kcal).toLocaleString('ro-RO')} kcal, {entry.extra ? 'pe lângă masa din plan' : 'adăugată de tine'}</T>
       </View>
-      <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel="Șterge" style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel={tr("Șterge")} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="close" color={t.muted} size={20} />
       </Pressable>
     </View>
@@ -480,7 +482,7 @@ function CheckDot({ done, active, onPress, label }: { done: boolean; active: boo
     }
   }, [done]);
   return (
-    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label}
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={tr(label)}
       style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: t.accent,
         opacity: ring.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.7, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.9] }) }] }} />

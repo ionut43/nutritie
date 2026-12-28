@@ -1,4 +1,5 @@
 import { INGREDIENTS, ING } from '../data/ingredients';
+import { tr } from '../i18n/tr';
 import { RECIPES, RECIPE } from '../data/recipes';
 import { GENERIC_FOODS } from '../data/generic_foods';
 import { perServing, type Macros } from './nutrition';
@@ -66,8 +67,8 @@ export function searchFoods(q: string, limit = 40): FoodItem[] {
   const n = norm(q.trim());
   if (n.length < 2) return [];
   const words = n.split(/\s+/);
-  const hit = (s: string) => { const x = norm(s); return words.every((w) => x.includes(w)); };
-  const score = (s: string) => (norm(s).startsWith(n) ? 0 : 1);
+  const hit = (s: string) => [s, tr(s)].some((y) => { const x = norm(y); return words.every((w) => x.includes(w)); });
+  const score = (s: string) => (norm(s).startsWith(n) || norm(tr(s)).startsWith(n) ? 0 : 1);
   const out: { f: FoodItem; s: number }[] = [];
   for (const g of GENERIC_FOODS) if (hit(g.name)) out.push({ f: foodFromRef(`g:${g.id}`)!, s: score(g.name) });
   for (const i of INGREDIENTS) if (!i.staple && hit(i.name)) out.push({ f: foodFromRef(`i:${i.id}`)!, s: score(i.name) + (i.custom ? -0.5 : 0.2) });

@@ -1,0 +1,191 @@
+mar_arahide|mar_unt_arahide|G|us|1|3|n|0|k
+Măr cu unt de arahide|Apple slices with peanut butter
+mar:180 unt_arahide:20
+Taie mărul felii. / Servește-l cu untul de arahide, pentru înmuiat.
+Slice the apple. / Serve with the peanut butter for dipping.
+
+banana_nuci|banana_nuci|G|eu|1|2|n|0|
+Banană cu nuci|Banana with walnuts
+banana:120 nuci:20
+Curăță banana și mănâncă-o cu nucile.
+Peel the banana and eat with the walnuts.
+
+mar_migdale|mar_migdale|G|eu|1|2|n|0|
+Măr cu migdale|Apple with almonds
+mar:180 migdale:20
+Taie mărul felii și adaugă migdalele.
+Slice the apple and add the almonds.
+
+portocala_nuci|portocala_migdale,para_nuci|G|eu|1|3|n|0|
+Portocală și nuci|Orange and walnuts
+portocale:200 nuci:20
+Curăță portocala și desfă-o felii. / Mănâncă-o cu nucile.
+Peel and segment the orange. / Eat with the walnuts.
+
+iaurt_fructe|iaurt_fructe,iaurt_chia|G|eu|1|3|n|0|
+Iaurt cu fructe de pădure|Yogurt with berries
+iaurt_grec:180 fructe_padure:80 miere:8
+Lasă fructele câteva minute la dezghețat. / Pune-le peste iaurt și adaugă mierea.
+Let the berries thaw for a few minutes. / Spoon over the yogurt and add the honey.
+
+salata_fructe|salata_fructe|G|eu|3|12|n|1|k
+Salată de fructe|Fruit salad
+mar:250 banana:200 portocale:300 struguri:150 lamaie:15 nuci:30
+Taie fructele cuburi. / Stropește-le cu lămâie, ca să nu se înnegrească. / Adaugă nucile chiar înainte să mănânci.
+Dice the fruit. / Sprinkle with lemon to stop it browning. / Add the walnuts just before eating.
+
+oua_legume|oua_fierte_legume|G|eu|1|12|p|1|
+Ouă fierte cu legume crude|Boiled eggs with raw vegetables
+oua:100 morcov:80 castraveti:100 ardei:80 sare:0.5
+Fierbe ouăle 9 minute și răcește-le. / Taie legumele bastonașe. / Presară puțină sare.
+Boil the eggs for 9 minutes and cool. / Cut the vegetables into sticks. / Sprinkle with a little salt.
+
+morcovi_iaurt|morcovi_iaurt|G|med|2|8|n|1|
+Bastonașe de legume cu sos de iaurt|Vegetable sticks with yogurt dip
+morcov:200 castraveti:150 iaurt_grec:200 usturoi:3 marar:5 ulei_masline:5 sare:1
+Amestecă iaurtul cu usturoi pisat, mărar, ulei și sare. / Taie legumele bețe și înmoaie-le în sos.
+Mix the yogurt with crushed garlic, dill, oil and salt. / Cut the vegetables into sticks and dip.
+
+hummus|hummus|G|or|4|10|b|4|
+Humus cu legume|Hummus with vegetables
+naut:480 tahini:50 lamaie:40 ulei_masline:20 usturoi:4 chimen:1 morcov:200 castraveti:200 sare:2
+Pune năutul, tahini, lămâia, usturoiul, chimenul și sarea în blender cu 60 ml de apă rece. / Mixează 3 minute, până e foarte fin. / Stropește cu ulei și servește cu bețe de legume.
+Blend the chickpeas, tahini, lemon, garlic, cumin and salt with 60 ml of cold water. / Blend for 3 minutes until very smooth. / Drizzle with oil and serve with vegetable sticks.
+
+mini_sandvis|mini_sandvis|G|eu|1|4|n|0|k
+Mini sandviș cu brânză și castravete|Mini cheese and cucumber sandwich
+paine:50 crema_branza:20 castraveti:60
+Unge pâinea cu cremă de brânză. / Pune castravete feliat și îndoaie.
+Spread the bread with cream cheese. / Add sliced cucumber and fold.
+
+rosii_mozzarella|rosii_branza|G|it|2|6|n|0|
+Roșii cu mozzarella și busuioc|Tomato, mozzarella and basil
+rosii:300 mozzarella:125 busuioc_verde:5 ulei_masline:8 sare:1
+Taie roșiile și mozzarella felii și așază-le alternativ. / Pune busuioc, ulei și sare.
+Slice the tomatoes and mozzarella and alternate them. / Add basil, oil and salt.
+
+bruschete|bruschete_rosii|G|it|2|12|t|0|
+Bruschete cu roșii|Tomato bruschetta
+bagheta:120 rosii:240 usturoi:4 ulei_masline:12 busuioc_verde:5 sare:1
+Prăjește feliile de baghetă. / Freacă-le cu un cățel de usturoi. / Amestecă roșiile cuburi cu ulei, sare și busuioc și pune-le pe pâine.
+Toast the baguette slices. / Rub with a garlic clove. / Mix the diced tomatoes with oil, salt and basil and spoon onto the bread.
+
+salata_vinete|baba_ganoush,ll_salata_vinete|G|ro|4|50|p|3|
+Salată de vinete|Romanian eggplant spread
+vinete:1200 ceapa:60 ulei:40 lamaie:10 paine:160 rosii:200 sare:3
+Coace vinetele întregi pe plită sau la cuptor până se înmoaie de tot. / Curăță-le și lasă-le 20 de minute la scurs. / Toacă-le, apoi adaugă uleiul în fir subțire, amestecând. / Pune sare, ceapă tocată fin și lămâie; servește pe pâine, cu roșii.
+Char the whole eggplants on the hob or in the oven until completely soft. / Peel and drain for 20 minutes. / Chop, then add the oil in a thin stream, stirring. / Add salt, finely chopped onion and lemon; serve on bread with tomatoes.
+
+salata_dovlecei|ll_salata_de_dovlecei_rasi_cu_maioneza_rete|G|ro|3|20|p|2|
+Salată de dovlecei cu iaurt și usturoi|Grated zucchini salad with garlic
+dovlecei:600 iaurt_grec:120 maioneza:25 usturoi:6 marar:10 paine:100 sare:3
+Rade dovleceii și călește-i 4 minute în tigaie uscată, apoi stoarce-i. / Amestecă iaurtul cu maioneza, usturoiul și mărarul. / Leagă dovleceii răciți cu sosul și servește pe pâine.
+Grate the zucchini, soften for 4 minutes in a dry pan, then squeeze. / Mix the yogurt with the mayonnaise, garlic and dill. / Combine with the cooled zucchini and serve on bread.
+
+ardei_copti|ll_ardei_copti_cu_smantana_si_usturoi_retet|G|ro|3|40|ca|3|
+Ardei copți cu iaurt și usturoi|Roasted peppers with garlic yogurt
+ardei:800 iaurt_grec:150 usturoi:8 marar:8 ulei:10 paine:120 sare:3
+Coace ardeii 28 de minute la 220°C, întorcându-i, și ține-i acoperiți 10 minute. / Curăță-i și taie-i fâșii. / Amestecă iaurtul cu usturoi, mărar și sare. / Toarnă sosul peste ardei; pâine alături.
+Roast the peppers for 28 minutes at 220°C, turning, then cover for 10 minutes. / Peel and slice into strips. / Mix the yogurt with garlic, dill and salt. / Pour over the peppers; serve with bread.
+
+ardei_branza|ll_ardei_kapia_umpluti_cu_branza_feta_la_ai,ardei_umpluti_branza|G|gr|3|30|ca|2|
+Ardei copți umpluți cu brânză|Roasted peppers stuffed with cheese
+ardei:500 feta:150 branza_vaci:100 oua:50 oregano:1 ulei_masline:8
+Taie un capac din fiecare ardei și scoate semințele. / Amestecă brânzeturile cu oul și oregano. / Umple ardeii și unge-i cu ulei. / Coace 22 de minute la 200°C.
+Cut the top off each pepper and remove the seeds. / Mix the cheeses with the egg and oregano. / Fill the peppers and brush with oil. / Bake for 22 minutes at 200°C.
+
+dovlecei_pane|ll_dovlecei_crocanti_la_cuptor|G|eu|3|35|ca|1|
+Bastonașe de dovlecei la cuptor|Baked zucchini sticks
+dovlecei:500 pesmet:60 parmezan:25 oua:50 iaurt_grec:120 marar:5 ulei:10 sare:2
+Taie dovleceii bastonașe și usucă-i. / Trece-i prin ou, apoi prin pesmet cu parmezan. / Stropește cu ulei și coace 22 de minute la 210°C. / Servește cu iaurt cu mărar.
+Cut the zucchini into sticks and dry them. / Dip in egg, then in breadcrumbs with parmesan. / Drizzle with oil and bake for 22 minutes at 210°C. / Serve with dill yogurt.
+
+crochete_cartofi|ll_crochete_de_cartofi_umplute_cu_cascaval|G|eu|4|50|p|1|
+Crochete de cartofi cu cașcaval|Potato croquettes with cheese
+cartofi:600 cascaval:100 oua:100 pesmet:70 faina:40 ulei:35 sare:4 nucsoara:0.5
+Fierbe cartofii, pasează-i și lasă-i să se răcească; amestecă un ou, făina, sare și nucșoară. / Ia câte o lingură, pune un bețișor de cașcaval în mijloc și fă o rolă. / Trece-le prin ou și pesmet. / Rumenește-le în ulei pe toate părțile.
+Boil and mash the potatoes and let cool; mix in an egg, the flour, salt and nutmeg. / Take a spoonful, put a stick of cheese in the middle and roll into a log. / Coat in egg and breadcrumbs. / Fry in the oil until golden all over.
+
+pasta_telemea|ll_pasta_de_branza_feta_cu_iaurt_grecesc_si|G|gr|3|8|n|3|
+Pastă de telemea cu iaurt și măsline|White cheese, yogurt and olive spread
+telemea:150 iaurt_grec:120 masline:40 ardei:60 oregano:0.5 paine:150 ulei_masline:5
+Zdrobește telemeaua cu iaurtul. / Pune deasupra măslinele și ardeiul tocate, oregano și ulei. / Servește pe pâine sau cu legume.
+Mash the cheese with the yogurt. / Top with chopped olives and pepper, oregano and oil. / Serve on bread or with vegetables.
+
+pasta_branza_boia|ll_liptauer_pasta_aperitiv_din_branza_condi|G|ro|4|8|n|4|
+Pastă de brânză cu boia și ceapă|Paprika and onion cheese spread
+branza_vaci:250 unt:50 ceapa:40 boia:5 mustar:8 chimen:0.5 paine:200 sare:2
+Freacă untul moale cu brânza până devine cremos. / Adaugă ceapa tocată foarte fin, boiaua, muștarul și chimenul. / Lasă la rece 30 de minute și întinde pe pâine.
+Beat the soft butter with the cottage cheese until creamy. / Add the very finely chopped onion, paprika, mustard and caraway. / Chill for 30 minutes and spread on bread.
+
+pateu_ficat|ll_pateu_de_casa_din_ficat_de_pui|G|ro|6|35|p,b|4|
+Pateu de casă din ficat de pui|Homemade chicken liver pâté
+ficat_pui:500 unt:80 ceapa:150 morcov:80 foi_dafin:1 paine:240 cimbru:1 sare:5 piper:1
+Înmoaie ceapa și morcovul în 20 g de unt. / Adaugă ficățeii, dafinul și cimbrul și gătește 10 minute, până nu mai sunt roz. / Scoate dafinul și pasează cu restul de unt, sare și piper. / Pune la rece 3 ore și servește pe pâine.
+Soften the onion and carrot in 20 g of the butter. / Add the livers, bay leaf and thyme and cook for 10 minutes until no longer pink. / Remove the bay leaf and blend with the remaining butter, salt and pepper. / Chill for 3 hours and serve on bread.
+
+pateuri_branza|ll_pateuri_cu_branza_sarata_reteta_video_pa|G|ro|6|35|c|2|
+Pateuri cu brânză|Cheese puff pastries
+foietaj:400 telemea:200 branza_vaci:100 oua:100 marar:8
+Amestecă brânzeturile cu un ou și mărarul. / Taie foietajul pătrate, pune umplutura și strânge colțurile. / Unge cu al doilea ou bătut. / Coace 22 de minute la 200°C.
+Mix the cheeses with one egg and the dill. / Cut the pastry into squares, add the filling and pinch the corners together. / Brush with the second egg, beaten. / Bake for 22 minutes at 200°C.
+
+placinta_varza|ll_placinta_cu_varza_reteta_taraneasca|G|ro|6|70|p,c|2|
+Plăcintă cu varză|Cabbage pie
+foi_placinta:400 varza:900 ceapa:150 ulei:60 marar:10 boia:2 sare:5 piper:1
+Călește ceapa și varza tăiată fin în jumătate din ulei, 25 de minute, până se îndulcește; condimentează. / Unge pe rând jumătate din foi cu ulei și așază-le în tavă. / Pune varza cu mărar, apoi restul de foi unse. / Crestează porțiile și coace 32 de minute la 190°C.
+Cook the onion and finely shredded cabbage in half the oil for 25 minutes until sweet; season. / Brush half the filo sheets with oil and layer in a tin. / Add the cabbage with dill, then the remaining oiled sheets. / Score into portions and bake for 32 minutes at 190°C.
+
+placinta_branza|ll_burek_cu_branza_cu_foi_subtiri_facute_in|G|ro|6|55|c|2|
+Plăcintă rotită cu brânză|Spiral cheese pie
+foi_placinta:400 telemea:250 branza_vaci:200 oua:100 iaurt:120 ulei:35
+Amestecă brânzeturile cu un ou și jumătate din iaurt. / Unge două foi cu ulei, pune umplutura pe margine și rulează. / Așază rolele în spirală, într-o tavă rotundă. / Unge cu restul de iaurt bătut cu ou și coace 35 de minute la 190°C.
+Mix the cheeses with one egg and half the yogurt. / Oil two filo sheets, put the filling along the edge and roll. / Arrange the rolls in a spiral in a round tin. / Brush with the remaining yogurt beaten with an egg and bake for 35 minutes at 190°C.
+
+lipii_ceapa|ll_lipii_cu_ceapa_verde_la_tigaie_se_desfac|G|as|4|45|p|1|
+Lipii cu ceapă verde la tigaie|Scallion flatbreads
+faina:300 ceapa_verde:100 ulei:35 sare:4 susan:8
+Amestecă făina cu 170 ml de apă fierbinte și sare, frământă și lasă 20 de minute. / Întinde 4 foi, unge-le cu ulei, presară ceapă verde, rulează și fă melci. / Aplatizează-i din nou. / Prăjește-i 3 minute pe fiecare parte și presară susan.
+Mix the flour with 170 ml of hot water and salt, knead and rest for 20 minutes. / Roll 4 sheets, brush with oil, scatter with spring onion, roll up and coil. / Flatten again. / Fry for 3 minutes per side and sprinkle with sesame.
+
+placinte_lespede|ll_placinte_coapte_pe_lespede_ca_in_ardeal|G|ro|5|50|p|1|
+Plăcinte pe lespede cu cartofi|Potato-filled griddle flatbreads
+faina:350 cartofi:400 ceapa:120 iaurt:120 ulei:30 marar:8 sare:5 piper:1
+Frământă făina cu iaurtul, sare și 100 ml de apă; lasă 20 de minute. / Fierbe și zdrobește cartofii cu ceapa călită, mărar și piper. / Umple 5 bucăți de aluat, închide-le și întinde-le subțire. / Coace-le în tigaie uscată 3 minute pe fiecare parte și unge-le cu puțin ulei.
+Knead the flour with the yogurt, salt and 100 ml of water; rest for 20 minutes. / Boil and mash the potatoes with the fried onion, dill and pepper. / Fill 5 pieces of dough, seal and roll thin. / Cook in a dry pan for 3 minutes per side and brush with a little oil.
+
+saratele|ll_saratele_cu_branza_si_chimen|G|ro|8|50|c|6|
+Sărățele cu brânză și chimen|Cheese and caraway sticks
+faina:300 unt:130 telemea:150 cascaval:50 oua:50 iaurt:50 chimen:3
+Freacă făina cu untul, adaugă telemeaua rasă și iaurtul și strânge aluatul. / Ține-l 20 de minute la rece și întinde-l de 6 mm. / Unge cu ou, presară cașcaval și chimen și taie bețe. / Coace 16 minute la 190°C.
+Rub the flour with the butter, add the grated cheese and yogurt and bring together. / Chill for 20 minutes and roll 6 mm thick. / Brush with egg, sprinkle with cheese and caraway and cut into sticks. / Bake for 16 minutes at 190°C.
+
+cornulete_sunca|ll_cornuri_sarate_aperitiv_simple_sau_umplu|G|ro|8|85|c|3|k
+Cornulețe sărate cu șuncă|Savoury ham crescents
+faina:450 lapte:200 unt:70 oua:50 sunca:180 cascaval:80 drojdie:6 zahar:8 sare:6
+Frământă făina cu laptele călduț, drojdia, zahărul, untul și sarea; lasă la dospit 45 de minute. / Întinde două cercuri și taie-le triunghiuri. / Pune șuncă și cașcaval și rulează de la bază. / Unge cu ou și coace 18 minute la 190°C.
+Knead the flour with the lukewarm milk, yeast, sugar, butter and salt; let rise for 45 minutes. / Roll two circles and cut into triangles. / Add ham and cheese and roll from the wide end. / Brush with egg and bake for 18 minutes at 190°C.
+
+covrigi_unt|ll_covrigi_pufosi_cu_unt_reteta_video|G|de|8|80|c|2|k
+Covrigi pufoși cu unt|Soft buttery pretzels
+faina:450 lapte:150 unt:60 drojdie:6 zahar:15 praf_copt:15 oua:50 sare:8
+Frământă făina cu laptele, 120 ml de apă, drojdia, zahărul, jumătate din unt și sarea; lasă 45 de minute. / Fă 8 suluri și împletește-le covrigi. / Dă-i 20 de secunde prin apă fierbinte cu praf de copt. / Unge cu ou, coace 14 minute la 220°C și dă-i cu restul de unt topit.
+Knead the flour with the milk, 120 ml of water, yeast, sugar, half the butter and salt; rest for 45 minutes. / Roll 8 ropes and twist into pretzels. / Dip for 20 seconds in hot water with the baking powder. / Brush with egg, bake for 14 minutes at 220°C and brush with the remaining melted butter.
+
+pogacele|ll_pogacele_cu_branza_si_unt_reteta_video_p|G|ro|8|80|c|4|
+Pogăcele cu brânză|Cheese scones
+faina:400 telemea:180 unt:120 smantana:100 oua:50 cascaval:40 drojdie:6 zahar:5 sare:2
+Frământă făina cu untul, brânza rasă, smântâna, drojdia dizolvată în 50 ml de apă și zahărul. / Lasă aluatul 35 de minute, întinde-l de 2 cm și crestează-l în romburi. / Taie rondele, unge-le cu ou și pune cașcaval. / Coace 20 de minute la 190°C.
+Knead the flour with the butter, grated cheese, sour cream, yeast dissolved in 50 ml of water and sugar. / Rest for 35 minutes, roll 2 cm thick and score a diamond pattern. / Cut rounds, brush with egg and top with cheese. / Bake for 20 minutes at 190°C.
+
+naut_crocant||G|us|2|15|p|0|
+Năut crocant la tigaie|Crispy pan-roasted chickpeas
+naut:240 ulei_masline:10 boia:3 usturoi:3 sare:1
+Scurge năutul și usucă-l foarte bine. / Rumenește-l în ulei 10 minute, scuturând tigaia. / Pune boiaua, usturoiul și sarea în ultimul minut.
+Drain the chickpeas and dry very well. / Fry in the oil for 10 minutes, shaking the pan. / Add the paprika, garlic and salt for the last minute.
+
+prune_nuci|prune_nuci|G|ro|1|2|n|0|
+Prune uscate cu nuci|Prunes with walnuts
+prune_uscate:40 nuci:15
+Pune câte o bucată de nucă în fiecare prună.
+Tuck a piece of walnut into each prune.

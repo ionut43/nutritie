@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { useRouter } from 'expo-router';
 import { useSafeKeepAwake as useKeepAwake } from './keepAwake';
 import React, { useEffect, useRef, useState } from 'react';
@@ -59,8 +60,8 @@ export function ShoppingView() {
 
   const shareList = () => {
     const all = AISLE_ORDER.map((a) => ({ a, list: items.filter((s) => ING[s.ingId]?.aisle === a) })).filter((x) => x.list.length);
-    const lines = all.map(({ a, list }) => `${AISLE_LABEL[a]}:\n${list.map((s) => `${s.checked ? '✓' : '☐'} ${ING[s.ingId].name} – ${fmtPackage(s.ingId, s.packages)}`).join('\n')}`);
-    Share.share({ message: `Cumpărături la ${STORE[store].name} (${fmtDate(fromISO(plan.startISO))}):\n\n${lines.join('\n\n')}\n\nTotal estimat: ${fmtRon(total)}` });
+    const lines = all.map(({ a, list }) => `${tr(AISLE_LABEL[a])}:\n${list.map((s) => `${s.checked ? '✓' : '☐'} ${tr(ING[s.ingId].name)} – ${tr(fmtPackage(s.ingId, s.packages))}`).join('\n')}`);
+    Share.share({ message: `${tr(`Cumpărături la ${STORE[store].name} (${fmtDate(fromISO(plan.startISO))}):`)}\n\n${lines.join('\n\n')}\n\n${tr(`Total estimat: ${fmtRon(total)}`)}` });
   };
   const toggle = (id: string) => { tick(); toggleShopItem(plan.id, id); };
 
@@ -224,7 +225,7 @@ function SwipeRow({ s, price, from, big, onToggle, onDetail }: { s: ShoppingItem
   const dot = big ? 32 : 28;
   return (
     <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }], flexDirection: 'row', alignItems: 'center', minHeight: big ? 70 : 58, borderBottomWidth: 1, borderBottomColor: t.border }}>
-      <Pressable onPress={onToggle} hitSlop={6} accessibilityRole="checkbox" accessibilityLabel={i.name} accessibilityState={{ checked: s.checked }} style={{ paddingRight: 14, minHeight: 44, justifyContent: 'center' }}>
+      <Pressable onPress={onToggle} hitSlop={6} accessibilityRole="checkbox" accessibilityLabel={tr(i.name)} accessibilityState={{ checked: s.checked }} style={{ paddingRight: 14, minHeight: 44, justifyContent: 'center' }}>
         <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2, borderColor: s.checked ? t.primary : t.muted, backgroundColor: s.checked ? t.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
           {s.checked && <Icon name="checkmark" color={t.onPrimary} size={17} />}
         </View>

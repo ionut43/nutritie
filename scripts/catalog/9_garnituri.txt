@@ -1,0 +1,53 @@
+garnitura_paine||-|ro|1|0|n|4|g
+Pâine|Bread
+paine:100
+Două felii groase de pâine, cam 100 g.
+Two thick slices of bread, about 100 g.
+
+garnitura_salata||-|ro|1|5|n|1|g
+Salată de varză cu morcov|Cabbage and carrot salad
+varza:150 morcov:60 ulei:8 otet:5 sare:1
+Taie varza fideluță și freac-o cu puțină sare. / Adaugă morcovul ras, uleiul și oțetul.
+Shred the cabbage and rub with a little salt. / Add the grated carrot, oil and vinegar.
+
+garnitura_piure||-|ro|1|25|p|2|g
+Piure de cartofi|Mashed potatoes
+cartofi:250 lapte:60 unt:10 sare:1
+Fierbe cartofii bucăți în apă cu sare, cam 20 de minute. / Scurge-i, zdrobește-i cu untul și adaugă laptele cald treptat, până e cremos.
+Boil the potato pieces in salted water for about 20 minutes. / Drain, mash with the butter and gradually add the warm milk until creamy.
+
+garnitura_cartofi_prajiti||-|ro|1|25|pf|0|g
+Cartofi prăjiți|French fries
+cartofi:220 ulei:15 sare:1
+Taie cartofii bețe, clătește-i și usucă-i bine. / Prăjește-i în ulei încins sau 18–20 de minute la 200°C în air fryer, apoi sărează-i.
+Cut the potatoes into sticks, rinse and dry well. / Fry in hot oil or air-fry for 18–20 minutes at 200°C, then salt.
+
+garnitura_cartofi_cuptor|ll_cartofi_noi_cu_parmezan_reteta_la_air_fr|-|ro|1|40|ca|1|g
+Cartofi la cuptor cu usturoi|Garlic roast potatoes
+cartofi:250 ulei:10 usturoi:3 marar:3 sare:1
+Amestecă sferturile de cartofi cu ulei și sare. / Coace 35 de minute la 200°C, întorcându-i o dată. / Usturoi pisat și mărar la final.
+Toss the potato wedges with oil and salt. / Roast for 35 minutes at 200°C, turning once. / Finish with crushed garlic and dill.
+
+garnitura_cartofi_natur||-|ro|1|25|p|1|g
+Cartofi natur cu mărar|Boiled potatoes with dill
+cartofi:250 ulei:8 marar:3 sare:1
+Fierbe cartofii curățați în apă cu sare, 20 de minute. / Scurge-i, stropește-i cu ulei și presară mărar.
+Boil the peeled potatoes in salted water for 20 minutes. / Drain, drizzle with oil and scatter with dill.
+
+garnitura_orez||-|ro|1|25|p|2|g
+Orez cu legume|Rice with vegetables
+orez:65 mazare:40 morcov:40 ceapa:20 ulei:8 sare:1
+Înmoaie ceapa și morcovul tăiate mărunt în ulei. / Pune orezul spălat, mazărea, sarea și 140 ml de apă fierbinte și lasă acoperit 15 minute la foc mic.
+Soften the finely chopped onion and carrot in the oil. / Add the rinsed rice, peas, salt and 140 ml of hot water and cook covered on low for 15 minutes.
+
+garnitura_mamaliga||-|ro|1|20|p|1|g
+Mămăligă|Polenta
+malai:80 sare:1
+Pune la fiert 340 ml de apă cu sare și adaugă mălaiul în ploaie. / Amestecă des 15 minute, la foc mic, până se desprinde de vas.
+Bring 340 ml of salted water to the boil and rain in the cornmeal. / Stir often for 15 minutes over low heat until it comes away from the pan.
+
+garnitura_legume|ll_legume_radacinoase_la_air_fryer_reteta_v|-|ro|1|15|p|1|g
+Legume sotate|Sautéed vegetables
+broccoli:150 morcov:80 fasole_verde:100 ulei:8 usturoi:2 sare:1
+Fierbe legumele 4 minute în apă cu sare, să rămână crocante. / Scurge-le și trage-le 2 minute în tigaie cu ulei și usturoi.
+Boil the vegetables for 4 minutes in salted water, keeping them crisp. / Drain and toss for 2 minutes in a pan with the oil and garlic.

@@ -1,0 +1,269 @@
+fasole_batuta|ll_fasole_batuta_cu_ceapa_calita_reteta_ca|PG|ro|4|25|p,b|4|b
+Fasole bătută cu ceapă călită|Mashed white beans with fried onions
+fasole_conserva:720 ceapa:300 usturoi:12 ulei:45 pasta_tomate:20 boia:5 paine:250 castraveti_murati:150 sare:3
+Încălzește fasolea 5 minute cu puțină apă, apoi pasează-o cu usturoiul, 20 ml de ulei și sare. / Călește ceapa solzi în restul de ulei, 12 minute, până se aurește. / Pune pasta de tomate și boiaua și ia tigaia de pe foc. / Toarnă ceapa peste fasole și servește cu pâine și murături.
+Warm the beans for 5 minutes with a little water, then blend with the garlic, 20 ml of the oil and salt. / Fry the sliced onion in the remaining oil for 12 minutes until golden. / Add the tomato paste and paprika and take off the heat. / Spoon the onion over the beans and serve with bread and pickles.
+
+iahnie_fasole|ll_iahnie_de_fasole_boabe_reteta_de_post,iahnie_fasole|P|ro|4|45|p|5|fb
+Iahnie de fasole|Romanian bean stew
+fasole_conserva:720 ceapa:250 morcov:150 ardei:120 pasta_tomate:40 ulei:35 cimbru:2 foi_dafin:1 boia:4 paine:250 sare:3
+Călește ceapa, morcovul și ardeiul în ulei, 10 minute. / Adaugă boiaua, pasta de tomate, cimbrul și dafinul. / Pune fasolea și 350 ml de apă și fierbe 20 de minute la foc mic. / Zdrobește câteva boabe, să se lege sosul, și servește cu pâine.
+Fry the onion, carrot and pepper in the oil for 10 minutes. / Add the paprika, tomato paste, thyme and bay leaf. / Add the beans and 350 ml of water and simmer for 20 minutes. / Crush a few beans to thicken the sauce and serve with bread.
+
+fasole_cuptor|ll_fasole_scazuta_de_post_la_cuptor_reteta|P|gr|4|60|p,c|5|b
+Fasole la cuptor cu roșii și verdeață|Baked beans with tomatoes and herbs
+fasole_conserva:720 rosii_pasate:400 ceapa:200 morcov:120 telina:60 usturoi:10 ulei_masline:35 patrunjel:15 oregano:1 zahar:5 paine:250 sare:3
+Înmoaie ceapa, morcovul și țelina în ulei, 8 minute. / Pune usturoiul, roșiile, zahărul și oregano și fierbe 10 minute. / Amestecă fasolea și jumătate din pătrunjel și mută totul în tavă, cu un pahar de apă. / Coace 35 de minute la 190°C, până scade sosul.
+Soften the onion, carrot and celeriac in the oil for 8 minutes. / Add the garlic, tomatoes, sugar and oregano and cook for 10 minutes. / Stir in the beans and half the parsley and transfer to a dish with a glass of water. / Bake for 35 minutes at 190°C until the sauce is thick.
+
+mazare_post|er_mazare_cu_cartofi_si_morcovi_noi,ll_mancare_de_mazare_cu_morcovi|P|ro|4|40|p|3|fb
+Mâncare de mazăre cu morcovi și cartofi|Pea stew with carrots and potatoes
+mazare:700 cartofi:350 morcov:250 ceapa:150 pasta_tomate:35 ulei:30 usturoi:8 marar:15 paine:200 sare:6
+Călește ceapa și morcovul rondele în ulei, 6 minute. / Adaugă pasta de tomate, cartofii cuburi și 500 ml de apă și fierbe 12 minute. / Pune mazărea și mai fierbe 12 minute. / Usturoi pisat și mărar; pâine alături.
+Fry the onion and sliced carrot in the oil for 6 minutes. / Add the tomato paste, cubed potatoes and 500 ml of water and cook for 12 minutes. / Add the peas and cook 12 minutes more. / Finish with crushed garlic and dill; serve with bread.
+
+mazare_smantana|ll_mazare_cu_sos_alb_cu_smantana_reteta_de|P|ro|3|30|p|2|
+Mazăre cu sos alb și ouă|Creamed peas with eggs
+mazare:600 oua:300 lapte:200 smantana:100 faina:20 unt:20 ceapa:60 marar:10 zahar:3 sare:4
+Topește untul, înmoaie ceapa tocată fin, presară făina și amestecă un minut. / Toarnă laptele și 150 ml de apă, bătând, apoi pune mazărea și fierbe 12 minute. / Adaugă smântâna, zahărul, sarea și mărarul. / Servește cu ouă ochiuri sau fierte.
+Melt the butter, soften the finely chopped onion, sprinkle in the flour and stir for a minute. / Whisk in the milk and 150 ml of water, then add the peas and cook for 12 minutes. / Add the sour cream, sugar, salt and dill. / Serve with fried or boiled eggs.
+
+dovlecei_smantana|ll_mancare_de_dovlecei_tuspais_ciuspais_cu|P|ro|3|30|p|2|
+Mâncare de dovlecei cu smântână și ouă|Creamed zucchini with eggs
+dovlecei:900 smantana:180 oua:200 faina:15 ceapa:80 ulei:15 usturoi:6 marar:15 otet:5 paine:150 sare:4
+Rade dovleceii pe răzătoarea mare, sărează-i și lasă-i 10 minute. / Călește ceapa în ulei, adaugă dovleceii storși și înăbușă-i 10 minute. / Amestecă smântâna cu făina și toarn-o peste ei; mai lasă 4 minute. / Usturoi, mărar și un strop de oțet; ouă fierte și pâine alături.
+Coarsely grate the zucchini, salt and leave for 10 minutes. / Soften the onion in the oil, add the squeezed zucchini and cook for 10 minutes. / Mix the sour cream with the flour and stir it in; cook 4 minutes more. / Add garlic, dill and a dash of vinegar; serve with boiled eggs and bread.
+
+dovlecei_rosii|ll_mancare_de_dovlecei_cu_rosii_si_ardei_re|P|ro|3|45|p|3|b
+Mâncare de dovlecei cu roșii și cartofi|Zucchini, tomato and potato stew
+dovlecei:800 cartofi:500 rosii:400 ardei:200 ceapa:150 usturoi:10 ulei:35 marar:10 paine:200 sare:6
+Călește ceapa și ardeiul în ulei 6 minute. / Pune cartofii cuburi și 200 ml de apă și fierbe acoperit 12 minute. / Adaugă dovleceii și roșiile tăiate și mai lasă 15 minute, descoperit. / Usturoi și mărar la final.
+Fry the onion and pepper in the oil for 6 minutes. / Add the cubed potatoes and 200 ml of water and cook covered for 12 minutes. / Add the chopped zucchini and tomatoes and cook uncovered for 15 minutes. / Finish with garlic and dill.
+
+tocanita_cartofi|ll_mancare_de_cartofi_tocanita_simpla_de_po|P|ro|3|45|p|3|fb
+Tocăniță de cartofi|Potato stew
+cartofi:1200 ceapa:250 ardei:200 morcov:100 rosii_pasate:200 ulei:35 boia:8 usturoi:8 cimbru:1 patrunjel:10 castraveti_murati:200 sare:7
+Călește ceapa în ulei 8 minute, apoi ardeiul și morcovul. / Trage de pe foc, amestecă boiaua, apoi pune cartofii bucăți și 600 ml de apă. / Fierbe 18 minute, adaugă roșiile și cimbrul și mai lasă 7 minute. / Usturoi, pătrunjel și murături alături.
+Fry the onion in the oil for 8 minutes, then the pepper and carrot. / Take off the heat, stir in the paprika, then add the potato chunks and 600 ml of water. / Cook for 18 minutes, add the tomatoes and thyme and cook 7 minutes more. / Finish with garlic and parsley; serve with pickles.
+
+ghiveci|ll_ghiveci_calugaresc_reteta_de_post_sanato,er_ghiveci_de_legume_cu_branza|P|ro|4|70|p,c|4|fb
+Ghiveci călugăresc|Oven-baked vegetable stew (ghiveci)
+cartofi:500 vinete:300 dovlecei:300 morcov:200 fasole_verde:200 mazare:150 ardei:200 ceapa:200 rosii_pasate:400 orez:60 ulei:50 usturoi:10 cimbru:2 patrunjel:10 sare:8
+Călește ceapa, morcovul și ardeiul în jumătate din ulei. / Taie restul legumelor cuburi și amestecă-le într-o tavă mare cu legumele călite și orezul. / Toarnă roșiile, restul de ulei, 300 ml de apă, sare și cimbru. / Coace acoperit 35 de minute la 190°C, apoi descoperit 15 minute; usturoi și pătrunjel.
+Fry the onion, carrot and pepper in half the oil. / Dice the other vegetables and mix in a large dish with the fried ones and the rice. / Add the tomatoes, remaining oil, 300 ml of water, salt and thyme. / Bake covered for 35 minutes at 190°C, then uncovered for 15; add garlic and parsley.
+
+spanac_ou|ll_spanac_cu_usturoi_si_lapte_reteta_video|P|ro|3|30|p|2|b
+Mâncare de spanac cu ou și mămăligă|Creamed spinach with eggs and polenta
+spanac:700 oua:300 malai:180 lapte:200 faina:15 unt:20 usturoi:12 ulei:10 sare:5
+Pune mămăliga la fiert din mălai și 750 ml de apă cu sare. / Topește untul, amestecă făina, toarnă laptele și lasă să se îngroașe. / Adaugă spanacul dezghețat și stors și fierbe 8 minute; usturoi la final. / Prăjește ouăle ochiuri în ulei și pune-le deasupra.
+Start the polenta with the cornmeal and 750 ml of salted water. / Melt the butter, stir in the flour, add the milk and cook until thick. / Add the thawed, squeezed spinach and cook for 8 minutes; add garlic at the end. / Fry the eggs in the oil and serve on top.
+
+mamaliga_branza_ou|er_mamaliguta_cu_branza,mamaliga_branza|MP|ro|2|25|p|1|b
+Mămăligă cu brânză, smântână și ou|Polenta with cheese, sour cream and egg
+malai:160 telemea:120 smantana:100 oua:100 unt:10 sare:3
+Pune la fiert 650 ml de apă cu sare și adaugă mălaiul în ploaie. / Amestecă des, la foc mic, 15 minute. / Prăjește ouăle în unt. / Pune mămăliga în farfurie, sfărâmă brânza deasupra, adaugă smântâna și oul.
+Bring 650 ml of salted water to the boil and rain in the cornmeal. / Stir often over low heat for 15 minutes. / Fry the eggs in the butter. / Plate the polenta, crumble the cheese on top and add the sour cream and egg.
+
+bulz|er_bulz|P|ro|4|45|p,c|2|
+Bulz la cuptor cu brânză|Baked polenta with cheese (bulz)
+malai:300 telemea:250 cascaval:100 smantana:150 costita:100 unt:20 sare:4
+Fă o mămăligă potrivit de tare din mălai și 1,1 litri de apă cu sare; amestecă untul. / Rumenește costița cuburi. / Pune într-o tavă jumătate din mămăligă, telemeaua, cașcavalul și costița, apoi restul. / Unge cu smântână și coace 18 minute la 210°C.
+Make a fairly firm polenta from the cornmeal and 1.1 litres of salted water; stir in the butter. / Brown the diced bacon. / Layer half the polenta, the cheeses and bacon in a dish, then the rest. / Spread with sour cream and bake for 18 minutes at 210°C.
+
+cascaval_pane|ll_cascaval_pane_reteta_video|P|ro|3|40|p|1|
+Cașcaval pane cu cartofi|Fried breaded cheese with potatoes
+cascaval:300 cartofi:700 oua:100 pesmet:70 faina:30 salata:100 ulei:45 sare:4
+Coace cartofii tăiați bețe cu puțin ulei și sare, 30 de minute la 210°C. / Taie cașcavalul felii de un centimetru. / Trece-le prin făină, ou, pesmet, apoi încă o dată prin ou și pesmet; ține-le 10 minute la congelator. / Prăjește-le un minut pe fiecare parte și servește imediat, cu salată.
+Bake the potato sticks with a little oil and salt for 30 minutes at 210°C. / Cut the cheese into 1 cm slices. / Coat in flour, egg, breadcrumbs, then egg and breadcrumbs again; freeze for 10 minutes. / Fry for a minute per side and serve at once with salad.
+
+cartofi_frantuzesti|ll_cartofi_frantuzesti_la_cuptor_reteta_sim|P|ro|5|75|p,c|3|b
+Cartofi franțuzești cu ouă și brânză|Layered potato, egg and cheese bake
+cartofi:1200 oua:400 smantana:300 telemea:200 unt:20 boia:2 patrunjel:10 sare:5
+Fierbe cartofii în coajă 20 de minute și 6 ouă tari; curăță-le și feliază-le. / Unge tava cu unt și așază rânduri de cartofi, ouă și brânză rasă. / Bate smântâna cu cele 2 ouă rămase și sare și toarnă peste. / Presară boia și coace 35 de minute la 190°C.
+Boil the potatoes in their skins for 20 minutes and hard-boil 6 eggs; peel and slice. / Butter a dish and layer the potatoes, eggs and grated cheese. / Beat the sour cream with the remaining 2 eggs and salt and pour over. / Dust with paprika and bake for 35 minutes at 190°C.
+
+cartofi_smantana_bacon|ll_cartofi_cu_bacon_si_smantana_la_cuptor_r|P|eu|5|75|c|3|
+Cartofi la cuptor cu bacon și smântână|Potato, bacon and cream bake
+cartofi:1200 costita:200 smantana:200 lapte:200 cascaval:80 ceapa:120 usturoi:6 cimbru:1 sare:5
+Taie cartofii felii foarte subțiri și ceapa solzi. / Amestecă smântâna cu laptele, usturoiul, cimbrul și sarea. / Pune în tavă cartofi, ceapă și bacon, de două ori, și toarnă sosul. / Coace acoperit 40 de minute la 190°C, apoi cu cașcaval, descoperit, 18 minute.
+Slice the potatoes very thinly and the onion into rings. / Mix the sour cream with the milk, garlic, thyme and salt. / Layer potatoes, onion and bacon twice in a dish and pour over the sauce. / Bake covered for 40 minutes at 190°C, then uncovered with the cheese for 18.
+
+broccoli_gratinat|ll_broccoli_cu_cartofi_la_cuptor_gratinati,ll_gratin_de_broccoli_si_morcovi_cu_multa_b|P|eu|3|60|p,c|3|
+Broccoli cu cartofi gratinați|Broccoli and potato gratin
+broccoli:500 cartofi:700 lapte:350 cascaval:130 unt:25 faina:25 usturoi:6 nucsoara:1 sare:5
+Fierbe cartofii felii 8 minute, adaugă broccoli pentru încă 3 și scurge-le. / Topește untul, amestecă făina, toarnă laptele și bate până se îngroașă. / Pune usturoiul, nucșoara și jumătate din cașcaval în sos. / Toarnă peste legume, presară restul de cașcaval și coace 25 de minute la 200°C.
+Boil the sliced potatoes for 8 minutes, add the broccoli for 3 more and drain. / Melt the butter, stir in the flour, add the milk and whisk until thick. / Stir the garlic, nutmeg and half the cheese into the sauce. / Pour over the vegetables, top with the remaining cheese and bake for 25 minutes at 200°C.
+
+dovlecei_gratinati|ll_dovlecei_gratinati_fara_carne_la_cuptor,ll_dovlecei_cu_branza_si_rosii_la_cuptor|P|ro|3|50|c|2|
+Dovlecei gratinați cu brânză și ouă|Zucchini gratin with cheese and eggs
+dovlecei:900 telemea:150 oua:150 smantana:150 cascaval:50 usturoi:6 marar:10 pesmet:20 paine:150 sare:1
+Taie dovleceii rondele, sărează-i 10 minute și usucă-i. / Presară pesmet într-o tavă și așază dovleceii cu brânza sfărâmată. / Bate ouăle cu smântâna, usturoiul și mărarul și toarnă peste. / Cașcaval deasupra; coace 35 de minute la 190°C.
+Slice the zucchini, salt for 10 minutes and dry. / Sprinkle breadcrumbs in a dish and layer the zucchini with the crumbled cheese. / Beat the eggs with the sour cream, garlic and dill and pour over. / Top with cheese and bake for 35 minutes at 190°C.
+
+vinete_mozzarella|ll_vinete_alla_pizzaiola_vinete_cu_mozzarel|P|it|3|50|c|2|o
+Vinete cu roșii și mozzarella la cuptor|Baked eggplant with tomato and mozzarella
+vinete:900 rosii_pasate:300 mozzarella:250 parmezan:25 usturoi:6 ulei_masline:35 oregano:1 paine:150 sare:4
+Taie vinetele rondele groase, unge-le cu ulei și sare și coace-le 20 de minute la 210°C, întorcându-le o dată. / Amestecă roșiile cu usturoi și oregano. / Pune pe fiecare felie sos, mozzarella și parmezan. / Mai coace 10 minute; pâine alături.
+Cut the eggplants into thick rounds, brush with oil and salt and bake for 20 minutes at 210°C, turning once. / Mix the tomatoes with garlic and oregano. / Top each slice with sauce, mozzarella and parmesan. / Bake 10 minutes more; serve with bread.
+
+ratatouille|ratatouille,ll_ratatouille|P|fr|4|55|p|4|fo
+Ratatouille cu orez|Ratatouille with rice
+vinete:500 dovlecei:400 ardei:300 rosii_pasate:400 ceapa:150 orez:240 usturoi:12 ulei_masline:45 cimbru:2 busuioc:1 sare:6
+Rumenește separat vinetele și dovleceii cuburi, fiecare cu puțin ulei. / Înmoaie ceapa și ardeiul în restul de ulei, apoi usturoiul. / Adaugă roșiile, cimbrul și legumele rumenite și lasă 20 de minute la foc mic. / Servește cu orez și busuioc.
+Brown the diced eggplant and zucchini separately, each with a little oil. / Soften the onion and pepper in the remaining oil, then the garlic. / Add the tomatoes, thyme and browned vegetables and simmer for 20 minutes. / Serve with rice and basil.
+
+chili_vegetal|ll_chili_fara_carne_reteta_vegana_cu_arome,chili_vegetarian|P|mx|4|40|p|4|ofb
+Chili fără carne cu orez|Vegan bean chili with rice
+fasole_rosie:480 fasole_neagra:240 porumb:150 rosii_pasate:500 orez:240 ardei:200 ceapa:150 usturoi:10 ulei:20 chimen:4 boia:5 chili:2 cacao:4 sare:4
+Călește ceapa și ardeiul în ulei 7 minute. / Pune usturoiul, chimenul, boiaua și fulgii de chili, un minut. / Adaugă roșiile, cacaua și 150 ml de apă, apoi fasolea și fierbe 20 de minute. / Amestecă porumbul și servește cu orez.
+Fry the onion and pepper in the oil for 7 minutes. / Add the garlic, cumin, paprika and chilli flakes for a minute. / Add the tomatoes, cocoa and 150 ml of water, then the beans, and simmer for 20 minutes. / Stir in the corn and serve with rice.
+
+linte_mancare|ll_mancare_de_linte_de_post_cu_rosii_si_leg|P|ro|4|45|p|4|fb
+Mâncare de linte cu legume|Lentil and vegetable stew
+linte_verde:300 rosii_pasate:350 morcov:200 ceapa:150 ardei:150 telina:60 usturoi:10 ulei:30 cimbru:1 foi_dafin:1 patrunjel:10 paine:200 sare:6
+Călește ceapa, morcovul, țelina și ardeiul în ulei, 8 minute. / Adaugă lintea spălată, dafinul, cimbrul și 800 ml de apă și fierbe 22 de minute. / Pune roșiile și sarea și mai lasă 10 minute. / Usturoi și pătrunjel; pâine alături.
+Fry the onion, carrot, celeriac and pepper in the oil for 8 minutes. / Add the rinsed lentils, bay leaf, thyme and 800 ml of water and cook for 22 minutes. / Add the tomatoes and salt and simmer 10 minutes more. / Finish with garlic and parsley; serve with bread.
+
+chiftele_linte|ll_chiftele_de_linte_la_cuptor_reteta_de_po|P|ro|4|60|ca|4|fb
+Chiftele de linte la cuptor cu salată de varză|Baked lentil patties with cabbage salad
+linte_verde:250 morcov:100 ceapa:120 pesmet:60 usturoi:8 ulei:35 varza:400 patrunjel:10 chimen:2 boia:3 otet:10 sare:6
+Fierbe lintea 22 de minute și scurge-o foarte bine. / Zdrobește-o cu furculița și amestec-o cu morcovul ras, ceapa călită, usturoiul, pesmetul și condimentele. / Fă 12 chiftele, unge-le cu ulei și coace-le 25 de minute la 200°C, întorcându-le o dată. / Freacă varza tăiată fin cu sare, oțet și ulei.
+Boil the lentils for 22 minutes and drain very well. / Mash with a fork and mix with the grated carrot, fried onion, garlic, breadcrumbs and spices. / Shape 12 patties, brush with oil and bake for 25 minutes at 200°C, turning once. / Rub the shredded cabbage with salt, vinegar and oil.
+
+curry_naut|dal_linte|P|in|4|35|p|4|ofb
+Curry de năut cu spanac și orez|Chickpea and spinach curry with rice
+naut:480 spanac:300 lapte_cocos:200 rosii_pasate:300 orez:240 ceapa:150 usturoi:10 ghimbir:8 curry:10 ulei:20 sare:4
+Călește ceapa în ulei, apoi pune usturoiul, ghimbirul și curry-ul, un minut. / Adaugă roșiile și laptele de cocos și fierbe 8 minute. / Pune năutul și spanacul și mai lasă 10 minute. / Servește cu orez fiert în 480 ml de apă.
+Fry the onion in the oil, then add the garlic, ginger and curry powder for a minute. / Add the tomatoes and coconut milk and simmer for 8 minutes. / Add the chickpeas and spinach and cook 10 minutes more. / Serve with rice cooked in 480 ml of water.
+
+fajitas_naut|fajitas_naut|P|mx|3|25|p|1|ob
+Lipii cu năut și ardei|Chickpea and pepper wraps
+tortilla:248 naut:240 ardei:300 ceapa:120 avocado:100 lamaie:20 boia:4 chimen:3 ulei:20 usturoi:6 sare:3
+Rumenește năutul scurs în jumătate din ulei, cu boia și chimen, 6 minute. / Trage ardeiul și ceapa fâșii pe foc iute, în restul de ulei, 7 minute; usturoi la final. / Zdrobește avocado cu lămâie și sare. / Umple lipiile încălzite.
+Crisp the drained chickpeas in half the oil with the paprika and cumin for 6 minutes. / Fry the sliced pepper and onion over high heat in the remaining oil for 7 minutes; add the garlic at the end. / Mash the avocado with lemon and salt. / Fill the warmed wraps.
+
+orez_ou_mazare|st_orez_ou_legume,ll_orez_prajit_cu_legume_si_ou_reteta_detal|P|as|2|20|p|1|ob
+Orez prăjit cu ou și legume|Vegetable egg fried rice
+orez:160 oua:150 mazare:120 morcov:100 ceapa_verde:40 sos_soia:25 ulei:18 usturoi:6 ghimbir:4
+Fierbe orezul și răcește-l bine (cel de ieri e și mai bun). / Fă ouăle jumări în puțin ulei și scoate-le. / Trage morcovul cuburi mici și mazărea 5 minute, apoi usturoiul și ghimbirul. / Adaugă orezul pe foc iute, sosul de soia, ouăle și ceapa verde.
+Cook the rice and cool it well (yesterday's rice is even better). / Scramble the eggs in a little oil and set aside. / Fry the small-diced carrot and peas for 5 minutes, then the garlic and ginger. / Add the rice over high heat, the soy sauce, eggs and spring onion.
+
+pilaf_ciuperci|ll_pilaf_de_orez_cu_ciuperci_reteta_de_post|P|ro|3|35|p|3|fb
+Pilaf cu ciuperci|Mushroom pilaf
+orez:240 ciuperci:450 ceapa:120 morcov:120 ulei:30 usturoi:8 cimbru:1 patrunjel:10 cub_supa:7 piper:1
+Rumenește ciupercile feliate în jumătate din ulei. / Călește separat ceapa și morcovul, adaugă orezul spălat și amestecă un minut. / Pune 540 ml de apă fierbinte, baza de supă și cimbrul și lasă acoperit 17 minute la foc mic. / Amestecă ciupercile, usturoiul și pătrunjelul.
+Brown the sliced mushrooms in half the oil. / Separately soften the onion and carrot, add the rinsed rice and stir for a minute. / Add 540 ml of hot water, the stock cube and thyme and cook covered on low for 17 minutes. / Fold in the mushrooms, garlic and parsley.
+
+ciuperci_mamaliga|er_papricas_de_ciuperci|P|ro|3|35|p|3|b
+Papricaș de ciuperci cu mămăligă|Mushroom paprikash with polenta
+ciuperci:700 ceapa:200 ardei:150 smantana:150 malai:180 faina:10 boia:8 ulei:25 usturoi:8 patrunjel:10 sare:5
+Pune mămăliga la fiert din mălai și 750 ml de apă cu sare. / Călește ceapa și ardeiul în ulei, apoi ciupercile, până scade apa. / Pe foc stins pune boiaua, apoi 100 ml de apă. / Amestecă smântâna cu făina, adaug-o și fierbe 4 minute; usturoi și pătrunjel.
+Start the polenta with the cornmeal and 750 ml of salted water. / Fry the onion and pepper in the oil, then the mushrooms until dry. / Off the heat add the paprika, then 100 ml of water. / Mix the sour cream with the flour, stir in and simmer for 4 minutes; add garlic and parsley.
+
+varza_post|er_varza_post|P|ro|4|55|p|4|fb
+Varză călită de post cu ciuperci și mămăligă|Vegan braised cabbage with mushrooms and polenta
+varza:1300 ciuperci:300 ceapa:200 pasta_tomate:45 malai:240 ulei:40 boia:4 cimbru:2 foi_dafin:1 sare:7
+Călește ceapa în ulei și adaugă ciupercile felii; rumenește-le 8 minute. / Pune varza fideluță și sarea și înmoaie-o 15 minute, amestecând. / Adaugă pasta de tomate, boiaua, cimbrul, dafinul și un pahar de apă. / Lasă acoperit 22 de minute și servește cu mămăligă.
+Fry the onion in the oil, add the sliced mushrooms and brown for 8 minutes. / Add the shredded cabbage and salt and soften for 15 minutes, stirring. / Add the tomato paste, paprika, thyme, bay leaf and a glass of water. / Cook covered for 22 minutes and serve with polenta.
+
+sarmale_post|sarmale_post_vita|P|ro|6|130|p|5|fh
+Sarmale de post cu orez și ciuperci|Vegan cabbage rolls with rice and mushrooms
+varza_murata:1200 orez:300 ciuperci:400 ceapa:300 morcov:200 nuci:60 pasta_tomate:60 ulei:50 malai:240 cimbru:3 marar:10 boia:4 sare:2
+Călește ceapa, morcovul ras și ciupercile tocate în ulei, 10 minute. / Amestecă orezul, jumătate din pasta de tomate, nucile pisate și condimentele. / Umple foile de varză, fără să strângi prea tare, că orezul crește. / Acoperă cu apă și restul de pastă de tomate și fierbe la foc mic 95 de minute; mămăligă alături.
+Fry the onion, grated carrot and chopped mushrooms in the oil for 10 minutes. / Stir in the rice, half the tomato paste, chopped walnuts and seasonings. / Fill the cabbage leaves, not too tightly, as the rice swells. / Cover with water and the remaining tomato paste and simmer for 95 minutes; serve with polenta.
+
+ardei_post|ll_ardei_umpluti_de_post|P|ro|4|75|p|4|fb
+Ardei umpluți de post|Vegan stuffed peppers
+ardei:1100 orez:250 ciuperci:300 ceapa:200 morcov:200 rosii_pasate:600 ulei:40 marar:10 cimbru:1 sare:7
+Călește ceapa, morcovul ras și ciupercile tocate în ulei. / Amestecă orezul, 100 g de roșii, mărarul, cimbrul și sarea. / Umple ardeii trei sferturi și așază-i în oală. / Pune restul de roșii și apă până la jumătatea lor și fierbe acoperit 50 de minute.
+Fry the onion, grated carrot and chopped mushrooms in the oil. / Stir in the rice, 100 g of the tomatoes, dill, thyme and salt. / Fill the peppers three-quarters full and stand them in a pot. / Add the remaining tomatoes and water halfway up and simmer covered for 50 minutes.
+
+branza_rosii_cuptor|ll_branza_cu_rosii_la_cuptor_saganaki_retet|PG|gr|2|30|ca|1|o
+Brânză feta la cuptor cu roșii|Baked feta with tomatoes
+feta:200 rosii:360 ardei:100 ulei_masline:12 usturoi:4 oregano:1 paine:150
+Pune roșiile bucăți și ardeiul felii într-un vas mic, cu ulei și usturoi. / Așază brânza în mijloc și presară oregano. / Coace 22 de minute la 200°C. / Servește fierbinte, cu pâine prăjită pentru sos.
+Put the chopped tomatoes and sliced pepper in a small dish with the oil and garlic. / Set the cheese in the middle and sprinkle with oregano. / Bake for 22 minutes at 200°C. / Serve hot with toasted bread for the juices.
+
+salata_bulgareasca|salata_bulgareasca|PG|ro|2|20|p|0|
+Salată bulgărească cu ou și telemea|Garden salad with egg, ham and cheese
+rosii:300 castraveti:200 ardei:100 ceapa:50 telemea:100 oua:100 sunca:60 masline:30 ulei:12 otet:5 paine_integrala:100
+Fierbe ouăle 9 minute. / Taie roșiile, castraveții și ardeiul cuburi și ceapa felii subțiri. / Amestecă-le cu ulei și oțet. / Pune deasupra șunca, măslinele, oul felii și telemeaua rasă; pâine alături.
+Boil the eggs for 9 minutes. / Dice the tomatoes, cucumbers and pepper and thinly slice the onion. / Toss with oil and vinegar. / Top with the ham, olives, sliced egg and grated cheese; serve with bread.
+
+salata_greceasca|salata_greceasca_pui|PG|gr|2|15|n|0|o
+Salată grecească|Greek salad
+rosii:360 castraveti:200 ardei:120 ceapa:50 feta:140 masline:50 ulei_masline:20 oregano:1 lamaie:10 paine:140
+Taie roșiile și castraveții bucăți mari, ardeiul rondele și ceapa subțire. / Pune măslinele și stropește cu ulei și lămâie. / Așază feta întreagă deasupra și presară oregano. / Pâine pentru sosul din farfurie.
+Cut the tomatoes and cucumbers into chunks, the pepper into rings and the onion thinly. / Add the olives and dress with oil and lemon. / Lay the feta slab on top and sprinkle with oregano. / Serve with bread to soak up the juices.
+
+salata_cartofi|salata_cartofi_oua,ll_salata_orientala|P|ro|3|40|p|2|b
+Salată orientală cu ouă|Potato salad with eggs and olives
+cartofi:1000 oua:250 ceapa:80 castraveti_murati:150 masline:80 ulei:35 otet:15 mustar:15 patrunjel:10 sare:5
+Fierbe cartofii în coajă și ouăle tari. / Bate uleiul cu oțetul, muștarul și sarea. / Curăță cartofii calzi, taie-i cuburi și toarnă sosul peste ei. / Adaugă ceapa, castraveții, măslinele și ouăle și lasă 20 de minute la rece.
+Boil the potatoes in their skins and hard-boil the eggs. / Whisk the oil with the vinegar, mustard and salt. / Peel and dice the warm potatoes and pour over the dressing. / Add the onion, pickles, olives and eggs and chill for 20 minutes.
+
+cartofi_ochiuri|st_cartofi_ochiuri|P|ro|2|30|p|0|bk
+Cartofi prăjiți cu ochiuri și brânză|Fried potatoes with eggs and cheese
+cartofi:600 oua:200 telemea:60 ulei:30 usturoi:4 sare:3
+Taie cartofii bețe, spală-i și usucă-i bine. / Prăjește-i în ulei, într-o tigaie mare, 18 minute, întorcându-i rar. / Scoate-i, sărează-i și amestecă-i cu usturoi. / Prăjește ouăle în aceeași tigaie și servește cu telemea rasă.
+Cut the potatoes into sticks, rinse and dry well. / Fry in the oil in a large pan for 18 minutes, turning only now and then. / Lift out, salt and toss with garlic. / Fry the eggs in the same pan and serve with grated cheese.
+
+cartofi_copti_umpluti|ll_cartofi_copti_umpluti_cu_branza_si_bacon,st_cartofi_cuptor_ou|P|us|3|75|ca|1|kb
+Cartofi copți umpluți cu brânză|Loaded baked potatoes
+cartofi:1000 branza_vaci:200 cascaval:80 smantana:100 porumb:100 ceapa_verde:30 unt:15 sare:4 piper:1
+Înțeapă cartofii și coace-i întregi 60 de minute la 200°C. / Taie-i în două și scoate o parte din miez. / Amestecă miezul cu brânza, porumbul, untul, jumătate din ceapa verde, sare și piper. / Umple-i, pune cașcaval și mai coace 10 minute; smântână deasupra.
+Prick the potatoes and bake whole for 60 minutes at 200°C. / Halve them and scoop out part of the flesh. / Mix the flesh with the cottage cheese, corn, butter, half the spring onion, salt and pepper. / Fill, top with cheese and bake 10 minutes more; serve with sour cream.
+
+coltunasi_cartofi|coltunasi_cartofi,er_coltunasi_de_post|P|ro|4|80|p|2|h
+Colțunași cu cartofi și brânză|Potato and cheese dumplings
+faina:350 cartofi:500 telemea:120 oua:50 ceapa:150 smantana:150 unt:30 sare:5 piper:1
+Frământă făina cu oul, sare și 130 ml de apă; lasă aluatul 20 de minute. / Fierbe cartofii și zdrobește-i cu brânza și piper. / Întinde aluatul, taie cercuri, umple-le și lipește bine marginile. / Fierbe-i 5 minute după ce se ridică și servește cu ceapă rumenită în unt și smântână.
+Knead the flour with the egg, salt and 130 ml of water; rest for 20 minutes. / Boil the potatoes and mash with the cheese and pepper. / Roll out the dough, cut circles, fill and seal well. / Boil for 5 minutes after they float and serve with butter-fried onion and sour cream.
+
+quiche_sunca|ut_quiche_lorraine|P|fr|5|70|c|3|o
+Tartă sărată cu șuncă și cașcaval|Ham and cheese quiche
+faina:220 unt:110 oua:250 frisca:200 sunca:150 cascaval:120 ceapa:80 nucsoara:1 sare:3
+Freacă făina cu untul rece și sare, leagă cu un ou și 2 linguri de apă și ține aluatul 20 de minute la rece. / Întinde-l în tavă, înțeapă-l și coace-l 12 minute la 190°C. / Pune șunca, ceapa călită și cașcavalul. / Toarnă restul de ouă bătute cu smântâna lichidă și nucșoara și coace 32 de minute la 180°C.
+Rub the flour with the cold butter and salt, bind with an egg and 2 spoons of water and chill for 20 minutes. / Line a tin, prick and bake for 12 minutes at 190°C. / Add the ham, softened onion and cheese. / Pour over the remaining eggs beaten with the cream and nutmeg and bake for 32 minutes at 180°C.
+
+tofu_wok|pad_thai|P|as|2|25|p|2|ob
+Tăiței de orez cu tofu și legume|Rice noodles with tofu and vegetables
+taitei_orez:160 tofu:250 varza:150 morcov:100 ardei:120 ceapa_verde:30 arahide:25 sos_soia:35 zahar:8 lamaie:20 ulei:18 usturoi:6
+Înmoaie tăițeii în apă fierbinte, cât scrie pe pachet. / Usucă tofu, taie-l cuburi și rumenește-l în ulei pe toate părțile. / Trage legumele tăiate fin 4 minute, apoi pune usturoiul. / Adaugă tăițeii, soia, zahărul și lămâia, amestecă un minut și presară arahide și ceapă verde.
+Soak the noodles in hot water as the packet says. / Dry the tofu, cube it and brown in the oil on all sides. / Stir-fry the thinly sliced vegetables for 4 minutes, then add the garlic. / Add the noodles, soy sauce, sugar and lemon, toss for a minute and scatter with peanuts and spring onion.
+
+falafel_lipie|pita_falafel|P|or|3|40|ca|3|ob
+Falafel la cuptor cu lipie|Baked falafel with flatbread
+naut:480 pita:180 faina:40 ceapa:80 usturoi:8 patrunjel:20 tahini:35 lamaie:30 rosii:200 castraveti:150 chimen:4 ulei_masline:20 sare:3
+Zdrobește năutul uscat bine cu ceapa, usturoiul, pătrunjelul, chimenul, făina și sarea; nu-l face pastă. / Fă 12 biluțe turtite, unge-le cu ulei și coace-le 25 de minute la 210°C, întorcându-le o dată. / Subțiază tahini cu lămâie și apă. / Umple lipiile cu falafel, roșii, castraveți și sos.
+Crush the well-dried chickpeas with the onion, garlic, parsley, cumin, flour and salt; don't make a paste. / Shape 12 flattened balls, brush with oil and bake for 25 minutes at 210°C, turning once. / Loosen the tahini with lemon and water. / Fill the flatbreads with falafel, tomatoes, cucumber and sauce.
+
+cuscus_legume|cuscus_legume|P|med|3|25|p|3|ob
+Cușcuș cu legume și năut|Couscous with vegetables and chickpeas
+cuscus:210 naut:240 dovlecei:250 ardei:150 rosii:200 ceapa:100 lamaie:30 ulei_masline:28 usturoi:6 menta:5 patrunjel:15 chimen:2 sare:4
+Toarnă 260 ml de apă clocotită cu sare peste cușcuș, acoperă 6 minute, apoi înfoaie-l cu furculița. / Rumenește ceapa, dovlecelul și ardeiul cuburi în ulei, 8 minute. / Adaugă năutul, usturoiul și chimenul, încă 3 minute. / Amestecă totul cu roșii, lămâie și verdețuri.
+Pour 260 ml of boiling salted water over the couscous, cover for 6 minutes, then fluff with a fork. / Fry the diced onion, zucchini and pepper in the oil for 8 minutes. / Add the chickpeas, garlic and cumin for 3 minutes. / Toss everything with the tomatoes, lemon and herbs.
+
+vinete_iaurt|ll_vinete_coapte_cu_sos_de_iaurt_si_usturoi|P|tr|2|45|ca|2|o
+Vinete coapte cu iaurt, usturoi și năut|Roasted eggplant with garlic yogurt and chickpeas
+vinete:700 iaurt_grec:200 naut:240 usturoi:6 ulei_masline:25 lamaie:15 patrunjel:10 boia:3 paine:120 sare:4
+Taie vinetele în două, crestează-le, unge-le cu ulei și sare și coace-le 35 de minute la 210°C. / Pune năutul cu boia și puțin ulei în tavă, în ultimele 15 minute. / Amestecă iaurtul cu usturoi, lămâie și sare. / Pune iaurtul și năutul peste vinete; pătrunjel și pâine.
+Halve and score the eggplants, brush with oil and salt and roast for 35 minutes at 210°C. / Add the chickpeas with paprika and a little oil to the tray for the last 15 minutes. / Mix the yogurt with garlic, lemon and salt. / Spoon the yogurt and chickpeas over the eggplants; add parsley and serve with bread.
+
+paste_sos_rosii||P|it|3|25|p|3|ok
+Spaghete cu sos de roșii și cașcaval|Spaghetti with tomato sauce and cheese
+paste:300 rosii_pasate:400 ceapa:100 morcov:60 cascaval:60 usturoi:6 ulei:20 zahar:3 oregano:1 sare:4
+Călește ceapa tocată mărunt și morcovul ras în ulei, 6 minute. / Adaugă usturoiul, roșiile, zahărul, oregano și sarea și fierbe 12 minute. / Fierbe spaghetele și scurge-le. / Amestecă-le cu sosul și presară cașcaval ras.
+Fry the finely chopped onion and grated carrot in the oil for 6 minutes. / Add the garlic, tomatoes, sugar, oregano and salt and simmer for 12 minutes. / Cook and drain the spaghetti. / Toss with the sauce and sprinkle with grated cheese.
+
+mamaliga_jumari||MP|ro|2|20|p|0|b
+Mămăligă cu jumări de ouă|Polenta with scrambled eggs
+malai:160 oua:300 unt:15 lapte:30 ceapa_verde:20 sare:3
+Fă o mămăligă moale din mălai și 650 ml de apă cu sare, amestecând 15 minute. / Bate ouăle cu laptele și puțină sare. / Topește untul la foc mic, toarnă ouăle și amestecă încet până sunt cremoase. / Pune-le peste mămăligă, cu ceapă verde.
+Make a soft polenta from the cornmeal and 650 ml of salted water, stirring for 15 minutes. / Beat the eggs with the milk and a little salt. / Melt the butter over low heat, pour in the eggs and stir slowly until creamy. / Spoon over the polenta and top with spring onion.
+
+cartofi_branza||P|ro|3|30|p|1|bk
+Cartofi natur cu brânză și smântână|Boiled potatoes with cottage cheese and sour cream
+cartofi:900 branza_vaci:300 smantana:120 marar:8 unt:20 sare:5
+Fierbe cartofii curățați în apă cu sare, 20 de minute. / Scurge-i și scutură-i în oală cu untul. / Amestecă brânza cu smântâna, mărarul și sare. / Servește cartofii calzi cu brânza deasupra.
+Boil the peeled potatoes in salted water for 20 minutes. / Drain and shake in the pot with the butter. / Mix the cottage cheese with the sour cream, dill and salt. / Serve the hot potatoes topped with the cheese.

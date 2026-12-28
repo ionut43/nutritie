@@ -1,0 +1,179 @@
+somon_broccoli|er_somon_cu_broccoli_la_cuptor|P|eu|2|25|ca|1|
+Somon cu broccoli la cuptor|Baked salmon with broccoli
+somon:300 broccoli:400 cartofi:400 lamaie:30 ulei_masline:20 usturoi:6 marar:5 sare:4 piper:1
+Dă cartofii felii subțiri la cuptor cu jumătate din ulei, 15 minute la 200°C. / Adaugă broccoli bucățele și somonul uns cu ulei, usturoi, sare și piper. / Mai coace 13 minute. / Stropește cu lămâie și presară mărar.
+Bake the thinly sliced potatoes with half the oil for 15 minutes at 200°C. / Add the broccoli florets and the salmon rubbed with oil, garlic, salt and pepper. / Bake 13 minutes more. / Sprinkle with lemon and dill.
+
+somon_orez|ll_somon_la_tigaie_cu_orez_brun_si_legume_r|P|eu|2|35|p|1|
+Somon la tigaie cu orez și legume|Pan-seared salmon with rice and vegetables
+somon:280 orez:140 mazare:100 morcov:120 dovlecei:150 ulei:15 lamaie:20 marar:5 sare:4
+Fierbe orezul în 280 ml de apă cu sare. / Trage morcovul și dovlecelul cuburi mici în jumătate din ulei, 5 minute, apoi pune mazărea încă 4. / Usucă somonul, sărează-l și prăjește-l cu pielea în jos 5 minute, apoi 2 pe partea cealaltă. / Servește cu lămâie și mărar.
+Cook the rice in 280 ml of salted water. / Fry the small-diced carrot and zucchini in half the oil for 5 minutes, then add the peas for 4 more. / Dry and salt the salmon and fry skin-side down for 5 minutes, then 2 on the other side. / Serve with lemon and dill.
+
+pastrav_mamaliga|er_pastrav_la_tigaie,ll_pastrav_prajit_in_crusta_de_malai_reteta|P|ro|3|35|p|1|
+Păstrăv în mălai cu mămăligă și mujdei|Cornmeal-crusted trout with polenta and garlic sauce
+pastrav:750 malai:230 usturoi:20 ulei:40 lamaie:30 patrunjel:5 sare:6
+Fă mămăliga din 180 g de mălai și 750 ml de apă cu sare. / Usucă păstrăvii, sărează-i și dă-i prin restul de mălai. / Prăjește-i 5 minute pe fiecare parte, fără să-i miști. / Freacă usturoiul cu sare, puțin ulei și apă pentru mujdei. / Servește cu lămâie.
+Make the polenta from 180 g of the cornmeal and 750 ml of salted water. / Dry and salt the trout and coat in the remaining cornmeal. / Fry for 5 minutes per side without moving them. / Pound the garlic with salt, a little oil and water for the sauce. / Serve with lemon.
+
+pastrav_cuptor|ll_pastrav_la_cuptor_cu_legume_reteta_expli,ll_pastrav_la_cuptor_reteta_pas_cu_pas|P|ro|2|45|c|1|
+Păstrăv la cuptor cu cartofi și roșii|Baked trout with potatoes and tomatoes
+pastrav:500 cartofi:450 rosii:240 ceapa:80 lamaie:40 ulei_masline:20 usturoi:6 marar:10 sare:4
+Pune cartofii felii subțiri în tavă cu ulei și sare și coace 20 de minute la 200°C. / Umple păstrăvii cu lămâie, usturoi și mărar și sărează-i. / Așază-i peste cartofi, cu roșiile și ceapa alături. / Mai coace 18 minute.
+Put the thinly sliced potatoes in a tin with oil and salt and bake for 20 minutes at 200°C. / Fill the trout with lemon, garlic and dill and season with salt. / Place on the potatoes with the tomatoes and onion alongside. / Bake 18 minutes more.
+
+macrou_gratar|macrou_gratar|P|ro|2|25|g|1|
+Macrou la grătar cu cartofi natur|Grilled mackerel with boiled potatoes
+macrou:400 cartofi:450 lamaie:40 usturoi:6 ulei:8 marar:5 sare:5
+Fierbe cartofii curățați în apă cu sare. / Crestează peștele de trei ori pe fiecare parte și freacă-l cu sare și lămâie. / Frige-l 6 minute pe fiecare parte, pe grătar uns. / Presară mărar pe cartofi și stropește totul cu ulei și usturoi.
+Boil the peeled potatoes in salted water. / Score the fish three times on each side and rub with salt and lemon. / Grill for 6 minutes per side on an oiled grill. / Sprinkle the potatoes with dill and dress everything with oil and garlic.
+
+peste_legume_cuptor|er_peste_cu_legume_la_cuptor,ll_peste_la_cuptor_cu_rosii_si_usturoi_rete|P|ro|3|45|c|2|
+Pește la cuptor cu legume|Baked fish with vegetables
+cod:500 cartofi:500 rosii:300 ardei:150 ceapa:120 usturoi:10 vin_alb:60 ulei_masline:25 cimbru:1 patrunjel:10 sare:5
+Coace cartofii felii cu ceapa, ardeiul și jumătate din ulei, 25 de minute la 200°C. / Pune peste ei roșiile și peștele bine uscat. / Stropește cu vin, restul de ulei, usturoi și cimbru. / Mai coace 15 minute; pătrunjel.
+Bake the sliced potatoes with the onion, pepper and half the oil for 25 minutes at 200°C. / Top with the tomatoes and well-dried fish. / Sprinkle with the wine, remaining oil, garlic and thyme. / Bake 15 minutes more; add parsley.
+
+plachie_peste|er_plachie_de_peste|P|ro|4|60|p,c|3|
+Plachie de pește|Fish baked with onions and tomatoes
+cod:700 ceapa:400 rosii_pasate:400 morcov:150 ardei:150 usturoi:12 ulei:35 vin_alb:80 foi_dafin:1 lamaie:30 paine:200 sare:6
+Călește ceapa solzi, morcovul și ardeiul în ulei, 12 minute. / Adaugă roșiile, vinul, usturoiul și dafinul și lasă să scadă 8 minute. / Pune sosul în tavă, așază peștele sărat deasupra și felii de lămâie. / Coace 25 de minute la 190°C și servește cu pâine.
+Fry the sliced onion, carrot and pepper in the oil for 12 minutes. / Add the tomatoes, wine, garlic and bay leaf and reduce for 8 minutes. / Put the sauce in a dish and lay the salted fish and lemon slices on top. / Bake for 25 minutes at 190°C and serve with bread.
+
+peste_pane|ll_peste_in_crusta_aromata_la_tigaia_dry_co,ll_peste_prajit_in_crusta_crocanta_cu_bere|P|eu|3|35|pa|1|k
+Pește pane cu piure|Breaded fish with mash
+cod:500 cartofi:700 pesmet:70 oua:50 faina:30 lapte:100 unt:15 ulei:30 lamaie:30 sare:5
+Fierbe cartofii și pasează-i cu lapte cald și unt. / Usucă bine peștele, taie-l fâșii și sărează-l. / Trece-l prin făină, ou și pesmet. / Prăjește 3 minute pe fiecare parte și servește cu piure și lămâie.
+Boil the potatoes and mash with warm milk and butter. / Dry the fish well, cut into strips and salt. / Coat in flour, egg and breadcrumbs. / Fry for 3 minutes per side and serve with the mash and lemon.
+
+salata_ton|ll_salata_de_ton_cu_porumb_si_legume_reteta|P|eu|2|15|n|1|b
+Salată de ton cu porumb și legume|Tuna, corn and vegetable salad
+ton:224 porumb:150 salata:120 rosii:200 castraveti:150 ardei:100 ceapa:40 ulei_masline:20 lamaie:30 paine_integrala:100 sare:2
+Taie legumele cuburi și rupe salata. / Scurge tonul și porumbul și adaugă-le. / Amestecă uleiul cu lămâia și sarea și toarnă peste salată. / Servește cu pâine integrală.
+Dice the vegetables and tear the lettuce. / Drain the tuna and corn and add them. / Mix the oil with the lemon and salt and dress the salad. / Serve with wholegrain bread.
+
+salata_paste_ton|st_salata_paste_ton|P|it|3|20|p|2|o
+Salată de paste cu ton și porumb|Tuna and corn pasta salad
+paste:220 ton:224 porumb:150 ardei:120 castraveti_murati:80 iaurt_grec:120 maioneza:25 mustar:8 patrunjel:10 sare:2
+Fierbe pastele și clătește-le cu apă rece. / Amestecă iaurtul cu maioneza, muștarul și sarea. / Adaugă tonul scurs, porumbul, ardeiul și castraveții cuburi mici. / Pune pastele și pătrunjelul și lasă 10 minute la rece.
+Cook the pasta and rinse with cold water. / Mix the yogurt with the mayonnaise, mustard and salt. / Add the drained tuna, corn and finely diced pepper and pickles. / Fold in the pasta and parsley and chill for 10 minutes.
+
+paste_ton|er_paste_cu_ton_si_rosii_cherry,er_paste_cu_ton_si_salsa_verde|P|it|2|20|p|1|o
+Paste cu ton și roșii|Pasta with tuna and tomatoes
+paste:200 ton:112 rosii:240 masline:40 usturoi:8 ulei_masline:20 lamaie:15 patrunjel:10 sare:2
+Pune pastele la fiert. / Încălzește usturoiul în ulei și adaugă roșiile tăiate; lasă-le 6 minute să se înmoaie. / Pune tonul scurs și măslinele. / Amestecă pastele cu puțină apă de fierbere, lămâie și pătrunjel.
+Put the pasta on to boil. / Warm the garlic in the oil and add the chopped tomatoes; soften for 6 minutes. / Add the drained tuna and olives. / Toss with the pasta, a splash of cooking water, lemon and parsley.
+
+creveti_paste|er_paste_creveti|P|it|2|20|p|0|o
+Spaghete cu creveți și usturoi|Garlic shrimp spaghetti
+paste:200 creveti:250 usturoi:12 rosii:120 vin_alb:60 ulei_masline:15 unt:15 ardei_iute:4 patrunjel:10 lamaie:20 sare:3
+Dezgheață creveții și usucă-i bine; pune pastele la fiert. / Prăjește creveții în ulei un minut pe fiecare parte și scoate-i. / Pune untul, usturoiul, ardeiul iute și roșiile, stinge cu vin și lasă 3 minute. / Amestecă pastele și creveții în sos; pătrunjel și lămâie.
+Thaw the shrimp and dry them well; put the pasta on to boil. / Fry the shrimp in the oil for a minute per side and set aside. / Add the butter, garlic, chilli and tomatoes, then the wine, and cook for 3 minutes. / Toss the pasta and shrimp in the sauce; add parsley and lemon.
+
+bolognese|spaghete_bolognese|P|it|5|60|p|4|f
+Spaghete bolognese|Spaghetti bolognese
+paste:450 tocata_mixta:450 rosii_pasate:500 morcov:120 telina:60 ceapa:120 vin_rosu:80 pasta_tomate:20 parmezan:40 ulei_masline:15 usturoi:6 oregano:1 sare:6
+Înmoaie ceapa, morcovul și țelina, tocate foarte mărunt, în ulei. / Adaugă carnea și rumenește-o bine, sfărâmând-o. / Pune pasta de tomate, vinul, apoi roșiile, usturoiul și oregano și fierbe la foc mic 35 de minute. / Amestecă o parte din sos cu pastele fierte și servește cu parmezan.
+Soften the very finely chopped onion, carrot and celeriac in the oil. / Add the meat and brown it well, breaking it up. / Add the tomato paste, wine, then the tomatoes, garlic and oregano and simmer for 35 minutes. / Toss some sauce with the cooked pasta and serve with parmesan.
+
+carbonara|carbonara|P|it|3|20|p|0|
+Spaghete carbonara|Spaghetti carbonara
+paste:300 costita:120 oua:150 parmezan:60 piper:2 sare:2
+Fierbe pastele și păstrează o cană din apa lor. / Rumenește costița cuburi într-o tigaie rece, până devine crocantă, apoi stinge focul. / Bate ouăle cu parmezanul și piperul. / Pune pastele peste costiță, așteaptă un minut, apoi amestecă ouăle repede cu puțină apă de paste, până se face sosul cremos.
+Cook the pasta and keep a cup of its water. / Fry the diced bacon from cold until crisp, then turn off the heat. / Beat the eggs with the parmesan and pepper. / Add the pasta to the bacon, wait a minute, then quickly mix in the eggs with a little pasta water until creamy.
+
+paste_rosii_mozzarella|st_paste_rosii_mozzarella,er_spaghete_cu_rosii_cherry|P|it|2|20|p|1|o
+Paste cu sos de roșii și mozzarella|Tomato and mozzarella pasta
+paste:200 rosii_pasate:350 mozzarella:125 usturoi:8 ulei_masline:15 busuioc:1 zahar:3 sare:3
+Încălzește usturoiul feliat în ulei un minut. / Adaugă roșiile, zahărul, sarea și busuiocul și lasă 10 minute la foc mic. / Fierbe pastele și amestecă-le cu sosul. / Rupe mozzarella peste ele și acoperă un minut, să se topească.
+Warm the sliced garlic in the oil for a minute. / Add the tomatoes, sugar, salt and basil and simmer for 10 minutes. / Cook the pasta and toss with the sauce. / Tear the mozzarella over and cover for a minute to melt.
+
+paste_pesto|st_paste_pesto,st_paste_pesto_pui|P|it|2|20|p|1|o
+Paste cu pesto și pui|Pesto chicken pasta
+paste:180 pui_piept:200 pesto:70 rosii:120 parmezan:15 ulei:5 sare:2
+Rumenește puiul fâșii, sărat, în ulei, 6 minute. / Fierbe pastele și păstrează puțină apă. / Stinge focul, pune pastele, pestoul și 3 linguri de apă de la paste și amestecă. / Adaugă roșiile cuburi și parmezanul.
+Fry the salted chicken strips in the oil for 6 minutes. / Cook the pasta and keep a little water. / Off the heat add the pasta, pesto and 3 spoons of pasta water and toss. / Add the diced tomatoes and parmesan.
+
+paste_ciuperci|st_paste_ciuperci_smantana|P|it|3|25|p|1|o
+Paste cu ciuperci și smântână|Creamy mushroom pasta
+paste:280 ciuperci:400 ceapa:80 frisca:150 parmezan:30 usturoi:8 unt:15 ulei:5 patrunjel:10 sare:3 piper:1
+Rumenește ciupercile feliate pe foc iute, în unt și ulei, fără să le aglomerezi. / Adaugă ceapa tocată, apoi usturoiul. / Pune smântâna lichidă și un polonic de apă de la paste și lasă 2 minute. / Amestecă pastele fierte, parmezanul, piperul și pătrunjelul.
+Brown the sliced mushrooms over high heat in the butter and oil without crowding. / Add the chopped onion, then the garlic. / Add the cream and a ladle of pasta water and simmer for 2 minutes. / Toss in the cooked pasta, parmesan, pepper and parsley.
+
+paste_broccoli|st_paste_broccoli|P|it|2|20|p|1|o
+Paste cu broccoli și usturoi|Broccoli and garlic pasta
+paste:200 broccoli:350 usturoi:12 ulei_masline:22 parmezan:25 ardei_iute:4 pesmet:15 sare:3
+Pune pastele la fiert și adaugă broccoli bucățele în ultimele 4 minute. / Rumenește pesmetul în tigaie uscată și pune-l deoparte. / Încălzește uleiul cu usturoi și ardei iute, un minut. / Amestecă pastele și broccoli în tigaie cu puțină apă; parmezan și pesmet deasupra.
+Boil the pasta, adding the broccoli florets for the last 4 minutes. / Toast the breadcrumbs in a dry pan and set aside. / Warm the oil with the garlic and chilli for a minute. / Toss the pasta and broccoli in the pan with a little water; top with parmesan and breadcrumbs.
+
+aglio_olio|er_pasta_aglio_olio_e_peperoncino|P|it|2|15|p|0|o
+Spaghete cu usturoi, ulei și ardei iute|Spaghetti aglio e olio
+paste:220 usturoi:16 ulei_masline:30 ardei_iute:5 patrunjel:15 parmezan:20 sare:3
+Fierbe spaghetele cu un minut mai puțin. / Pune usturoiul feliat subțire în uleiul rece și încălzește-l încet, până e abia auriu; adaugă ardeiul iute. / Toarnă o ceașcă de apă de la paste și lasă să se lege. / Amestecă spaghetele în tigaie un minut, cu pătrunjel; parmezan după gust.
+Cook the spaghetti a minute less than usual. / Put the thinly sliced garlic in cold oil and heat slowly until barely golden; add the chilli. / Add a cup of pasta water and let it emulsify. / Toss the spaghetti in the pan for a minute with parsley; add parmesan to taste.
+
+arrabbiata|penne_arrabbiata|P|it|3|25|p|3|o
+Penne arrabbiata|Penne arrabbiata
+paste:300 rosii_pasate:500 usturoi:12 ardei_iute:8 ulei_masline:25 patrunjel:10 sare:4
+Încălzește uleiul cu usturoi și ardei iute, un minut. / Adaugă roșiile și sarea și fierbe sosul 15 minute, până se îngroașă. / Fierbe pastele penne și scurge-le cu puțină apă rămasă. / Amestecă-le în sos și presară pătrunjel.
+Warm the oil with the garlic and chilli for a minute. / Add the tomatoes and salt and simmer for 15 minutes until thick. / Cook the penne and drain, keeping a little water. / Toss in the sauce and scatter with parsley.
+
+amatriciana|ll_spaghetti_alla_matriciana|P|it|3|30|p|2|o
+Spaghete amatriciana cu bacon|Spaghetti all'amatriciana
+paste:300 costita:120 rosii_pasate:400 parmezan:35 vin_alb:40 ardei_iute:3 sare:2
+Rumenește baconul fâșii la foc mediu, fără ulei. / Stinge cu vin și lasă-l să se evapore. / Adaugă roșiile și ardeiul iute și fierbe 15 minute. / Amestecă spaghetele în sos și termină cu parmezan.
+Brown the bacon strips over medium heat without oil. / Add the wine and let it evaporate. / Add the tomatoes and chilli and simmer for 15 minutes. / Toss the spaghetti in the sauce and finish with parmesan.
+
+macaroane_branza|ll_macaroane_cu_branza_la_cuptor_sarate,ll_macaroane_cu_branza_si_broccoli|P|ro|5|50|p,c|3|k
+Macaroane cu brânză la cuptor|Baked macaroni and cheese
+paste:400 telemea:200 branza_vaci:200 oua:150 smantana:200 cascaval:80 unt:15 piper:1
+Fierbe macaroanele pe jumătate și scurge-le. / Amestecă brânzeturile sfărâmate cu ouăle, smântâna și piperul. / Pune totul într-o tavă unsă cu unt și presară cașcaval. / Coace 30 de minute la 190°C, până se rumenește.
+Half-cook the macaroni and drain. / Mix the crumbled cheeses with the eggs, sour cream and pepper. / Put everything in a buttered dish and top with grated cheese. / Bake for 30 minutes at 190°C until golden.
+
+paste_ragu_cuptor|ll_paste_la_cuptor_cu_ragu_de_carne_si_mozz|P|it|5|70|p,c|3|f
+Paste la cuptor cu carne și mozzarella|Baked pasta with meat sauce and mozzarella
+paste:400 tocata_mixta:400 rosii_pasate:600 mozzarella:250 ceapa:120 morcov:80 parmezan:30 usturoi:6 ulei:10 oregano:1 sare:5
+Rumenește carnea cu ceapa și morcovul ras. / Adaugă usturoiul, roșiile, oregano și un pahar de apă și fierbe 20 de minute. / Fierbe pastele pe jumătate și amestecă-le cu sosul și jumătate din mozzarella. / Pune în tavă, acoperă cu restul de mozzarella și parmezan și coace 20 de minute la 200°C.
+Brown the meat with the onion and grated carrot. / Add the garlic, tomatoes, oregano and a glass of water and simmer for 20 minutes. / Half-cook the pasta and mix with the sauce and half the mozzarella. / Transfer to a dish, top with the remaining mozzarella and parmesan and bake for 20 minutes at 200°C.
+
+lasagna_carne|lasagna_carne|P|it|6|110|p,c|4|fh
+Lasagna cu carne|Beef and pork lasagna
+lasagna:300 tocata_mixta:500 rosii_pasate:700 lapte:600 unt:45 faina:45 mozzarella:125 parmezan:50 ceapa:120 morcov:100 telina:50 ulei:10 nucsoara:1 sare:6
+Fă un sos din legume tocate mărunt, carne rumenită și roșii; fierbe-l 35 de minute. / Topește untul, amestecă făina, toarnă laptele treptat și bate până se îngroașă; sare și nucșoară. / Așază pe rând sos de carne, foi, sos alb și puțin parmezan, de patru ori. / Mozzarella deasupra; coace 40 de minute la 180°C și lasă 15 minute înainte să tai.
+Make a sauce from the finely chopped vegetables, browned meat and tomatoes; simmer for 35 minutes. / Melt the butter, stir in the flour, gradually whisk in the milk until thick; add salt and nutmeg. / Layer meat sauce, sheets, white sauce and a little parmesan four times. / Top with mozzarella; bake for 40 minutes at 180°C and rest 15 minutes before cutting.
+
+lasagna_vinete|ll_lasagne_alla_norma_cu_vinete_si_ricotta|P|it|5|95|p,c|3|fh
+Lasagna cu vinete și ricotta|Eggplant and ricotta lasagna
+lasagna:250 vinete:900 ricotta:400 rosii_pasate:700 mozzarella:125 parmezan:40 usturoi:10 ulei_masline:35 busuioc_verde:10 oua:50 sare:5
+Coace vinetele cuburi cu ulei și sare 25 de minute la 210°C. / Fierbe roșiile cu usturoi 15 minute, apoi amestecă vinetele și busuiocul. / Bate ricotta cu oul și parmezanul. / Pune straturi de sos, foi și ricotta, mozzarella deasupra și coace 35 de minute la 185°C.
+Roast the diced eggplant with oil and salt for 25 minutes at 210°C. / Simmer the tomatoes with garlic for 15 minutes, then stir in the eggplant and basil. / Beat the ricotta with the egg and parmesan. / Layer sauce, sheets and ricotta, top with mozzarella and bake for 35 minutes at 185°C.
+
+taitei_branza_slanina|ll_turos_csusza_taitei_cu_branza_de_vaci_si|P|ro|4|25|p|2|
+Tăiței cu brânză de vaci și costiță|Noodles with cottage cheese and bacon
+taitei:350 branza_vaci:350 costita:120 smantana:150 marar:10 sare:3 piper:1
+Rumenește costița cuburi până e crocantă; păstrează grăsimea. / Fierbe tăițeii și amestecă-i cu o lingură din grăsimea caldă. / Adaugă brânza sfărâmată și smântâna și încălzește un minut. / Pune costița și mărarul deasupra.
+Fry the diced bacon until crisp; keep the fat. / Cook the noodles and toss with a spoon of the warm fat. / Add the crumbled cottage cheese and sour cream and warm for a minute. / Top with the bacon and dill.
+
+taitei_cartofi_carnati|ll_taitei_cu_cartofi_grenadiermarsch_reteta|P|ro|4|40|p|3|
+Tăiței cu cartofi și cârnați|Noodles with potatoes and sausage
+taitei:250 cartofi:500 carnati:200 ceapa:150 boia:6 ulei:20 castraveti_murati:200 patrunjel:10 sare:4
+Fierbe cartofii cuburi 12 minute; fierbe tăițeii separat. / Rumenește cârnații felii cu ceapa în ulei. / Ia tigaia de pe foc și amestecă boiaua. / Adaugă cartofii și tăițeii, amestecă bine și servește cu castraveți murați.
+Boil the diced potatoes for 12 minutes; cook the noodles separately. / Brown the sliced sausage with the onion in the oil. / Take the pan off the heat and stir in the paprika. / Add the potatoes and noodles, toss well and serve with pickles.
+
+spatzle_ciuperci|ll_spatzle_de_casa_cu_ciuperci_si_bacon_ret|P|de|4|45|p|2|
+Gălușcuțe de casă cu ciuperci și bacon|Homemade spaetzle with mushrooms and bacon
+faina:350 oua:200 lapte:120 ciuperci:350 costita:120 ceapa:120 frisca:100 unt:15 patrunjel:10 nucsoara:1 sare:4
+Bate făina cu ouăle, laptele, sare și nucșoară într-un aluat gros; lasă-l 15 minute. / Dă-l printr-o răzătoare cu găuri mari sau rupe-l cu lingurița în apă clocotită; scoate gălușcuțele când se ridică. / Rumenește baconul, ceapa și ciupercile. / Adaugă smântâna lichidă și gălușcuțele, amestecă 2 minute și presară pătrunjel.
+Beat the flour with the eggs, milk, salt and nutmeg into a thick batter; rest 15 minutes. / Press through a coarse grater or drop from a teaspoon into boiling water; lift out when they float. / Brown the bacon, onion and mushrooms. / Add the cream and spaetzle, toss for 2 minutes and scatter with parsley.
+
+risotto_ciuperci|ll_risotto_cu_ciuperci_reteta_video|P|it|3|40|p|1|
+Risotto cu ciuperci|Mushroom risotto
+orez:240 ciuperci:400 ceapa:80 vin_alb:80 parmezan:45 unt:25 ulei_masline:10 cub_supa:8 patrunjel:10 piper:1
+Dizolvă baza de supă în 900 ml de apă și ține-o caldă. / Rumenește ciupercile și pune-le deoparte. / Călește ceapa, adaugă orezul și amestecă 2 minute, apoi stinge cu vin. / Pune supa câte un polonic și amestecă des, cam 18 minute. / Pe foc stins adaugă untul, parmezanul și ciupercile.
+Dissolve the stock cube in 900 ml of water and keep it hot. / Brown the mushrooms and set aside. / Soften the onion, add the rice and stir for 2 minutes, then add the wine. / Add the stock a ladle at a time, stirring often, for about 18 minutes. / Off the heat stir in the butter, parmesan and mushrooms.
+
+risotto_rosii|er_risotto_cu_rosii|P|it|3|35|p|1|o
+Risotto cu roșii|Tomato risotto
+orez:240 rosii_pasate:350 ceapa:80 parmezan:45 unt:20 ulei_masline:12 usturoi:6 busuioc_verde:10 cub_supa:6
+Amestecă roșiile cu 600 ml de apă și baza de supă și încălzește-le. / Călește ceapa și usturoiul în ulei, adaugă orezul și amestecă 2 minute. / Pune lichidul treptat, amestecând, cam 18 minute. / Termină cu unt, parmezan și busuioc.
+Mix the tomatoes with 600 ml of water and the stock cube and heat. / Soften the onion and garlic in the oil, add the rice and stir for 2 minutes. / Add the liquid gradually, stirring, for about 18 minutes. / Finish with butter, parmesan and basil.

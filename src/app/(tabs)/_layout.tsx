@@ -1,6 +1,8 @@
+import { Text } from '../../i18n/Text';
+import { tr } from '../../i18n/tr';
 import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from '../../store/useStore';
 import { tick } from '../../ui/haptics';
@@ -44,9 +46,9 @@ export default function TabsLayout() {
   if (!onboarded) return <Redirect href="/onboarding" />;
   return (
     <Tabs screenOptions={{ headerShown: false }} tabBar={(p) => <Bar {...p} />}>
-      <Tabs.Screen name="index" options={{ title: 'Săptămâna' }} />
-      <Tabs.Screen name="lista" options={{ title: 'Cumpărături' }} />
-      <Tabs.Screen name="retete" options={{ title: 'Rețete' }} />
+      <Tabs.Screen name="index" options={{ title: tr('Săptămâna') }} />
+      <Tabs.Screen name="lista" options={{ title: tr('Cumpărături') }} />
+      <Tabs.Screen name="retete" options={{ title: tr('Rețete') }} />
       <Tabs.Screen name="plan" options={{ href: null }} />
       <Tabs.Screen name="calorii" options={{ href: null }} />
       <Tabs.Screen name="eu" options={{ href: null }} />

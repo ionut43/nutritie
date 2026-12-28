@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import React, { useState } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Recipe } from '../logic/types';
@@ -93,7 +94,7 @@ export function ClothPicker({ value, onChange }: { value: ThemeId; onChange: (id
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {THEME_LIST.map((x) => (
-          <Pressable key={x.id} onPress={() => onChange(x.id)} accessibilityRole="radio" accessibilityLabel={x.name} accessibilityState={{ selected: x.id === value }}
+          <Pressable key={x.id} onPress={() => onChange(x.id)} accessibilityRole="radio" accessibilityLabel={tr(x.name)} accessibilityState={{ selected: x.id === value }}
             style={{ width: 60, height: 60, borderRadius: 30, borderWidth: x.id === value ? 4 : 1, borderColor: x.id === value ? t.primary : t.border, overflow: 'hidden' }}>
             <Cloth theme={x.id} scale={0.55} style={{ flex: 1 }} />
           </Pressable>
@@ -132,7 +133,7 @@ export function PageTitle({ title, sub, onClose, right }: { title: string; sub?:
         <T v="big" style={{ flex: 1 }}>{title}</T>
         {right}
         {onClose && (
-          <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel="Închide"
+          <Pressable onPress={onClose} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("Închide")}
             style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
             <Icon name="close" size={22} />
           </Pressable>

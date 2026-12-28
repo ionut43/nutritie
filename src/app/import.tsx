@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Linking, Platform, TextInput, View } from 'react-native';
@@ -39,10 +40,10 @@ export default function ImportRecipe() {
 
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Rețetă primită' }} />
+      <Stack.Screen options={{ title: tr('Rețetă primită') }} />
       {!r && (
         <Section title="Lipește linkul primit">
-          <TextInput value={text} onChangeText={setText} placeholder="https://ionut43.github.io/nutritie/import?r=…" placeholderTextColor={t.muted} multiline
+          <TextInput value={text} onChangeText={setText} placeholder={tr("https://ionut43.github.io/nutritie/import?r=…")} placeholderTextColor={t.muted} multiline
             style={{ minHeight: 80, backgroundColor: t.card, borderColor: t.border, borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 14, color: t.text, textAlignVertical: 'top' }} />
           {text.length > 10 && !got && <T v="small" color={t.danger}>Linkul nu pare o rețetă din aplicație. Verifică să fie copiat întreg.</T>}
         </Section>

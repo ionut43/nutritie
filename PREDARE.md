@@ -48,20 +48,22 @@ Citește tot fișierul înainte să modifici ceva. E scris de AI-ul care a lucra
 - Supabase: URL-ul și cheia „publishable” din `src/sync/config.ts` sunt publice. **Cheia secretă (`sb_secret_…` / service_role) și parola bazei de date nu se cer și nu se salvează.**
 - Nu schimba `slug`, `package`, `scheme` (`nutritie`, `ro.ionut.nutritie`): altfel se strică actualizarea și site-ul. Doar numele afișat e „Nam-nam”.
 - Jamila Cuisine interzice roboții AI în robots.txt: nu o accesa automat. Laura și e-retete permit.
-- Din rețete străine se iau doar nume, ingrediente, cantități, porții, timp, link și ID video. Pașii se scriu cu cuvintele tale; fără texte sau poze copiate.
-- Poze: doar licențe CC fără ND, cu credit, verificate cu ochiul. Nu ocoli limitările site-urilor (Wikimedia 429, Openverse).
+- **Rețetele sunt doar ale noastre** (28 dec.): cantitățile, pașii și traducerea sunt scrise de la zero în `scripts/catalog/*.txt`. Fără linkuri, video-uri, surse sau texte de pe alte site-uri. Un test oprește orice link în rețete.
+- **Poze: doar imagini generate de noi cu Gemini** (grile 3×3, privite de sus, farfurie albă rotundă pe masă de stejar, verificate cu ochiul că arată exact felul). Fără TheMealDB, Openverse, Wikimedia sau YouTube.
 
 ## 6. Tehnic
 
 - Expo SDK 58, React Native 0.88, expo-router, TypeScript, zustand (persist `nutritie-v1`), variante `.web.tsx`. Vezi `AGENTS.md`: verifică documentația Expo a versiunii.
 - `.github/workflows/build.yml`: APK la fiecare push; IPA doar pornit de mână (nu a fost testat pe Mac după redenumirea în Nam-nam).
 - `web.yml`: publică site-ul pe GitHub Pages. `prices.yml`: prețurile, lunea.
-- `src/app/`: ecranele. `src/logic/`: logica. `src/data/`: ingrediente și rețete (`retete/`). `src/sync/` + `supabase/schema.sql`: familie și rețete publice.
+- `src/app/`: ecranele. `src/logic/`: logica. `src/data/`: ingrediente și `catalog.ts` (319 rețete, generat). `src/i18n/`: engleza. `src/sync/` + `supabase/schema.sql`: familie și rețete publice.
 - Planificator: `src/logic/planner.ts` (dishFamily, istoric, isHomely, houseTaste, scor pe masă).
-- Rețete populare: `POPULAR` în `src/data/curation.ts`; rețete de student: `src/data/retete/studenti.ts`.
+- Rețetă nouă sau schimbată: editezi `scripts/catalog/*.txt` (formatul e în `scripts/build-catalog.py`), rulezi `python3 scripts/build-catalog.py` și pui poza `assets/food/r/<id>.jpg` + id-ul în `photos.ts` și `photo_ids.ts`. `OLD_ID` mută planurile și gusturile de pe id-urile vechi.
+- Engleza: textele rămân în română în cod; `src/i18n/Text.tsx` le traduce la afișare din `src/i18n/en.ts` (șabloane cu {0}). După texte noi: `npx tsx scripts/i18n-extract.ts` arată ce lipsește. Atributele (placeholder, title) trec prin `tr()`. Limba se ține pe telefon, nu se împarte cu familia.
+- Legumele și fructele se cumpără la cântar (`step` în ingredients.ts), nu la ambalaj.
 - OCR bonuri: web cu tesseract.js (~15 MB la prima folosire), nativ cu `modules/nutri-ocr`.
-- Recunoaștere în poze (CLIP): orice rețetă nouă (nu garnitură) cere refacerea vectorilor: `npx tsx scripts/dump_data.ts > data.json && python3 scripts/build_vision.py data.json <folder CLIP>` (scriptul are nevoie de modelul text CLIP, care nu e în repo).
-- `README.md` e parțial vechi (spune 211 rețete; acum sunt 1526).
+- Recunoaștere în poze (CLIP): vectorii se refac singuri în GitHub (`.github/workflows/vision.yml`) când se schimbă catalogul sau pozele.
+- `README.md` e parțial vechi (acum sunt 319 rețete, toate cu poză).
 
 ### Ecranele
 
@@ -70,10 +72,9 @@ Citește tot fișierul înainte să modifici ceva. E scris de AI-ul care a lucra
 - Prima pagină (27 dec., aleasă de Ionuț din machetă, varianta 1): trei farfurii MICI așezate ca la masă (`src/ui/MealTable.tsx`); apeși una, se mărește și celelalte ies de pe masă; jos se schimbă doar ziua. Mișcarea e doar din `transform`/`opacity`, pe firul nativ. Pozele de mâncare sunt mereu rotunde (`Dish`). Vrea să vadă design-ul ÎNAINTE de cod.
 - Caloriile (`src/logic/energy.ts`): ecuațiile EER 2023 (National Academies, măsurate cu apă dublu marcată), nu Mifflin × factor; factorul vechi de 1,25 la birou era prea mic.
 - Masa ține toate cele 7 zile desenate dinainte și ziua aleasă în ea (`WeekTable`), ca schimbarea zilei să pornească imediat; nu muta ziua aleasă înapoi în pagină.
-- Planul alege feluri cu poză (`src/logic/picture.ts`); la buget foarte strâns (`anyPhoto`) intră și câteva fără. Pozele noi de pe Wikimedia Commons: `photos_commons.ts` + `photos_commons_credit.ts` (autor, licență, pagina); Ionuț vrea poze care seamănă cu felul ȘI sunt apetisante, altfel mai bine lipsă. 140 de feluri au imagini generate cu Gemini (grile 3×3, decupate din capturi; descărcarea din Gemini nu merge pe PC-ul lui) (`photos_ai.ts`, marcate „Imagine generată”), acceptate de Ionuț; de înlocuit cu poze reale.
+- Toate rețetele au poză (`src/data/photos.ts`).
 - `src/ui/table.tsx`: pânza (din `View`-uri, nu din model SVG), farfuria, rândurile simple.
 - Bara de taburi proprie (`(tabs)/_layout.tsx`) schimbă taburile cu `navigateToTab(route.key)`; `navigation.navigate` nu există în expo-router 58. După orice schimbare la navigare, apasă efectiv butoanele, nu deschide doar adresele. `src/ui/ToolArt.tsx`: desenele uneltelor.
-- `src/data/photo_focus.ts`: unde e mâncarea în fiecare poză `[x, y, latura, 1 = farfurie rotundă]` și `BAD_PHOTO`, 16 poze care nu arată felul (nu se afișează). O rețetă nouă cu poză fără intrare aici se taie pe centru.
 - „De gătit azi” folosește `cookNext` din `planner.ts` peste tot, ca să fie același număr în ambele pagini.
 
 ### Comenzi
@@ -113,8 +114,7 @@ Netestat: sincronizarea între două telefoane adevărate, OCR-ul nativ pe Andro
 
 ## 9. De făcut
 
-- Poze pentru circa 230 de rețete de bază fără poză reală, plus rețetele noi `st_*`.
 - Poza proastă de la „Tartine cu unt de arahide și banană” și alte 16 din `BAD_PHOTO`.
-- Înainte de Google Play: drepturile pozelor (TheMealDB cere cont de susținător, miniaturile YouTube, câteva CC BY-NC) și scoaterea actualizării prin APK.
+- Înainte de Google Play: scoaterea actualizării prin APK, politica de confidențialitate, test închis cu 12 oameni timp de 14 zile. Istoricul git (public) mai conține rețetele și pozele vechi.
 - Curățenie în repo: CV-urile PDF din `.github/workflows/`, `eng.traineddata`, `ron.traineddata`, `scripts/__pycache__/`.
 - Feedback de la Ionuț despre ultimele schimbări.

@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useStore } from '../store/useStore';
@@ -10,7 +11,7 @@ export function RefitBanner() {
   if (!r || Date.now() - new Date(r.atISO).getTime() > 86400000) return null;
   const n = r.count;
   return (
-    <Pressable onPress={() => useStore.setState({ lastRefit: undefined })} accessibilityRole="button" accessibilityLabel="Am înțeles"
+    <Pressable onPress={() => useStore.setState({ lastRefit: undefined })} accessibilityRole="button" accessibilityLabel={tr("Am înțeles")}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: t.primarySoft }}>
       <Icon name="refresh" color={t.primary} size={24} />
       <View style={{ flex: 1, gap: 2 }}>

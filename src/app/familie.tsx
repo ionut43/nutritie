@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Share, View } from 'react-native';
@@ -29,19 +30,19 @@ export default function Familie() {
   if (!family) {
     return (
       <Screen edges={['bottom']}>
-        <Stack.Screen options={{ title: 'Familia pe mai multe telefoane' }} />
+        <Stack.Screen options={{ title: tr('Familia pe mai multe telefoane') }} />
         <Card style={{ gap: 6 }}>
           <T v="h3">Fiecare cu telefonul lui, aceeași casă</T>
           <T v="small">Planul săptămânii, lista de cumpărături, cămara și rețetele voastre sunt aceleași pe toate telefoanele. Ce bifează unul la magazin vede imediat și celălalt.</T>
           <T v="small">Greutatea, caloriile și obiectivul tău le vezi doar tu. Familia știe ce mănânci și ce nu, plus cât de mare e porția ta. Nu ai nevoie de email sau parolă.</T>
         </Card>
         <Section title="Faci familia">
-          <Field label="Numele familiei (opțional)" value={name} onChangeText={setName} placeholder={`Familia lui ${me?.name.trim() || 'Ana'}`} />
+          <Field label="Numele familiei (opțional)" value={name} onChangeText={setName} placeholder={tr(`Familia lui ${me?.name.trim() || 'Ana'}`)} />
           <Btn title="Creează familia" icon="people" disabled={busy} onPress={() => run(() => createFamily(name || `Familia lui ${me?.name.trim() || 'mea'}`))} />
           <T v="small">Primești un cod de 6 caractere pe care îl dai celorlalți.</T>
         </Section>
         <Section title="Ai primit un cod">
-          <Field label="Codul familiei" value={code} onChangeText={(v) => setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} placeholder="ex. K7MPQ2" />
+          <Field label="Codul familiei" value={code} onChangeText={(v) => setCode(v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} placeholder={tr("ex. K7MPQ2")} />
           <Btn title="Intră în familie" icon="enter-outline" variant="secondary" disabled={busy || code.length !== 6} onPress={() => run(() => joinFamily(code))} />
           <T v="small">Primești planul, lista și cămara familiei. Ce aveai aici rămâne pe telefon; planurile tale pentru alte săptămâni pleacă și la ei.</T>
         </Section>
@@ -59,12 +60,12 @@ export default function Familie() {
 
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: family.name }} />
+      <Stack.Screen options={{ title: tr(family.name) }} />
       <Card style={{ gap: 8, alignItems: 'center' }}>
         <T v="small">Codul familiei</T>
         <T style={{ fontSize: 34, fontWeight: '800', letterSpacing: 6 }}>{family.code}</T>
         <Row wrap gap={8}>
-          <Btn small title="Trimite codul" icon="share-outline" onPress={() => { tick(); void Share.share({ message: `Intră în familia „${family.name}” din aplicația Nam-nam: Profil → Familia pe mai multe telefoane → codul ${family.code}` }); }} />
+          <Btn small title="Trimite codul" icon="share-outline" onPress={() => { tick(); void Share.share({ message: tr(`Intră în familia „${family.name}” din aplicația Nam-nam: Profil → Familia pe mai multe telefoane → codul ${family.code}`) }); }} />
           <Btn small variant="secondary" title="Cod nou" icon="refresh" disabled={busy} onPress={() => run(renewCode)} />
         </Row>
         <T v="small" style={{ textAlign: 'center' }}>Cu codul intră oricine îl are. Dacă a ajuns unde nu trebuia, fă unul nou: cei din familie rămân.</T>

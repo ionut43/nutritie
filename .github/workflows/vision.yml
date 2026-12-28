@@ -1,0 +1,30 @@
+# Recalculează vectorii pentru recunoașterea farfuriei după ce se schimbă rețetele sau pozele lor.
+name: Recunoașterea farfuriei
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths: ['scripts/catalog/**', 'assets/food/**', 'scripts/build_vision.py', '.github/workflows/vision.yml']
+permissions:
+  contents: write
+jobs:
+  vision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          pip install numpy onnxruntime pillow tokenizers
+          mkdir -p /tmp/clip && cd /tmp/clip
+          for f in tokenizer.json onnx/text_model_quantized.onnx onnx/vision_model_quantized.onnx; do
+            curl -fsSL --retry 5 -o "$(basename "$f")" "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/$f"
+          done
+      - run: |
+          npx --yes tsx scripts/dump_data.ts > /tmp/data.json
+          python3 scripts/build_vision.py /tmp/data.json /tmp/clip
+          git config user.name Claude
+          git config user.email noreply@anthropic.com
+          git add src/data/vision_embeddings.json
+          git diff --cached --quiet || { git commit -m "Recunoașterea farfuriei, pentru catalogul nou"; git pull --rebase; git push; }

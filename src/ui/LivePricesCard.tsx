@@ -1,5 +1,6 @@
+import { Alert } from '../i18n/Text';
 import React, { useState } from 'react';
-import { Alert, Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 import { daysBetween, todayISO } from '../logic/dates';
 import { CITIES } from '../logic/livePrices';
 import BUNDLED from '../data/prices_live.json';

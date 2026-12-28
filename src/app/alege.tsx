@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
@@ -228,7 +229,7 @@ function Stamp({ text, color }: { text: string; color: string }) {
 function RoundBtn({ icon, color, bg, size, onPress }: { icon: 'close' | 'heart'; color: string; bg?: string; size: number; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={icon === 'heart' ? 'Vreau' : 'Nu'}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tr(icon === 'heart' ? 'Vreau' : 'Nu')}
       style={({ pressed }) => ({
         width: size, height: size, borderRadius: size / 2, backgroundColor: bg ?? t.card, alignItems: 'center', justifyContent: 'center',
         transform: [{ scale: pressed ? 0.9 : 1 }], shadowColor: bg ?? '#000', shadowOpacity: bg ? 0.35 : 0.1, shadowRadius: 12,

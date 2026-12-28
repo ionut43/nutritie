@@ -1,5 +1,7 @@
+import { Text } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, BackHandler, Easing, Pressable, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Easing, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RECIPE } from '../data/recipes';
 import { DAY_NAMES, DAY_SHORT, fmtDate, fromISO, weekdayMon } from '../logic/dates';
 import type { PlannedMeal, Slot } from '../logic/types';
@@ -134,7 +136,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
           <T style={{ fontFamily: DISPLAY, fontSize: 21, lineHeight: 27 }}>{cur.id === today ? 'Azi' : day === 1 ? 'Mâine' : DAY_NAMES[weekdayMon(date)]}</T>
           <T style={{ fontSize: 14 }} color={t.muted}>{fmtDate(date)}</T>
         </Paper>
-        <Pressable onPress={onSettings} accessibilityRole="button" accessibilityLabel="Setări"
+        <Pressable onPress={onSettings} accessibilityRole="button" accessibilityLabel={tr("Setări")}
           style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, backgroundColor: t.card, borderWidth: 1, borderColor: PAPER_EDGE, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
           <Icon name="options-outline" size={24} />
         </Pressable>
@@ -155,7 +157,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
                   <T v="small" numberOfLines={1} style={{ lineHeight: 17 }}>{sel.sub}</T>
                   <T numberOfLines={1} style={{ fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 }}>{clean(RECIPE[sel.meal.recipeId]?.name)}</T>
                 </View>
-                <Pressable onPress={() => { tick(); onMore(cur.id, sel.meal); }} hitSlop={6} accessibilityRole="button" accessibilityLabel="Mai multe despre masa asta"
+                <Pressable onPress={() => { tick(); onMore(cur.id, sel.meal); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("Mai multe despre masa asta")}
                   style={({ pressed }) => ({ width: 40, height: 40, marginRight: -6, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
                   <Icon name="ellipsis-horizontal" size={22} color={t.muted} />
                 </Pressable>
@@ -173,7 +175,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
         )}
 
         <Animated.View pointerEvents={isOpen ? 'auto' : 'none'} style={{ position: 'absolute', top: 2, zIndex: 5, left: W / 2 + big / 2 + 6, opacity: p }}>
-          <Pressable onPress={() => { tick(); toggle(false); }} accessibilityRole="button" accessibilityLabel="Înapoi la toate farfuriile"
+          <Pressable onPress={() => { tick(); toggle(false); }} accessibilityRole="button" accessibilityLabel={tr("Înapoi la toate farfuriile")}
             style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: PAPER_EDGE, backgroundColor: t.card, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="close" size={22} />
           </Pressable>
@@ -184,7 +186,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
         {days.map((d, i) => {
           const on = i === day, x = fromISO(d.id);
           return (
-            <Pressable key={d.id} onPress={() => { tick(); pick(i); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${DAY_NAMES[weekdayMon(x)]}, ${fmtDate(x)}`}
+            <Pressable key={d.id} onPress={() => { tick(); pick(i); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tr(`${DAY_NAMES[weekdayMon(x)]}, ${fmtDate(x)}`)}
               style={{ flex: 1, height: 52, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.primary : 'transparent' }}>
               <T style={{ fontFamily: DISPLAY, fontSize: 16, lineHeight: 20 }} color={on ? t.onPrimary : t.text}>{d.id === today ? 'Azi' : DAY_SHORT[weekdayMon(x)]}</T>
               <T v="small" style={{ fontSize: 13, lineHeight: 16 }} color={on ? t.onPrimary : t.muted}>{x.getDate()}</T>
@@ -254,7 +256,7 @@ const DayPlates = React.memo(function DayPlates({ d, on, W, H, p, m: mot, slot, 
             <Animated.View pointerEvents={isOpen && !me ? 'none' : 'auto'}
               style={{ position: 'absolute', left: W / 2 - big / 2, top: 0, width: big, height: big, zIndex: me ? 3 : 2, opacity, transform: [{ translateX: Animated.add(tx, slideX(i)) }, { translateY: ty }, { scale }] }}>
               <Pressable onPress={() => tap(m.meal.slot)} accessibilityRole="button" accessibilityState={{ expanded: me && isOpen }}
-                accessibilityLabel={me && isOpen ? `${SLOT_SHORT[m.meal.slot]}, înapoi la toate farfuriile` : `${SLOT_SHORT[m.meal.slot]}: ${clean(r?.name)}`}>
+                accessibilityLabel={tr(me && isOpen ? `${SLOT_SHORT[m.meal.slot]}, înapoi la toate farfuriile` : `${SLOT_SHORT[m.meal.slot]}: ${clean(r?.name)}`)}>
                 <Dish recipe={r} size={big} dim={m.state !== 'todo'} />
                 {m.state === 'done' && (
                   <View style={{ position: 'absolute', left: big / 2 - 36, top: big / 2 - 36, width: 72, height: 72, borderRadius: 36, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>

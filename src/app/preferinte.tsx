@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { Stack } from 'expo-router';
 import React from 'react';
 import { useActiveMember, useStore } from '../store/useStore';
@@ -11,7 +12,7 @@ export default function Preferences() {
   if (!main) return null;
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Ce mănânc' }} />
+      <Stack.Screen options={{ title: tr('Ce mănânc') }} />
       <Notice tone="primary" text="Se aplică planurilor noi. Pentru planul curent apasă „Alt plan”." />
       <Section title="Cum mâncați"><MealStyleForm s={settings} onSettings={updateSettings} /></Section>
       <Section title="Ce vrei la fiecare masă"><SlotPrefsForm s={settings} onSettings={updateSettings} /></Section>

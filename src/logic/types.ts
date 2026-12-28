@@ -34,8 +34,8 @@ export interface Ingredient {
   animal?: AnimalKind;
   /** felul de carne / pește */
   meat?: MeatKind;
-  /** numele pozei ingredientului (TheMealDB) */
-  img?: string;
+  /** numele în engleză */
+  en?: string;
   /** cum se afișează cantitatea */
   unit: 'g' | 'ml' | 'buc';
   /** g per bucată (ouă, ceapă etc.) pentru afișare */
@@ -44,6 +44,8 @@ export interface Ingredient {
   density?: number;
   /** ambalaj tipic în g */
   pkg: number;
+  /** se ia la cântar sau la bucată: cumperi în pași de atâtea grame, nu ambalajul întreg */
+  step?: number;
   /** preț estimat RON / ambalaj (editabil în aplicație) */
   price: number;
   /** câte zile ține după cumpărare */
@@ -86,16 +88,10 @@ export interface Recipe {
   en?: string;
   /** bucătăria */
   cuisine?: Cuisine;
-  /** id-ul pozei sursă (TheMealDB); fără = compoziție din ingrediente */
-  img?: string;
-  /** cine a făcut poza (rețetele importate) */
-  credit?: string;
+  /** pașii în engleză */
+  stepsEn?: string[];
   /** cât de familiară e pentru cineva din România, 0–1 (lipsă = după bucătărie) */
   familiar?: number;
-  /** video-ul rețetei pe YouTube (id-ul de 11 caractere); imaginea lui ține loc de poză */
-  video?: string;
-  /** de unde e rețeta (ingredientele); pașii din aplicație sunt rezumați, rețeta completă e la sursă */
-  source?: { name: string; url: string };
   /** rețetă adăugată de utilizator */
   custom?: boolean;
   /** cale locală către poza făcută de utilizator */
@@ -266,6 +262,7 @@ export interface ShoppingItem {
   needG: number;
   fromPantryG: number;
   buyG: number;
+  /** câte ambalaje; la legumele de la cântar poate fi și o parte din ambalaj (0,3 = 300 g din 1 kg) */
   packages: number;
   cost: number;
   leftoverG: number;

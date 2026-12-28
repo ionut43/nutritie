@@ -1,15 +1,12 @@
+import { Text } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
-import {
-  Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View,
-  type StyleProp, type ImageStyle, type TextStyle, type ViewStyle,
-} from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View, type StyleProp, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { ING } from '../data/ingredients';
 import { RECIPE_PHOTO } from '../data/photos';
-import { BAD_PHOTO, PHOTO_FOCUS } from '../data/photo_focus';
-import { NO_THUMB } from '../data/curation';
 import type { Aisle, Recipe } from '../logic/types';
 import { tick } from './haptics';
 import { Illo, type IlloName } from './illustrations';
@@ -354,7 +351,7 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, i
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.card, borderColor: t.border, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14 }}>
         {icon && <Ionicons name={icon} size={18} color={t.muted} style={{ marginRight: 8 }} />}
         <TextInput
-          value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={t.muted} keyboardType={keyboardType} autoFocus={autoFocus}
+          value={value} onChangeText={onChangeText} placeholder={tr(placeholder)} placeholderTextColor={t.muted} keyboardType={keyboardType} autoFocus={autoFocus}
           style={{ flex: 1, paddingVertical: 13, fontSize: 16, color: t.text }}
         />
         {value.length > 0 && icon === 'search' && (
@@ -520,13 +517,8 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   const t = useTheme();
   const w = width ?? size ?? 56;
   const h = height ?? size ?? 56;
-  const own = !!recipe?.photo;
-  const src = recipe ? (recipe.photo ? { uri: recipe.photo } : BAD_PHOTO.has(recipe.id) ? undefined : RECIPE_PHOTO[recipe.id]) : undefined;
-  const focus = recipe && !own ? PHOTO_FOCUS[recipe.id] : undefined;
-  if (src && focus && focus[2] < 0.985) return <FocusImage src={src as number} focus={focus} w={w} h={h} style={[{ borderRadius: radius, backgroundColor: t.chip }, style]} />;
+  const src = recipe ? (recipe.photo ? { uri: recipe.photo } : RECIPE_PHOTO[recipe.id]) : undefined;
   if (src) return <Image source={src} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
-  // rețetele cu video: imaginea video-ului de pe YouTube, ca la un link (se încarcă de pe internet)
-  if (recipe?.video && !NO_THUMB.has(recipe.id)) return <VideoThumb id={recipe.video} big={(typeof w === 'number' ? w : 300) > 160} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
   // fără poză reală nu inventăm una: o plăcuță tipografică, colorată după felul mâncării
   const tones = [[t.primarySoft, t.primary], [t.accentSoft, t.accent], [t.heatSoft, t.heat], [t.warnSoft, t.warn]];
   const k = recipe ? [...recipe.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % tones.length : 0;
@@ -547,27 +539,8 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   );
 }
 
-/** poza decupată pe mâncare: zona aleasă umple caseta, oricare ar fi forma ei */
-function FocusImage({ src, focus, w, h, style }: { src: number; focus: [number, number, number, 1?]; w: number | `${number}%`; h: number; style: StyleProp<ViewStyle> }) {
-  const [box, setBox] = useState(typeof w === 'number' ? w : 0);
-  const W = typeof w === 'number' ? w : box;
-  const [x, y, s] = focus;
-  const side = Math.max(W, h) / s;
-  const at = (c: number, size: number) => Math.min(0, Math.max(size - side, size / 2 - c * side));
-  return (
-    <View onLayout={typeof w === 'number' ? undefined : (e) => setBox(e.nativeEvent.layout.width)} style={[{ width: w, height: h, overflow: 'hidden' }, style]}>
-      {W > 0 && <Image source={src} style={{ position: 'absolute', width: side, height: side, left: at(x + s / 2, W), top: at(y + s / 2, h) }} />}
-    </View>
-  );
-}
-
 /** mâncarea e într-un vas rotund văzut de sus? atunci stă în farfurie; altfel, în tavă */
-export const isRoundDish = (r?: Recipe) => !!r && !r.photo && !BAD_PHOTO.has(r.id) && PHOTO_FOCUS[r.id]?.[3] === 1;
-
-function VideoThumb({ id, big, style }: { id: string; big: boolean; style: StyleProp<ImageStyle> }) {
-  const [q, setQ] = useState(big ? 'hq720' : 'mqdefault');
-  return <Image source={{ uri: `https://i.ytimg.com/vi/${id}/${q}.jpg` }} onError={() => { if (q !== 'mqdefault') setQ('mqdefault'); }} resizeMode="cover" resizeMethod="resize" fadeDuration={120} style={style} />;
-}
+export const isRoundDish = (r?: Recipe) => !!r && !r.photo && !!RECIPE_PHOTO[r.id];
 
 const AISLE_ICON: Record<Aisle, IconName> = {
   legume: 'leaf', fructe: 'nutrition', carne: 'restaurant', peste: 'fish', lactate: 'water', oua: 'egg', panificatie: 'pizza',

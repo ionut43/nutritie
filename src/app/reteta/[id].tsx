@@ -1,3 +1,4 @@
+import { tr } from '../../i18n/tr';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, Share, useWindowDimensions, View } from 'react-native';
@@ -82,7 +83,7 @@ export default function RecipeDetail() {
 
           {r.custom && (
             <Btn title="Trimite rețeta" icon="share-social-outline" variant="outline"
-              onPress={() => Share.share({ message: shareText(r, shareLink(r, useStore.getState().customIngredients)) }).catch(() => {})} />
+              onPress={() => Share.share({ message: tr(shareText(r, shareLink(r, useStore.getState().customIngredients))) }).catch(() => {})} />
           )}
           {r.custom && <PublishBlock r={r} />}
 
@@ -133,13 +134,6 @@ export default function RecipeDetail() {
             <T v="small">Fibre {ps.fib.toFixed(1).replace('.', ',')} g, zaharuri {ps.sug.toFixed(1).replace('.', ',')} g, sare {ps.salt.toFixed(1).replace('.', ',')} g. Din USDA FoodData Central.</T>
           </Section>
 
-          {(r.video || r.source) && (
-            <View>
-              {r.video && <LineRow title="Vezi video-ul rețetei" onPress={() => Linking.openURL(`https://www.youtube.com/watch?v=${r.video}`)} />}
-              {r.source && <LineRow title={`Rețeta pe ${r.source.name}`} onPress={() => Linking.openURL(r.source!.url)} />}
-            </View>
-          )}
-
           <Pressable onPress={() => toggleDislike(r.id)}>
             <Row gap={8} style={{ justifyContent: 'center', padding: 10 }}>
               <Icon name="thumbs-down" size={16} color={disliked.includes(r.id) ? t.danger : t.muted} />
@@ -148,8 +142,7 @@ export default function RecipeDetail() {
               </T>
             </Row>
           </Pressable>
-          {r.img && <Pressable disabled={!r.img.startsWith('http')} onPress={() => Linking.openURL(r.img!)} accessibilityRole="link"><T v="small" style={{ textAlign: 'center' }}>{r.img === 'generat' ? r.credit : `Foto: ${r.credit ?? 'TheMealDB'}`}</T></Pressable>}
-          {r.source && <T v="small" style={{ textAlign: 'center' }}>Ingredientele: {r.source.name}. Pașii sunt rezumați; rețeta completă e la sursă.{r.video && !r.img ? ' Imaginea e din video-ul rețetei.' : ''}</T>}
+          {!r.photo && !r.custom && <T v="small" style={{ textAlign: 'center' }}>Imagine generată cu AI, orientativă.</T>}
         </View>
       </ScrollView>
     </View>

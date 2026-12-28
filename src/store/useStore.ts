@@ -3,7 +3,8 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { forgetPrivate, renameMemberId } from '../sync/docs';
 import { ING, setCustomIngredients } from '../data/ingredients';
-import { RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
+import { setLang, type Lang } from '../i18n/tr';
+import { currentId, RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
 import { clearNutritionCache , perServing } from '../logic/nutrition';
 import { buildTaste, rejected, type Ratings } from '../logic/taste';
 import { addDays, fromISO, todayISO, toISO } from '../logic/dates';
@@ -93,6 +94,9 @@ interface State {
   priceProducts: Record<string, number[]>;
   /** ultima săptămână pentru care ai văzut rezumatul */
   lastRecapISO?: string;
+  /** limba de pe telefonul ăsta (nu se împarte cu familia) */
+  lang: Lang;
+  setLanguage: (lang: Lang) => void;
   /** familia pe mai multe telefoane (listă, cămară, plan comune) */
   family?: FamilyInfo;
   /** amprenta fiecărui document la ultima sincronizare (ce s-a schimbat de atunci pleacă pe server) */
@@ -201,6 +205,7 @@ const initial = {
   livePrices: undefined as LivePrices | undefined,
   priceProducts: {} as Record<string, number[]>,
   lastRecapISO: undefined as string | undefined,
+  lang: 'ro' as Lang,
   family: undefined as FamilyInfo | undefined,
   syncBase: {} as Record<string, string>,
   syncStatus: { state: 'off' } as SyncStatus,
@@ -345,6 +350,7 @@ export const useStore = create<State>()(
           return live;
         },
         toggleFavFood: (ref) => set((s) => ({ favFoods: toggle(s.favFoods, ref) })),
+        setLanguage: (lang) => set({ lang }),
         markRecap: (iso) => set({ lastRecapISO: iso }),
         setFamily: (family) => set(family ? { family } : { family: undefined, syncBase: {}, syncStatus: { state: 'off' } }),
         setSyncBase: (syncBase) => set({ syncBase }),
@@ -370,6 +376,7 @@ export const useStore = create<State>()(
           if ((next.settings.theme as string) === 'caiet') next.settings.theme = 'email';
           next.members = next.members.map((m) => ({ avoid: [], ...m }));
           Object.assign(next, forgetPrivate(next));
+          Object.assign(next, renewRecipes(next as never));
           next.plans = Object.fromEntries(Object.entries(next.plans ?? {}).filter(([, p]) =>
             p.meals.every((m) => RECIPE[m.recipeId] || (next.customRecipes ?? []).some((c) => c.id === m.recipeId))));
           syncRegistry(next.customRecipes ?? [], next.customIngredients ?? []);
@@ -719,7 +726,7 @@ export const useStore = create<State>()(
     },
     {
       name: 'nutritie-v1',
-      version: 3,
+      version: 4,
       // v2: rețete noi (cu poze). Planurile vechi care folosesc rețete șterse se scot; restul datelor rămân.
       migrate: (persisted, from) => {
         const st = (persisted ?? {}) as Record<string, unknown>;
@@ -737,8 +744,9 @@ export const useStore = create<State>()(
         const look = st.settings as { theme?: string } | undefined;
         if (look?.theme === 'caiet') st.settings = { ...look, theme: 'email' };
         // v3: din datele celorlalți cu telefonul lor rămâne doar mărimea porției
-        if (from < 3 && Array.isArray(st.members)) return forgetPrivate(st as never) as never;
-        return st as never;
+        if (from < 3 && Array.isArray(st.members)) return renewRecipes(forgetPrivate(st as never) as never) as never;
+        // v4: catalogul nostru de rețete
+        return (from < 4 ? renewRecipes(st) : st) as never;
       },
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => ({
@@ -747,7 +755,7 @@ export const useStore = create<State>()(
         activeMemberId: s.activeMemberId, lockEnabled: s.lockEnabled, customRecipes: s.customRecipes,
         customIngredients: s.customIngredients, ratings: s.ratings, mealRatings: s.mealRatings, notifyExpiry: s.notifyExpiry,
         lastBackupISO: s.lastBackupISO, receiptAliases: s.receiptAliases, storePrices: s.storePrices, spend: s.spend,
-        favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, family: s.family, syncBase: s.syncBase, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
+        favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, lang: s.lang, family: s.family, syncBase: s.syncBase, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) { syncRegistry(state.customRecipes ?? [], state.customIngredients ?? []); const own = state.livePrices; const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt); setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices); }
@@ -760,10 +768,33 @@ export const useStore = create<State>()(
 // numele meselor urmează mereu mesele alese
 setLabelSlots(useStore.getState().settings.slots);
 setThemeId(useStore.getState().settings.theme);
+setLang(useStore.getState().lang);
 useStore.subscribe((s, prev) => {
   if (s.settings.slots !== prev.settings.slots) setLabelSlots(s.settings.slots);
   if (s.settings.theme !== prev.settings.theme) setThemeId(s.settings.theme);
+  if (s.lang !== prev.lang) setLang(s.lang);
 });
+
+/**
+ * Rețetele vechi (de dinainte de catalogul nostru) trec pe rețeta care le-a luat locul: planuri, aprecieri, gusturi.
+ * Planurile cu feluri care nu mai există se scot (jurnalul și banii rămân).
+ */
+function renewRecipes<S extends Record<string, unknown>>(st: S): S {
+  const custom = new Set(((st.customRecipes ?? []) as Recipe[]).map((r) => r.id));
+  const ok = (id: string) => !!RECIPE[id] || custom.has(id);
+  const id2 = (id: string) => (custom.has(id) ? id : currentId(id));
+  const list = (x: unknown) => (Array.isArray(x) ? [...new Set((x as string[]).map(id2))].filter(ok) : []);
+  const map = (x: unknown) => Object.fromEntries(Object.entries((x ?? {}) as Record<string, unknown>).map(([k, v]) => [id2(k), v] as const).filter(([k]) => ok(k)));
+  const plans: Record<string, WeekPlan> = {};
+  for (const [k, p] of Object.entries((st.plans ?? {}) as Record<string, WeekPlan>)) {
+    const q: WeekPlan = {
+      ...p, meals: p.meals.map((m) => ({ ...m, recipeId: id2(m.recipeId) })), sessions: p.sessions.map((x) => ({ ...x, recipeId: id2(x.recipeId) })),
+      wanted: p.wanted && list(p.wanted), seenBefore: p.seenBefore && list(p.seenBefore),
+    };
+    if (q.meals.every((m) => ok(m.recipeId)) && q.sessions.every((x) => ok(x.recipeId))) plans[k] = q;
+  }
+  return { ...st, plans, liked: list(st.liked), disliked: list(st.disliked), ratings: map(st.ratings), swipes: map(st.swipes) };
+}
 
 /** e pornită funcția asta? (ce e oprit nu apare nicăieri) */
 export const useFeature = (f: Feature) => useStore((s) => featureOn(s, f));

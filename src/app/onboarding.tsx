@@ -1,6 +1,9 @@
+import { LangPicker } from '../ui/LangPicker';
+import { Alert } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { uid } from '../logic/pantry';
 import type { Member, Settings } from '../logic/types';
@@ -113,6 +116,7 @@ export default function Onboarding() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView key={step} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 28, gap: 22, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={{ gap: 6 }}>
+            {step === 0 && <View style={{ marginBottom: 12 }}><LangPicker /></View>}
             <T v="small" style={{ fontSize: 15 }}>Pasul {step + 1} din {steps.length}</T>
             <T v="big">{cur.title}</T>
             {cur.sub ? <T color={t.muted}>{cur.sub}</T> : null}
@@ -131,7 +135,7 @@ export default function Onboarding() {
 function Stepper({ label, value, hint, onLess, onMore }: { label: string; value: string; hint?: string; onLess: () => void; onMore: () => void }) {
   const t = useTheme();
   const btn = (sign: 'remove' | 'add', go: () => void, name: string) => (
-    <Pressable onPress={() => { tick(); go(); }} accessibilityRole="button" accessibilityLabel={`${label}: ${name}`}
+    <Pressable onPress={() => { tick(); go(); }} accessibilityRole="button" accessibilityLabel={tr(`${label}: ${name}`)}
       style={({ pressed }) => ({ width: 56, height: 56, borderRadius: 28, borderWidth: 1, borderColor: t.border, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.5 : 1 })}>
       <Icon name={sign} size={24} />
     </Pressable>

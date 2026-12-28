@@ -1,20 +1,21 @@
+import { tr } from '../i18n/tr';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { NO_THUMB } from '../data/curation';
 import { RECIPES } from '../data/recipes';
 import { todayISO } from '../logic/dates';
 import { cardsOf, TASTE_CARDS, type TasteAnswer, type TasteCard } from '../logic/tasteTest';
+import { hasPicture } from '../logic/picture';
 import type { Recipe } from '../logic/types';
 import { planForDate, useStore } from '../store/useStore';
 import { Btn, Chip, DISPLAY, DISPLAY_X, FoodImage, Icon, Row, T, useTheme } from '../ui/kit';
 import { success, tick } from '../ui/haptics';
 
-/** poza cărții: întâi o rețetă de acasă cu poză reală, apoi una cu imagine din video */
+/** poza cărții: întâi o rețetă de acasă cu poză */
 function photoOf(c: TasteCard): Recipe | undefined {
   const m = RECIPES.filter((r) => cardsOf(r).some((x) => x.id === c.id) && (c.meal ? true : r.meal.includes('principal') || c.id === 'avocado'));
-  const score = (r: Recipe) => (r.img ? 4 : r.video && !NO_THUMB.has(r.id) ? 2 : 0) + (r.tags?.includes('casa') ? 1 : 0) + (cardsOf(r).length === 1 ? 1 : 0);
+  const score = (r: Recipe) => (hasPicture(r) ? 4 : 0) + (r.tags?.includes('casa') ? 1 : 0) + (cardsOf(r).length === 1 ? 1 : 0);
   return [...m].sort((a, b) => score(b) - score(a))[0];
 }
 
@@ -32,7 +33,7 @@ export default function TasteTest() {
   const main = members.find((m) => m.isMain) ?? members[0];
   const [who, setWho] = useState(main?.id);
   const person = members.find((m) => m.id === who) ?? main;
-  const cards = useMemo(() => TASTE_CARDS.map((c) => ({ c, r: photoOf(c) })), []);
+  const cards = useMemo(() => TASTE_CARDS.map((c) => ({ c, r: photoOf(c) })).filter((x) => x.r), []);
   const answered = person?.taste ?? {};
   const firstOpen = cards.findIndex(({ c }) => !answered[c.id]);
   const [i, setI] = useState(firstOpen < 0 ? cards.length : firstOpen);
@@ -64,7 +65,7 @@ export default function TasteTest() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Ce-ți place' }} />
+      <Stack.Screen options={{ title: tr('Ce-ți place') }} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
         {members.length > 1 && (
           <Row wrap gap={8}>
@@ -110,7 +111,7 @@ export default function TasteTest() {
 
 function Choice({ label, hint, icon, color, bg, onPress }: { label: string; hint: string; icon: React.ComponentProps<typeof Icon>['name']; color: string; bg: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}, ${hint}`}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={tr(`${label}, ${hint}`)}
       style={({ pressed }) => ({ flex: 1, height: 76, borderRadius: 20, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', gap: 2, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
       <Icon name={icon} size={22} color={color} />
       <T color={color} style={{ fontFamily: DISPLAY, fontSize: 17 }}>{label}</T>

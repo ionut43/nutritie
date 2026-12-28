@@ -1,8 +1,9 @@
+import { Alert } from '../../i18n/Text';
 import * as Haptics from 'expo-haptics';
 import { useSafeKeepAwake as useKeepAwake } from '../../ui/keepAwake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';

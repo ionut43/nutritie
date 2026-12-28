@@ -108,7 +108,9 @@ export const priceOf = (ingId: string, prices: Record<string, number>, store?: S
 
 const pkgsFor = (ingId: string, g: number) => {
   if (g <= 0.5) return 0;
-  return Math.ceil(g / ING[ingId].pkg - 1e-9);
+  const i = ING[ingId];
+  if (i.step) return (Math.ceil(g / i.step - 1e-9) * i.step) / i.pkg;
+  return Math.ceil(g / i.pkg - 1e-9);
 };
 
 /** cost proporțional pe porție (fără rotunjire la ambalaj) */
@@ -528,7 +530,7 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
     if (!isWantedOrLiked(r)) s += chose ? Math.max(0, fam - 0.8) * 4 : (fam - 0.8) * 10;
     s += pref === 1 ? 1 : pref === -1 ? -2.5 : popular ? 0.95 : CUISINE_DEFAULT[r.cuisine ?? 'eu'] ?? 0;
     // linte, năut, bulgur: cine mănâncă de toate le vrea rar (fasolea și mazărea rămân)
-    if (r.tags?.includes('mai_rar') && !isWantedOrLiked(r) && mainMember?.diet === 'omnivor') s -= 3 + 0.3 * costWeight;
+    if (r.tags?.includes('mai_rar') && !isWantedOrLiked(r) && mainMember?.diet === 'omnivor') s -= 5 + 0.4 * costWeight;
     if (kind === 'main' && input.weekCuisines?.length) s += input.weekCuisines.includes(r.cuisine ?? 'eu') ? 4 : -4;
     if (kind === 'main') {
       // echilibru între felurile de proteină (pui, porc, vită, pește, leguminoase…), după cât de des vrei carne
@@ -703,9 +705,12 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
             && effortOk(r, ws));
           // ce ai avut în ultimele 2 săptămâni nu revine (nici la buget mic), dacă rămân destule alte feluri; ce ai cerut tu, da
           const keepIt = (r: Recipe) => input.wanted?.includes(r.id) || input.locked?.some((l) => l.recipeId === r.id);
-          const fresh2 = newCands0.filter((r) => !(agoOf(r) >= 1 && agoOf(r) <= 2) || keepIt(r));
-          const fresh1 = newCands0.filter((r) => agoOf(r) !== 1 || keepIt(r));
-          const newCands = fresh2.length >= 12 ? fresh2 : fresh1.length >= 12 ? fresh1 : newCands0;
+          // nici ce s-a gătit deja săptămâna asta nu se mai gătește o dată (o oală nouă înseamnă alt fel)
+          const unused = newCands0.filter((r) => !newUse[r.id] || keepIt(r));
+          const newCands1 = unused.length >= 4 ? unused : newCands0;
+          const fresh2 = newCands1.filter((r) => !(agoOf(r) >= 1 && agoOf(r) <= 2) || keepIt(r));
+          const fresh1 = newCands1.filter((r) => agoOf(r) !== 1 || keepIt(r));
+          const newCands = fresh2.length >= 12 ? fresh2 : fresh1.length >= 12 ? fresh1 : newCands1;
           let chosen: { s: CookSession; r: Recipe; frozen: boolean } | undefined;
           // masa fixată cu lacătul rămâne exact aici
           const lk = input.locked?.find((l) => l.day === d && l.slot === slot);
@@ -959,7 +964,7 @@ export function generatePlan(input: PlanInput): WeekPlan {
   }
   let plan = bestPlan!;
   if (plan.cost > budget + BUDGET_SLACK * 0.6) plan = tighten(plan, input);
-  // tot nu încape: schimb doar câteva feluri cu unele mai ieftine, chiar dacă n-au poză; abia apoi tot planul
+  // tot nu încape: schimb doar câteva feluri cu unele mai ieftine, chiar dacă n-au poză; și fără carne la câteva mese; abia apoi tot planul
   if (plan.cost > budget + BUDGET_SLACK && !input.anyPhoto) {
     plan = tighten(plan, { ...input, anyPhoto: true });
     if (plan.cost > budget + BUDGET_SLACK) { const any = generatePlan({ ...input, anyPhoto: true }); if (any.cost < plan.cost) return any; }
@@ -994,29 +999,52 @@ function tighten(plan0: WeekPlan, input: PlanInput): WeekPlan {
   const kcalCost = (r: Recipe) => costPerPortion(r, input.prices, input.store, input.storePrices) / (perServing(r).kcal || 1);
   let plan = plan0;
   const warnings = [...plan0.warnings];
-  for (let step = 0; step < 12 && plan.cost > goal; step++) {
+  for (let step = 0; step < 16 && plan.cost > goal; step++) {
     let bestSwap: { p: WeekPlan; from: string } | undefined;
     const fams = new Map<string, number>();
     for (const s of plan.sessions) { const r = RECIPE[s.recipeId]; if (r) fams.set(dishFamily(r), (fams.get(dishFamily(r)) ?? 0) + 1); }
+    // cât ar costa lista (cu ambalaje întregi) dacă în locul gătirii ăsteia ar fi altă rețetă: așa ies în față felurile
+    // care folosesc ce se cumpără oricum, nu doar cele ieftine la gramaj
+    const needs = needsFromSessions(plan.sessions);
+    const pan = pantryTotals(input.pantry);
+    const now = plan.cost;
+    const listCost = (sid: string, r: Recipe) => {
+      const x = plan.sessions.find((y) => y.id === sid)!;
+      const cur = RECIPE[x.recipeId];
+      const portions = (x.portions * (perServing(cur).kcal || 1)) / (perServing(r).kcal || 1);
+      const n = { ...needs };
+      for (const [id, g] of cur.ing) n[id] = (n[id] ?? 0) - (g * x.portions) / cur.servings;
+      for (const [id, g] of r.ing) n[id] = (n[id] ?? 0) + (g * portions) / r.servings;
+      let c = 0;
+      for (const [id, g] of Object.entries(n)) { const i = ING[id]; if (i && !i.staple && !i.basic) c += pkgsFor(id, Math.max(0, g - (pan[id] ?? 0))) * priceOf(id, input.prices, input.store, input.storePrices); }
+      return c;
+    };
     for (const s of plan.sessions) {
       const own = plan.meals.filter((m) => m.sessionId === s.id);
       const cur = RECIPE[s.recipeId];
       if (!own.length || !cur || s.nocook || keep.has(cur.id)) continue;
       const main = MAIN_SLOTS.includes(own[0].slot);
-      if (!main && own[0].slot !== 'mic_dejun') continue;
+      const snack = own[0].slot.startsWith('gustare');
+      // același fel gătit în mai multe zile (gustări, mic dejun): îl schimb peste tot, altfel ambalajul se cumpără oricum
+      const twins = main || plan.sessions.find((x) => x.recipeId === s.recipeId) !== s ? [] : plan.sessions.filter((x) => x.id !== s.id && x.recipeId === s.recipeId);
+      const twinMeals = plan.meals.filter((m) => twins.some((x) => x.id === m.sessionId)).map((m) => ({ day: m.day, age: m.day - plan.sessions.find((x) => x.id === m.sessionId)!.day }));
       const wd = weekdayMon(addDays(start, s.day));
       const limit = main ? (wd >= 5 ? input.settings.maxPrepWeekend : input.settings.maxPrepWeekday) : Math.max(20, cur.prep);
       const cands0 = alternativesFor(plan, { sessionId: s.id }, input, 400).filter((r) => {
         const a = ago[dishFamily(r)] ?? 9;
-        return a > 2 && !fams.has(dishFamily(r)) && r.prep <= limit && kcalCost(r) < kcalCost(cur) && !isSweet(r)
+        return a > 2 && !fams.has(dishFamily(r)) && r.prep <= limit && kcalCost(r) < kcalCost(cur) * 1.6 && (!isSweet(r) || (snack && !r.tags?.includes('desert')))
           && (!r.tags?.includes('primavara') || (month >= 3 && month <= 6))
-          && (!main || (isSoup(r) === isSoup(cur) && MEAT.has(proteinKind(r)) === MEAT.has(proteinKind(cur)) && !r.tags?.includes('greu') && familiarity(r) >= 0.55));
+          && (!main || (isSoup(r) === isSoup(cur) && (input.anyPhoto || MEAT.has(proteinKind(r)) === MEAT.has(proteinKind(cur))) && !r.tags?.includes('greu') && familiarity(r) >= 0.55));
       });
       const shown = cands0.filter(hasPicture);
-      const cands = (input.anyPhoto ? cands0 : shown.length ? shown : hasPicture(cur) ? [] : cands0).sort((a, b) => kcalCost(a) - kcalCost(b)).slice(0, 10);
+      const cands = (input.anyPhoto ? cands0 : shown.length ? shown : hasPicture(cur) ? [] : cands0).map((r) => ({ r, c: listCost(s.id, r) })).filter((x) => twins.length || x.c < now - 2).sort((a, b) => a.c - b.c).slice(0, 5).map((x) => x.r);
       for (const r of cands) {
         const p = replaceSessionRecipe(plan, s.id, r.id, input);
         if (p.cost < (bestSwap?.p.cost ?? plan.cost - 2)) bestSwap = { p, from: cur.name };
+        if (!twins.length || !twinMeals.every((m) => fastAllows(plan.fastDays[m.day], r) && (m.age <= r.keepsDays || !!r.freezable))) continue;
+        let q = p;
+        for (const x of twins) if (q.sessions.some((y) => y.id === x.id)) q = replaceSessionRecipe(q, x.id, r.id, input);
+        if (q.cost < (bestSwap?.p.cost ?? plan.cost - 2)) bestSwap = { p: q, from: cur.name };
       }
     }
     if (!bestSwap) break;

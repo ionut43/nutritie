@@ -27,33 +27,17 @@ t('integritate date', () => {
   }
 });
 
-t('fiecare poză e înregistrată; cele generate sunt marcate', () => {
-  const photos = fs.readFileSync('src/data/photos.ts', 'utf8') + fs.readFileSync('src/data/photos_import.ts', 'utf8') + fs.readFileSync('src/data/photos_ro.ts', 'utf8') + fs.readFileSync('src/data/photos_extra.ts', 'utf8') + fs.readFileSync('src/data/photos_commons.ts', 'utf8') + fs.readFileSync('src/data/photos_ai.ts', 'utf8');
+t('rețetele sunt ale noastre: două limbi, poză proprie, fără surse sau linkuri', () => {
+  const photos = fs.readFileSync('src/data/photos.ts', 'utf8');
   for (const r of RECIPES) {
-    const has = fs.existsSync(`assets/food/r/${r.id}.jpg`) || fs.existsSync(`assets/food/r/${r.id}.webp`);
-    // o rețetă are poză doar dacă fișierul există; cele generate au credit „Imagine generată”
-    assert.equal(has, !!r.img, `${r.id}: ${has ? 'are fișier fără credit' : 'îi lipsește poza'}`);
-    if (has) assert.ok(photos.includes(`"${r.id}": require('../../assets/food/r/${r.id}.`), `poză neînregistrată: ${r.id}`);
-    assert.ok(r.en && r.cuisine, `${r.id}: lipsește numele în engleză sau bucătăria`);
+    assert.ok(fs.existsSync(`assets/food/r/${r.id}.jpg`) && photos.includes(`  ${r.id}: require(`), `${r.id}: fără poză`);
+    assert.ok(r.en && r.cuisine && r.stepsEn, `${r.id}: lipsește engleza sau bucătăria`);
+    assert.equal(r.steps.length, r.stepsEn!.length, `${r.id}: alt număr de pași în engleză`);
+    assert.ok(!/https?:|www\.|\.ro\b|youtu/i.test(JSON.stringify(r)), `${r.id}: link sau sursă străină`);
   }
-  assert.ok(!fs.existsSync('assets/food/i'), 'decupajele de ingrediente nu se mai folosesc');
-  const withPhoto = RECIPES.filter((r) => r.img).length;
-  assert.ok(RECIPES.length >= 800 && withPhoto >= 750, `${RECIPES.length} rețete, ${withPhoto} cu poză`);
-  console.log(`   ${RECIPES.length} rețete, ${withPhoto} cu poză reală`);
-});
-
-t('rețetele de pe site-uri românești: sursă, pași proprii, video valid', () => {
-  const ro = RECIPES.filter((r) => r.source);
-  assert.ok(ro.length >= 300, `doar ${ro.length} rețete românești`);
-  for (const r of ro) {
-    assert.ok(/^https:\/\/(www\.)?(lauralaurentiu|e-retete)\.ro\//.test(r.source!.url), `${r.id}: sursă necunoscută ${r.source!.url}`);
-    assert.ok(r.steps.length >= 2 && r.steps.every((s) => s.length < 220), `${r.id}: pașii lipsesc sau sunt prea lungi`);
-    if (r.video) assert.match(r.video, /^[\w-]{11}$/, `${r.id}: id video greșit`);
-    if (r.img) assert.ok(r.credit && /CC|domeniu public|^Imagine generată/.test(r.credit), `${r.id}: poza fără licență`);
-    const k = perServing(r).kcal;
-    assert.ok(k > 40 && k < 1100, `${r.id}: ${Math.round(k)} kcal pe porție`);
-  }
-  console.log(`   ${ro.length} rețete românești, ${ro.filter((r) => r.video).length} cu video, ${ro.filter((r) => r.img).length} cu poză liberă`);
+  assert.equal(fs.readdirSync('assets/food/r').length, RECIPES.length, 'poze care nu sunt ale niciunei rețete');
+  assert.ok(RECIPES.length >= 280, `doar ${RECIPES.length} rețete`);
+  console.log(`   ${RECIPES.length} rețete`);
 });
 
 t('Paște ortodox', () => {
@@ -83,9 +67,9 @@ t('compatibilitate rețete post/dietă', () => {
   const r = RECIPES.find((x) => x.id === 'iahnie_fasole')!;
   assert.equal(recipeDiet(r), 'vegan');
   assert.ok(fastAllows('strict', r));
-  const s = RECIPES.find((x) => x.id === 'somon_rosii_lamaie')!;
+  const s = RECIPES.find((x) => x.id === 'somon_broccoli')!;
   assert.ok(!fastAllows('strict', s) && fastAllows('fish_ok', s));
-  assert.ok(recipeAllergens(RECIPES.find((x) => x.id === 'spaghete_bolognese')!).includes('gluten'));
+  assert.ok(recipeAllergens(RECIPES.find((x) => x.id === 'bolognese')!).includes('gluten'));
 });
 
 const me: Member = {
@@ -200,7 +184,7 @@ t('înlocuire rețetă și alternative', () => {
 
 // ── Varietate, preferințe, magazine ──
 import { mergeRestrictions, proteinKind, recipeFits } from '../src/logic/nutrition';
-import { BUDGET_SLACK, dishFamily, isCore, mainsNeeded, swipeDeck } from '../src/logic/planner';
+import { BUDGET_SLACK, dishFamily, mainsNeeded, swipeDeck } from '../src/logic/planner';
 import { cardsOf } from '../src/logic/tasteTest';
 import { compareStores, detectStore, priceAt } from '../src/logic/stores';
 import { receiptTotal } from '../src/logic/receiptParser';
@@ -266,7 +250,7 @@ t('4 săptămâni la rând: același fel principal nu revine în săptămâna im
   }
 });
 
-t('„nu mănânc cârnați”: scoate cârnații și atât (crenvurștii, salamul, mititeii rămân)', () => {
+t('„nu mănânc cârnați”: scoate cârnații și atât (crenvurștii și mititeii rămân)', () => {
   const noCarnati: PlanInput = { ...noFast, members: noFast.members.map((m) => (m.id === 'me' ? { ...m, dislikes: ['carnati'] } : m)) };
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const p = generatePlan({ ...noCarnati, seed });
@@ -279,7 +263,7 @@ t('„nu mănânc cârnați”: scoate cârnații și atât (crenvurștii, salam
     }
   }
   const rs = mergeRestrictions(noCarnati.members);
-  const kept = RECIPES.filter((r) => !r.ing.some(([i]) => i === 'carnati' || i === 'carnati_proaspeti') && (r.ing.some(([i]) => i === 'crenvursti') || /\b(mici|mititei|salam)\b/i.test(r.name)));
+  const kept = RECIPES.filter((r) => !r.ing.some(([i]) => i === 'carnati' || i === 'carnati_proaspeti') && (r.ing.some(([i]) => i === 'crenvursti') || /\b(mici|mititei)\b/i.test(r.name)));
   assert.ok(kept.length > 0);
   for (const r of kept) assert.ok(recipeFits(r, rs), `${r.name} a fost scoasă deși nu are cârnați`);
 });
@@ -292,8 +276,8 @@ t('„ce nu mănânci”: fără pește și fără porc în plan', () => {
     const r = RECIPE[m.recipeId];
     assert.ok(!r.ing.some(([id]) => ['peste', 'fructe_mare', 'porc'].includes(ING[id]?.meat ?? '')), `${r.id} conține ce nu mănânci`);
   }
-  assert.ok(!recipeFits(RECIPE.somon_teriyaki, mergeRestrictions([picky])));
-  assert.ok(recipeFits(RECIPE.pui_kung_pao, mergeRestrictions([picky])));
+  assert.ok(!recipeFits(RECIPE.somon_orez, mergeRestrictions([picky])));
+  assert.ok(recipeFits(RECIPE.pui_teriyaki, mergeRestrictions([picky])));
 });
 
 t('varietate: multe feluri diferite, nu de două ori în aceeași zi, nu aceeași carne la rând', () => {
@@ -583,7 +567,7 @@ t('bon cu de toate: detergentul și hârtia nu sunt mâncare, ciocolata și sucu
 
 import { parseShared, shareLink } from '../src/logic/recipeShare';
 t('rețeta ta trimisă ca link ajunge întreagă (autor, moment, ingrediente, pași, diacritice)', () => {
-  const mine = { ...RECIPE.sarmale_vita_cuptor, id: 'u_test', custom: true, author: 'Ionuț', moments: ['pranz', 'cina'] as ('pranz' | 'cina')[], name: 'Sarmalele mamei, cu smântână și mămăligă' };
+  const mine = { ...RECIPE.sarmale, id: 'u_test', custom: true, author: 'Ionuț', moments: ['pranz', 'cina'] as ('pranz' | 'cina')[], name: 'Sarmalele mamei, cu smântână și mămăligă' };
   const custom = { ...ING.oua, id: 'c_branza_bunicii', name: 'Brânza bunicii' };
   mine.ing = [...mine.ing, [custom.id, 150]];
   const link = shareLink(mine, [custom]);
@@ -601,20 +585,15 @@ t('rețeta ta trimisă ca link ajunge întreagă (autor, moment, ingrediente, pa
   assert.equal(parseShared('https://ionut43.github.io/nutritie/import?r=stricat'), null);
 });
 
-import { BREAKFAST_FAVORITES, NOT_FAMILIAR, PLAIN_NAME } from '../src/data/curation';
+import { BREAKFAST_FAVORITES } from '../src/data/curation';
 t('lista făcută de mână (familiare, nume, mic dejun) arată doar rețete care există', () => {
-  for (const id of [...BREAKFAST_FAVORITES, ...NOT_FAMILIAR, ...Object.keys(PLAIN_NAME)]) assert.ok(RECIPE[id], `nu există ${id}`);
+  for (const id of BREAKFAST_FAVORITES) assert.ok(RECIPE[id], `nu există ${id}`);
   for (const id of BREAKFAST_FAVORITES) assert.ok(RECIPE[id].meal.includes('mic_dejun'), `${id} nu e mic dejun`);
-  // planul implicit nu pune feluri cu nume pe care nu le știe nimeni
-  for (const seed of [1, 2, 3, 4]) {
-    const p = generatePlan({ ...noFast, seed });
-    for (const m of p.meals) assert.ok(!NOT_FAMILIAR.has(m.recipeId), `${RECIPE[m.recipeId].name} în plan`);
-  }
 });
 
 t('învățarea gusturilor', () => {
-  const taste = buildTaste({ spaghete_bolognese: { up: 3, down: 0, skip: 0 }, iahnie_fasole: { up: 0, down: 2, skip: 1 } }, RMAP);
-  assert.ok(taste.ingredient.tocata_vita > 0 && taste.ingredient.fasole_conserva < 0);
+  const taste = buildTaste({ bolognese: { up: 3, down: 0, skip: 0 }, iahnie_fasole: { up: 0, down: 2, skip: 1 } }, RMAP);
+  assert.ok(taste.ingredient.tocata_mixta > 0 && taste.ingredient.fasole_conserva < 0);
   assert.ok(tasteBonus(RMAP.lasagna_carne, taste) > tasteBonus(RMAP.fasole_carnati, taste));
 });
 import { timersInStep } from '../src/logic/timers';
@@ -912,7 +891,7 @@ t('„Altă rețetă” în „Ca acasă”: feluri cunoscute, nu bucătării st
     assert.ok(alts.filter((r) => isSoup(r)).length <= 3, `prea multe ciorbe la cină: ${alts.map((r) => r.name)}`);
   }
   // ouăle scoțiene nu mai trec drept mâncare românească
-  assert.notEqual(RECIPE.ll_chiftele_umplute_cu_oua_scotch_eggs?.cuisine, 'ro');
+  assert.notEqual(RECIPE.chiftele_ou.cuisine, 'ro');
 });
 
 t('testul de gust: „Nu” scoate tot felul (sarmale, organe), „Rar” îl rărește; felurile de acasă și aceeași familie o dată pe săptămână', () => {
@@ -940,9 +919,23 @@ t('testul de gust: „Nu” scoate tot felul (sarmale, organe), „Rar” îl r�
   }
   assert.ok(paste / weeks <= 1, `paste „rar” dar ${paste} în ${weeks} săptămâni`);
   assert.ok(core / mainsAll >= 0.85, `doar ${core}/${mainsAll} feluri de acasă`);
-  assert.equal(dishFamily(RECIPE.ll_aripioare_la_friteuza_cu_aer_cald_gustoa), dishFamily(RECIPE.ll_aripioare_de_pui_la_gratar));
+  assert.equal(dishFamily(RECIPE.aripioare_cuptor), dishFamily(RECIPE.aripioare_gratar));
   assert.notEqual(dishFamily(RECIPE.ciorba_fasole_alba), dishFamily(RECIPE.supa_pui_taitei));
   console.log(`   paste: ${paste}/${weeks} săptămâni, de acasă ${core}/${mainsAll}`);
+});
+
+import { setLang, tr } from '../src/i18n/tr';
+t('engleza: rețetele, pașii, ingredientele și textele compuse se traduc; ce scrie omul rămâne', () => {
+  setLang('en');
+  for (const r of RECIPES) { assert.equal(tr(r.name), r.en); r.steps.forEach((x) => assert.ok(tr(x) !== x, `pas netradus: ${x}`)); }
+  for (const i of INGREDIENTS) assert.ok(tr(i.name) !== i.name || /^[\x20-\x7e]+$/.test(i.name), `ingredient netradus: ${i.name}`);
+  assert.equal(tr('În medie 1.850 kcal pe zi. Nicio zi peste țintă.'), 'On average 1,850 kcal a day. No day over target.');
+  assert.equal(tr('Prânz: Gulaș din carne tocată cu cartofi'), 'Lunch: Minced meat goulash with potatoes');
+  assert.equal(tr('Lipsesc: ceapă, roșii'), 'Missing: onion, tomatoes');
+  assert.equal(tr('Luni, 28 dec'), 'Monday, 28 Dec');
+  assert.equal(tr('Tocana lui Gigel'), 'Tocana lui Gigel');
+  setLang('ro');
+  assert.equal(tr('Mic dejun'), 'Mic dejun');
 });
 
 console.log(`\n${passed} teste trecute`);

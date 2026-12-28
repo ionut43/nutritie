@@ -1,6 +1,8 @@
+import { Alert } from '../i18n/Text';
+import { tr } from '../i18n/tr';
 import { Stack } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, View } from 'react-native';
 import { addDays, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
 import { fmtRon } from '../logic/format';
 import { foodSpent } from '../logic/types';
@@ -29,7 +31,7 @@ export default function Spending() {
 
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: 'Cheltuieli', headerRight: () => <IconBtn icon="add" tone="primary" size={34} onPress={() => setAdding(true)} /> }} />
+      <Stack.Screen options={{ title: tr('Cheltuieli'), headerRight: () => <IconBtn icon="add" tone="primary" size={34} onPress={() => setAdding(true)} /> }} />
       <Card style={{ gap: 12 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <View>
