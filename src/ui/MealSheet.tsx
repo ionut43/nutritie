@@ -55,7 +55,7 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
             <T v="small" style={{ fontWeight: '700' }}>Cine mănâncă</T>
             {members.map((p) => {
               const sh = m.shares.find((x) => x.memberId === p.id);
-              const first = p.name.trim().split(' ')[0] || 'Membru';
+              const first = (/\d$/.test(p.name.trim()) ? p.name.trim() : p.name.trim().split(' ')[0]) || 'Tu';
               return (
                 <T key={p.id} v="small">
                   {sh ? `${first}: ${portionText(sh.factor)} din felul principal${p.id === mainId ? `, ${Math.round(mealMacros(m, p.id).kcal)} kcal cu tot cu garnituri` : ''}` : `${first}: nu e acasă la masa asta`}

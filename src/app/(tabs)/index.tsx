@@ -9,6 +9,7 @@ import { computeTargets } from '../../logic/energy';
 import { daysLeft } from '../../logic/pantry';
 import { cookNext, mealKey, mealMacros, missingFor, sidesLabel, SLOT_ORDER } from '../../logic/planner';
 import { fmtRon } from '../../logic/format';
+import { TASTE_CARDS } from '../../logic/tasteTest';
 import type { PlannedMeal, WeekPlan } from '../../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../../store/useStore';
 import { MealsPerDay } from '../../ui/forms';
@@ -34,7 +35,7 @@ export default function Week() {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { members, plans, foodLog, pantry, settings, lastRecapISO, toggleEaten, setMealSlots, pendingMeals, confirmDay } = useStore();
+  const { members, plans, foodLog, pantry, settings, lastRecapISO, tasteAskedFor, toggleEaten, setMealSlots, pendingMeals, confirmDay } = useStore();
   const main = useActiveMember();
   const pantryOn = useFeature('camara');
   const owner = members.find((m) => m.isMain)?.id;
@@ -125,7 +126,8 @@ export default function Week() {
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 12 }}>
             <Figure value={active ? fmtRon(active.cost) : fmtRon(settings.budgetRon)} sub={active ? `din ${fmtRon(active.budget)} pe plan` : 'bugetul pe săptămână'}
               onPress={() => router.push(active ? { pathname: '/lista', params: { tab: 'lista' } } : '/setari')} />
-            <Figure right value={`${Math.abs(left).toLocaleString('ro-RO')} kcal`} sub={left >= 0 ? 'ți-au rămas azi' : 'peste ținta de azi'} onPress={() => router.push('/tu')} />
+            {main.portion ? <Figure right value="Caloriile tale" sub="completează, un minut" onPress={() => router.push('/tu')} />
+              : <Figure right value={`${Math.abs(left).toLocaleString('ro-RO')} kcal`} sub={left >= 0 ? 'ți-au rămas azi' : 'peste ținta de azi'} onPress={() => router.push('/tu')} />}
           </Row>
           <View style={{ height: 1, backgroundColor: t.border }} />
           <LineRow title="Ce ai mâncat?" sub="poză, cod de bare sau scris"
@@ -137,6 +139,10 @@ export default function Week() {
               onPress={() => router.push('/saptamana')} />
           )}
           {active && <LineRow title="Toată săptămâna" value="mese, gătit, plan nou" onPress={() => router.push('/saptamana')} />}
+
+          {active && tasteAskedFor !== active.startISO && Object.keys(main.taste ?? {}).length < TASTE_CARDS.length - 6 && (
+            <LineRow title="Ce-ți place?" sub="Șase feluri, ca planul viitor să fie pe gustul tău" onPress={() => router.push({ pathname: '/gusturi', params: { runda: '1' } })} />
+          )}
 
           <View style={{ gap: 12, paddingTop: 4 }}>
             <RefitBanner />
@@ -161,7 +167,7 @@ export default function Week() {
           {expiring.length > 0 && <LineRow title="Se strică în curând" sub={`${expiring.slice(0, 3).map((p) => ING[p.ingId]?.name.toLowerCase()).join(', ')}${expiring.length > 3 ? ' și altele' : ''}`} onPress={() => router.push({ pathname: '/lista', params: { tab: 'camara' } })} />}
           {needNext && <LineRow title="Fă planul pentru săptămâna viitoare" onPress={() => router.push({ pathname: '/bucatarii', params: { start: nextMonday } })} />}
           {showRecap && <LineRow title="Săptămâna trecută, pe scurt" onPress={() => router.push('/recap')} />}
-          {!Object.keys(main.taste ?? {}).length && <LineRow title="Ce-ți place? Un minut" sub="Spui „Da”, „Rar” sau „Nu” la câteva feluri" onPress={() => router.push('/gusturi')} last />}
+
         </View>
       </ScrollView>
 

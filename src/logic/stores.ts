@@ -56,6 +56,23 @@ export function priceAt(ingId: string, store: StoreId | undefined, prices: Recor
   return base * (store ? STORE[store]?.index ?? 1 : 1);
 }
 
+/** de unde e prețul: bonul tău, raportat chiar de magazinul ăsta, sau estimat (inclusiv din media celorlalte magazine) */
+export function priceSource(ingId: string, store: StoreId, storePrices: StorePrices = {}): 'bon' | 'magazin' | 'estimat' {
+  if (storePrices[store]?.[ingId] !== undefined) return 'bon';
+  return LIVE[store]?.[ingId] !== undefined ? 'magazin' : 'estimat';
+}
+
+/** cât din lista de cumpărături e preț real și cât e estimat */
+export function splitCost(items: { ingId: string; packages: number }[], store: StoreId, prices: Record<string, number>, storePrices: StorePrices): { real: number; est: number } {
+  let real = 0, est = 0;
+  for (const it of items) {
+    if (it.packages <= 0) continue;
+    const c = it.packages * priceAt(it.ingId, store, prices, storePrices);
+    if (priceSource(it.ingId, store, storePrices) === 'estimat') est += c; else real += c;
+  }
+  return { real, est };
+}
+
 /** câte prețuri reale (de pe bon) știm pentru magazin */
 export function learnedCount(store: StoreId, storePrices: StorePrices): number {
   return Object.keys(storePrices[store] ?? {}).length;

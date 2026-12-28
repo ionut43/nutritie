@@ -19,10 +19,15 @@ import { ToggleRow } from '../ui/forms';
 import { Btn, Card, DISPLAY, Divider, FoodImage, Icon, Row, Screen, Section, T, useTheme } from '../ui/kit';
 import { biometricsAvailable, confirmIdentity } from '../ui/LockGate';
 import { AppVersionRow } from '../ui/UpdateBanner';
+import { currentVersion } from '../ui/appUpdate';
+import { lastScreen } from '../ui/lastScreen';
 import { ensurePermission } from '../ui/notify';
 import { Avatar } from '../ui/shared';
 import { STORE } from '../logic/stores';
 import { ClothPicker, LineRow, PageTitle } from '../ui/table';
+
+/** versiunea și pagina de dinainte de Setări, ca să știm unde s-a întâmplat */
+const where = () => `${tr('Pagina')}: ${lastScreen()}\n${tr('Versiunea')}: ${currentVersion() || 'web'}, ${Platform.OS} ${Platform.Version ?? ''}`.trim();
 
 const GOAL_SHORT = { slabire: 'Slăbesc', mentinere: 'Mă mențin', masa: 'Iau în greutate' } as const;
 
@@ -64,7 +69,7 @@ export function ProfileScreen() {
       {Platform.OS === 'android' && <Card style={{ gap: 6 }}><AppVersionRow /></Card>}
       <View style={{ borderTopWidth: 1, borderTopColor: t.border }}>
         <LineRow title="Greutate și calorii" value="doar tu le vezi" onPress={() => router.push('/tu')} />
-        <LineRow title="Date personale și obiectiv" value={GOAL_SHORT[tg.goal].toLowerCase()} onPress={() => router.push({ pathname: '/membru/[id]', params: { id: main.id } })} />
+        <LineRow title="Date personale și obiectiv" value={main.portion ? 'necompletate' : GOAL_SHORT[tg.goal].toLowerCase()} onPress={() => (main.portion ? router.push('/tu') : router.push({ pathname: '/membru/[id]', params: { id: main.id } }))} />
         <LineRow title="Familia" value={family ? family.name : members.length > 1 ? `${members.length} persoane` : 'doar tu'} onPress={() => router.push('/familie')} />
         <LineRow title="Buget pe săptămână" value={fmtRon(settings.budgetRon)} onPress={() => router.push('/setari')} />
         <LineRow title="Magazine și prețuri" value={STORE[settings.mainStore ?? 'lidl'].name} onPress={() => router.push('/magazine')} />
@@ -171,19 +176,19 @@ export function ProfileScreen() {
       <Card onPress={() => setFb(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Icon name="chatbubble-ellipses-outline" color={t.primary} />
         <View style={{ flex: 1 }}>
-          <T style={{ fontWeight: '600' }}>Spune-mi ce nu-ți place</T>
-          <T v="small">Scrii cum îți vine și trimiți pe WhatsApp sau pe mail. Datele tale rămân pe telefon.</T>
+          <T style={{ fontWeight: '600' }}>Spune-ne ce nu merge</T>
+          <T v="small">Scrii cum îți vine și trimiți pe WhatsApp sau pe mail. Pun în mesaj doar versiunea și pagina pe care erai.</T>
         </View>
         <Icon name="chevron-forward" color={t.muted} size={18} />
       </Card>
       <Modal visible={fb} transparent animationType="slide" onRequestClose={() => setFb(false)}>
         <Pressable onPress={() => setFb(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
           <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 12, paddingBottom: 34 }}>
-            <T v="h2">Ce nu-ți place?</T>
+            <T v="h2">Ce nu merge?</T>
             <TextInput value={fbText} onChangeText={setFbText} multiline placeholder={tr("ex. mi-e greu să găsesc unde adaug o masă")} placeholderTextColor={t.muted}
               style={{ minHeight: 120, borderRadius: 14, borderWidth: 1, borderColor: t.border, padding: 12, fontSize: 16, color: t.text, backgroundColor: t.card, textAlignVertical: 'top' }} />
             <Btn title="Trimite" icon="send" disabled={!fbText.trim()} onPress={() => {
-              Share.share({ message: `${tr('Părere despre Nam-nam:')}\n\n${fbText.trim()}` }).then(() => { setFb(false); setFbText(''); }).catch(() => {});
+              Share.share({ message: `${tr('Părere despre Nam-nam:')}\n\n${fbText.trim()}\n\n${where()}` }).then(() => { setFb(false); setFbText(''); }).catch(() => {});
             }} />
           </Pressable>
         </Pressable>

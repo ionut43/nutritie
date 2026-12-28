@@ -19,6 +19,7 @@ import { Btn, DISPLAY, DISPLAY_X, Divider, FoodImage, Icon, Row, T, useTheme } f
 import { MealSheet } from '../ui/MealSheet';
 import { MiniArc } from '../ui/MealArc';
 import { LineRow, PageTitle } from '../ui/table';
+import { AboutYou } from '../ui/AboutYou';
 import { WeightSection } from '../ui/Weight';
 import { success, tick } from '../ui/haptics';
 
@@ -37,7 +38,14 @@ type DayRow = { kind: 'plan'; meal: PlannedMeal; state: 'done' | 'skipped' | 're
 /**
  * Doar pentru tine: ce ai mâncat, cât ți-a rămas din țintă și greutatea. Nimic de aici nu ajunge la familie.
  */
-export default function You() {
+export default function YouPage() {
+  const main = useActiveMember();
+  const [later, setLater] = useState(false);
+  // la prima deschidere cer greutatea și obiectivul; „Mai târziu” arată pagina cu o porție obișnuită
+  return main?.isMain && main.portion && !later ? <AboutYou me={main} onLater={() => setLater(true)} /> : <You />;
+}
+
+function You() {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();

@@ -135,6 +135,8 @@ interface State {
   upsertMember: (m: Member) => void;
   removeMember: (id: string) => void;
   updateSettings: (s: Partial<Settings>) => void;
+  /** pentru planul care începe în ziua asta am întrebat deja gusturile */
+  tasteAskedFor?: string;
   /** pornește sau oprește o funcție în plus */
   setFeature: (f: Feature, on: boolean) => void;
   /** câte mese pe zi: se aplică și planului de acum, nu doar celor noi */
@@ -205,6 +207,7 @@ const initial = {
   livePrices: undefined as LivePrices | undefined,
   priceProducts: {} as Record<string, number[]>,
   lastRecapISO: undefined as string | undefined,
+  tasteAskedFor: undefined as string | undefined,
   lang: 'ro' as Lang,
   family: undefined as FamilyInfo | undefined,
   syncBase: {} as Record<string, string>,
@@ -390,13 +393,14 @@ export const useStore = create<State>()(
           for (const [id, v] of Object.entries(taste)) ratings[id] = { up: v === 1 ? 1 : 0, down: v === -1 ? 1 : 0, skip: 0 };
           set({
             members, settings, onboarded: true, activeMemberId: main?.id, ratings,
-            weightLog: members.map((m) => ({ dateISO: todayISO(), kg: m.weightKg, memberId: m.id })),
+            // cine n-are corpul completat (știm doar porția) nu primește o greutate inventată
+            weightLog: members.filter((m) => !m.portion).map((m) => ({ dateISO: todayISO(), kg: m.weightKg, memberId: m.id })),
           });
         },
         upsertMember: (m) => {
           set((s) => {
             const exists = s.members.some((x) => x.id === m.id);
-            const weightLog = exists ? s.weightLog : [...s.weightLog, { dateISO: todayISO(), kg: m.weightKg, memberId: m.id }];
+            const weightLog = exists || m.portion ? s.weightLog : [...s.weightLog, { dateISO: todayISO(), kg: m.weightKg, memberId: m.id }];
             // cine intră acum în casă mănâncă și din planul de acum (de azi încolo), nu abia de săptămâna viitoare
             const plans = exists ? s.plans : withHousehold(s.plans, (ids) => (ids.includes(m.id) ? ids : [...ids, m.id]));
             return { weightLog, plans, members: exists ? s.members.map((x) => (x.id === m.id ? m : x)) : [...s.members, m] };
@@ -755,7 +759,7 @@ export const useStore = create<State>()(
         activeMemberId: s.activeMemberId, lockEnabled: s.lockEnabled, customRecipes: s.customRecipes,
         customIngredients: s.customIngredients, ratings: s.ratings, mealRatings: s.mealRatings, notifyExpiry: s.notifyExpiry,
         lastBackupISO: s.lastBackupISO, receiptAliases: s.receiptAliases, storePrices: s.storePrices, spend: s.spend,
-        favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, lang: s.lang, family: s.family, syncBase: s.syncBase, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
+        favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, tasteAskedFor: s.tasteAskedFor, lang: s.lang, family: s.family, syncBase: s.syncBase, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) { syncRegistry(state.customRecipes ?? [], state.customIngredients ?? []); const own = state.livePrices; const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt); setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices); }

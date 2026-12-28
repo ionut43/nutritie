@@ -1,6 +1,6 @@
 import { Alert } from '../../i18n/Text';
 import { tr } from '../../i18n/tr';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 
 import { PORTION, portionOf } from '../../logic/energy';
@@ -24,6 +24,7 @@ export default function MemberScreen() {
   };
   // are telefonul lui: profilul și-l schimbă singur, iar datele lui de corp nu ajung aici
   const own = !!existing && !existing.isMain && hasOwnPhone(existing.id);
+  if (existing?.isMain && existing.portion) return <Redirect href="/tu" />;
   return (
     <Screen edges={['bottom']}>
       <Stack.Screen options={{ title: tr(existing ? (existing.isMain ? 'Profilul meu' : existing.name) : 'Membru nou'), headerRight: own ? undefined : () => <Btn title="Salvează" small variant="ghost" onPress={save} /> }} />

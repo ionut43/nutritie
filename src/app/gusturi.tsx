@@ -1,16 +1,18 @@
 import { tr } from '../i18n/tr';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Animated, Easing, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RECIPES } from '../data/recipes';
 import { todayISO } from '../logic/dates';
-import { cardsOf, TASTE_CARDS, type TasteAnswer, type TasteCard } from '../logic/tasteTest';
+import { cardsOf, nextTasteCards, TASTE_CARDS, type TasteAnswer, type TasteCard } from '../logic/tasteTest';
+import { mergeRestrictions, recipeFits } from '../logic/nutrition';
 import { hasPicture } from '../logic/picture';
 import type { Recipe } from '../logic/types';
 import { planForDate, useStore } from '../store/useStore';
 import { Btn, Chip, DISPLAY, DISPLAY_X, FoodImage, Icon, Row, T, useTheme } from '../ui/kit';
 import { success, tick } from '../ui/haptics';
+import { Cloth, Dish } from '../ui/table';
 
 /** poza cărții: întâi o rețetă de acasă cu poză */
 function photoOf(c: TasteCard): Recipe | undefined {
@@ -28,21 +30,29 @@ const ANSWER_LABEL: Record<TasteAnswer, string> = { da: 'Da', rar: 'Rar', nu: 'N
 export default function TasteTest() {
   const t = useTheme();
   const router = useRouter();
-  const { first } = useLocalSearchParams<{ first?: string }>();
+  const { first, runda } = useLocalSearchParams<{ first?: string; runda?: string }>();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { members, upsertMember, plans, generate, settings } = useStore();
   const main = members.find((m) => m.isMain) ?? members[0];
   const [who, setWho] = useState(main?.id);
   const person = members.find((m) => m.id === who) ?? main;
-  const cards = useMemo(() => TASTE_CARDS.map((c) => ({ c, r: photoOf(c) })).filter((x) => x.r), []);
+  // runda scurtă: șase feluri, alese o dată la deschidere (altfel lista s-ar schimba după fiecare răspuns)
+  const cards = useMemo(() => {
+    const all = TASTE_CARDS.map((c) => ({ c, r: photoOf(c) })).filter((x) => x.r);
+    if (!runda || !main) return all;
+    const rs = mergeRestrictions([main]);
+    const pick = nextTasteCards(main.taste, (c) => { const x = all.find((y) => y.c.id === c.id); return !!x?.r && recipeFits(x.r, rs); });
+    return pick.map((c) => all.find((x) => x.c.id === c.id)!);
+  }, [runda]); // eslint-disable-line react-hooks/exhaustive-deps
   const answered = person?.taste ?? {};
   const firstOpen = cards.findIndex(({ c }) => !answered[c.id]);
   const [i, setI] = useState(firstOpen < 0 ? cards.length : firstOpen);
   const fade = useRef(new Animated.Value(1)).current;
   const slide = useRef(new Animated.Value(0)).current;
   useEffect(() => { const k = cards.findIndex(({ c }) => !(person?.taste ?? {})[c.id]); setI(k < 0 ? cards.length : k); }, [who]);
-  if (!person) return null;
-
   const answer = (a: TasteAnswer) => {
+    if (!person || !cards[i]) return;
     const card = cards[i].c;
     a === 'da' ? success() : tick();
     upsertMember({ ...person, taste: { ...(person.taste ?? {}), [card.id]: a } });
@@ -60,14 +70,47 @@ export default function TasteTest() {
     });
   };
   const done = i >= cards.length;
-  const first1 = (n: string) => n.trim().split(' ')[0] || 'Membru';
+  const active = planForDate(plans, todayISO())?.plan;
+  useEffect(() => { if (runda && done && active) useStore.setState({ tasteAskedFor: active.startISO }); }, [runda, done, active?.startISO]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first1 = (n: string) => (/\d$/.test(n.trim()) ? n.trim() : n.trim().split(' ')[0]) || 'Tu';
   const plan = planForDate(plans, todayISO());
+  if (!person) return null;
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  if (runda && !done) {
+    const { c, r } = cards[i];
+    const plate = Math.min(330, width - 72, height * 0.4);
+    return (
+      <View style={{ flex: 1, backgroundColor: t.bg }}>
+        <Stack.Screen options={{ headerShown: false }} />
+        <Cloth style={{ flex: 1.5, paddingTop: insets.top + 48, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={{ opacity: fade, transform: [{ translateX: slide }] }}><Dish recipe={r} size={Math.round(plate)} /></Animated.View>
+          <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + 14, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Tag label={`${i + 1} din ${cards.length}`} onPress={i > 0 ? () => { tick(); setI(i - 1); } : undefined} icon={i > 0 ? 'chevron-back' : undefined} />
+            <Tag label="Mai târziu" onPress={leave} />
+          </View>
+        </Cloth>
+        <View style={{ flex: 1, minHeight: 270, padding: 24, paddingBottom: Math.max(24, insets.bottom + 12), justifyContent: 'space-between', gap: 14 }}>
+          <View style={{ gap: 6 }}>
+            <T v="big" numberOfLines={2} style={{ fontSize: 30, lineHeight: 34 }}>{c.label}</T>
+            <T color={t.muted}>Cât de des vrei asta în plan?</T>
+          </View>
+          <Row gap={10}>
+            <Btn title="Niciodată" variant="secondary" onPress={() => answer('nu')} style={{ flex: 1.25, paddingHorizontal: 6 }} />
+            <Btn title="Rar" variant="secondary" onPress={() => answer('rar')} style={{ flex: 1, paddingHorizontal: 6 }} />
+            <Btn title="Des" onPress={() => answer('da')} style={{ flex: 1, paddingHorizontal: 6 }} />
+          </Row>
+          <T v="small" style={{ textAlign: 'center' }}>Răspunsurile contează de la planul următor.</T>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['bottom']}>
       <Stack.Screen options={{ title: tr('Ce-ți place') }} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }}>
-        {members.length > 1 && (
+        {!runda && members.length > 1 && (
           <Row wrap gap={8}>
             <T v="small" style={{ fontWeight: '700' }}>Răspunde</T>
             {members.map((m) => <Chip key={m.id} label={first1(m.name)} icon="person" selected={m.id === person.id} onPress={() => { tick(); setWho(m.id); }} />)}
@@ -102,10 +145,21 @@ export default function TasteTest() {
         ) : (
           <Summary person={person} cards={cards.map((x) => x.c)} onRedo={() => setI(0)}
             onPlan={plan ? () => { generate(plan.plan.startISO, plan.plan.household, undefined, plan.plan.store, { wanted: plan.plan.wanted, cuisines: plan.plan.cuisines }); success(); router.replace('/'); } : undefined}
-            onDone={() => router.replace(first && !plan ? '/alege' : '/')} firstRun={!!first} hasCuisines={!!settings.lastWeekCuisines} />
+            onDone={() => (runda ? leave() : router.replace(first && !plan ? '/alege' : '/'))} firstRun={!!first} hasCuisines={!!settings.lastWeekCuisines} />
         )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function Tag({ label, onPress, icon }: { label: string; onPress?: () => void; icon?: React.ComponentProps<typeof Icon>['name'] }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} hitSlop={8} accessibilityRole={onPress ? 'button' : undefined}
+      style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 15, borderRadius: 20, backgroundColor: t.bg }}>
+      {icon ? <Icon name={icon} size={16} /> : null}
+      <T style={{ fontFamily: DISPLAY, fontSize: 15 }}>{label}</T>
+    </Pressable>
   );
 }
 

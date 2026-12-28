@@ -59,6 +59,17 @@ export const TASTE_CARDS: TasteCard[] = [
   { id: 'avocado', label: 'Avocado', rx: /avocado/ },
 ];
 
+/** câte feluri întreb o dată: șase după fiecare plan nou, nu tot testul deodată */
+export const TASTE_ROUND = 6;
+/** întâi felurile care îi despart cel mai tare pe oameni: din ele planul învață cel mai mult */
+const FIRST = ['peste', 'ficatei', 'ciorba_perisoare', 'paste', 'linte', 'sarmale', 'miel', 'pizza', 'fasole', 'supa_crema', 'aripioare', 'mamaliga'];
+
+/** următoarele cărți fără răspuns; `can` spune dacă felul are voie să apară la omul ăsta (alergii, ce nu mănâncă) */
+export function nextTasteCards(taste: Member['taste'], can: (c: TasteCard) => boolean, n = TASTE_ROUND): TasteCard[] {
+  const rank = (c: TasteCard) => { const i = FIRST.indexOf(c.id); return i < 0 ? FIRST.length : i; };
+  return TASTE_CARDS.filter((c) => !taste?.[c.id] && can(c)).sort((a, b) => rank(a) - rank(b)).slice(0, n);
+}
+
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** cărțile care se potrivesc unei rețete (după nume și, pentru carne, după felul cărnii) */

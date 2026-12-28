@@ -38,6 +38,11 @@ Citește tot fișierul înainte să modifici ceva. E scris de AI-ul care a lucra
 - Temă preferată: **„Tematica Alexia”** (roz-mov pe fundal închis), în `src/ui/kit.tsx`, id `alexia`.
 - Micul dejun / masa următoare apare mare pe prima pagină, cu poză; îi place asta.
 - **Design ales (27 decembrie): farfuria pe fața de masă sus, banii, caloriile și săptămâna jos.** Fiecare temă are fața ei de masă; jos e liniștit: un fundal simplu, fără casete colorate, cu o singură culoare de accent (prea multă culoare îl deranjează). Tema „Caiet de rețete” a fost ștearsă. Trei taburi: Săptămâna, Cumpărături, Rețete; setările într-un buton sus. Uneltele stau colorate pe raft, cele pe care nu le ai sunt gri. E în cod (vezi „Ecranele” la secțiunea 6). Macheta aprobată: planșa Claude Design a lui Ionuț, „Aplicația, de încercat”.
+- **Hotărât la interviul din 29 decembrie** (înainte de lansare): promisiunea aplicației e „Mâncarea pe o săptămână, în bugetul tău”, cu lista gata; caloriile, familia și scanarea stau în plan secund.
+  - Prima pornire (`onboarding.tsx`): ecran cu farfurii și lista de cumpărături, „Cine stă la masă?”, „Ce nu mâncați?”, apoi direct planul. Greutatea se cere când deschizi caloriile (`AboutYou.tsx`); până atunci omul are `portion: 'medie'`.
+  - Gusturile: șase feluri după fiecare plan nou (`/gusturi?runda=1`), testul întreg rămâne în Setări.
+  - Lista: rânduri mari, cercul în dreapta, suma din coș mereu jos, bonul, comparația și trimiterea la „…”; „~” înseamnă preț estimat (`priceSource`, `splitCost`).
+  - Urmează: o săptămână de test cu familia (reușit dacă: plan fără ajutor, bonul la ±50 lei, 7 din 10 rețete bune, vor și a doua săptămână), apoi Google Play (cont personal, 12 testeri, 14 zile). De cerut acordul Consiliului Concurenței pentru prețuri. Ștergerea istoricului din GitHub cere încă o confirmare de la Ionuț.
 - Pe prima pagină: ce mănânci azi, iar separat ce gătești în avans și ce ingrediente lipsesc.
 - Alegeri mai vechi din poze (înlocuite de cele de mai sus): adăugare masă varianta A, pagina Azi varianta A, gătit separat varianta B. La gătit a cerut „mai multe idei”; nu e clar dacă se referea la design sau la varietatea mâncărurilor. Întreabă-l dacă revine la subiect.
 

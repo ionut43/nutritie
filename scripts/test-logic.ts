@@ -939,4 +939,27 @@ t('engleza: rețetele, pașii, ingredientele și textele compuse se traduc; ce s
   assert.equal(tr('Mic dejun'), 'Mic dejun');
 });
 
+t('prima pornire: șase feluri pe rând, fără cele răspunse sau interzise', () => {
+  const { nextTasteCards, TASTE_CARDS: ALL } = require('../src/logic/tasteTest');
+  const a = nextTasteCards(undefined, () => true);
+  assert.equal(a.length, 6);
+  const taste = Object.fromEntries(a.map((c: { id: string }) => [c.id, 'da']));
+  const b = nextTasteCards(taste, (c: { id: string }) => c.id !== 'miel');
+  assert.ok(b.every((c: { id: string }) => !taste[c.id] && c.id !== 'miel'));
+  assert.equal(nextTasteCards(Object.fromEntries(ALL.map((c: { id: string }) => [c.id, 'rar'])), () => true).length, 0);
+});
+
+t('lista: prețul real e doar al magazinului tău sau de pe bon; media altora e estimare', () => {
+  const st = require('../src/logic/stores');
+  st.setLivePrices({ lidl: { cartofi: 10 }, auchan: { cartofi: 12, morcov: 6 } });
+  assert.equal(st.priceSource('cartofi', 'lidl'), 'magazin');
+  assert.equal(st.priceSource('morcov', 'lidl'), 'estimat');
+  assert.equal(st.priceSource('morcov', 'lidl', { lidl: { morcov: 5 } }), 'bon');
+  const items = [{ ingId: 'cartofi', packages: 2 }, { ingId: 'morcov', packages: 1 }];
+  const { real, est } = st.splitCost(items, 'lidl', {}, {});
+  assert.equal(real, 20);
+  assert.ok(est > 0 && Math.abs(real + est - st.compareStores(items, ['lidl'], {}, {})[0].cost) < 1e-9);
+  st.setLivePrices(undefined);
+});
+
 console.log(`\n${passed} teste trecute`);

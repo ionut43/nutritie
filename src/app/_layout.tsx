@@ -4,7 +4,8 @@ import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold, useFonts }
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
 import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
 import * as ImagePicker from 'expo-image-picker';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, usePathname, useRouter } from 'expo-router';
+import { seeScreen } from '../ui/lastScreen';
 import { VisionHost } from '../ui/VisionHost';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, AppState, Platform, View } from 'react-native';
@@ -31,6 +32,8 @@ export default function RootLayout() {
   const pantry = useStore((s) => s.pantry);
   const notifyExpiry = useStore((s) => s.notifyExpiry);
   const router = useRouter();
+  const path = usePathname();
+  useEffect(() => { seeScreen(path); }, [path]);
   useEffect(() => { setupNotifications(); installErrorLog(); crumb('aplicația pornește'); }, []);
   // pe Android, sistemul poate închide aplicația cât e deschisă galeria; poza aleasă o primim aici
   useEffect(() => {
