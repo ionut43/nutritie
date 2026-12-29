@@ -566,7 +566,7 @@ function ReceiptMode() {
 
   return (
     <Scroll>
-      <Notice tone="primary" icon="receipt" text="Fotografiază bonul (poți face mai multe poze pentru bonuri lungi). Produsele intră în cămară și prețurile se actualizează după ce ai plătit." />
+      <Notice tone="primary" icon="receipt" text="Pune bonul întins pe masă și prinde-l tot, cu ambele margini, fără degete pe text. Dacă e lung, fă mai multe poze." />
       {!ocrAvailable && <Notice tone="warn" text="Citirea bonurilor merge în aplicația instalată (nu în Expo Go sau în browser)." />}
       <PhotoButtons label={items.length ? 'Încă o poză' : 'Fotografiază bonul'} onPhoto={run} />
       {busy && <Row style={{ justifyContent: 'center', padding: 12 }}><ActivityIndicator /><T v="small">  Citesc bonul…</T></Row>}

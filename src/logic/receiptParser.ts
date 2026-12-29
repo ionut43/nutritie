@@ -42,6 +42,10 @@ const SKIP = /\b(TOTAL|SUBTOTAL|TVA|CARD|NUMERAR|CASH|REST|BON FISCAL|C\.?I\.?F|
 
 /** denumiri de pe bonuri → ingredient (ordinea contează: întâi cele mai specifice) */
 const MAP: [RegExp, string][] = [
+  // întâi cele care altfel ar fi luate drept altceva („OUA COD” nu e pește cod, „PATE DE CURCAN” nu e piept de curcan)
+  [/\bOUA\b|\bOUE\b|OUA /, 'oua'], [/\bPATE\b|\bPATEU/, 'pate'], [/GORGONZ|RGONZOL|ROQUEFORT|MUCEGAI/, 'gorgonzola'], [/CAM[EN]MBERT|CAMEMB|\bBRIE\b/, 'camembert'],
+  [/CORN ?FLAKES|FULGI.*(PORUMB|CEREALE)|\bCEREALE\b|MUSLI|MUESLI|GRANOLA/, 'cereale'], [/DROJD|DROIE PROASP|DIE PROASP/, 'drojdie'],
+  [/ZZARELL|ZARELLA/, 'mozzarella'], [/BR.*PUFOAS|PUFOASA/, 'branza_vaci'],
   [/UNT.*ARAHID|PEANUT/, 'unt_arahide'], [/PIEPT.*CURCAN.*(FEL|SUNCA)|SUNCA.*CURCAN|CURCAN.*FELI/, 'sunca_curcan'],
   [/PIEPT.*PUI|FILE.*PUI|PUI.*PIEPT/, 'pui_piept'], [/PULP.*PUI|PUI.*PULP|PUI.*DEZOS/, 'pui_pulpe'], [/FICAT/, 'ficat_pui'],
   [/TOCAT.*CURCAN|CURCAN.*TOCAT/, 'tocata_curcan'], [/PIEPT.*CURCAN|CURCAN/, 'curcan_piept'],
@@ -49,15 +53,15 @@ const MAP: [RegExp, string][] = [
   [/VITA|VITEL/, 'vita_pulpa'], [/CARNATI|CIRNATI|CABANOS/, 'carnati'], [/COSTITA|BACON|SLANINA/, 'costita'],
   [/SOMON/, 'somon'], [/PASTRAV/, 'pastrav'], [/MACROU|SCRUMBIE/, 'macrou'], [/\bCOD\b|MERLUCIU|HEK|PANGASIUS/, 'cod'],
   [/CREVETI/, 'creveti'], [/SARDIN/, 'sardine'], [/\bTON\b/, 'ton'],
-  [/\bOUA\b|\bOUE\b|OUA /, 'oua'], [/(LAPTE|BAUTURA).*(SOIA|SOYA)/, 'lapte_soia'], [/KEFIR|\bSANA\b|LAPTE BATUT/, 'kefir'],
+  [/(LAPTE|BAUTURA).*(SOIA|SOYA)/, 'lapte_soia'], [/KEFIR|\bSANA\b|LAPTE BATUT/, 'kefir'],
   [/IAURT.*GREC|GREEK/, 'iaurt_grec'], [/IAURT/, 'iaurt'], [/BR.*VACI|BRANZA (DE )?CASA|BRANZA PROASPATA/, 'branza_vaci'], [/RICOTTA/, 'ricotta'],
   [/CREMA.*BRANZ|PHILADELPHIA|CREMA DE BR/, 'crema_branza'], [/TELEMEA|\bFETA\b/, 'telemea'],
   [/MOZZARELLA/, 'mozzarella'], [/PARMEZAN|PARMIGIANO|GRANA/, 'parmezan'], [/CASCAVAL|GOUDA|EDAM|CHEDDAR|SVAIT/, 'cascaval'],
-  [/SMANTANA/, 'smantana'], [/\bUNT\b|MARGARIN|\bFLORA\b|\bRAMA\b/, 'unt'], [/LAPTE/, 'lapte'], [/TOFU/, 'tofu'],
-  [/ULEI.*MASLIN|OLIVE/, 'ulei_masline'], [/ULEI/, 'ulei'], [/FAINA/, 'faina'], [/OREZ/, 'orez'],
+  [/SMANTANA/, 'smantana'], [/\bUNT\b|MARGARIN|\bFLORA\b|\bRAMA\b/, 'unt'], [/LAPTE|\bAPTE\b/, 'lapte'], [/TOFU/, 'tofu'],
+  [/ULEI.*MASLIN|OLIVE/, 'ulei_masline'], [/ULEI/, 'ulei'], [/FAINA|\bAINA\b/, 'faina'], [/OREZ/, 'orez'],
   [/PASTE|SPAGHET|PENNE|FUSILLI|TAGLIATELL|MACAROANE|FARFALLE|LASAGN/, 'paste'], [/OVAZ/, 'ovaz'], [/MALAI|MAMALIG/, 'malai'],
   [/BULGUR/, 'bulgur'], [/CUSCUS|COUSCOUS/, 'cuscus'], [/QUINOA/, 'quinoa'], [/HRISCA/, 'hrisca'], [/\bGRIS\b/, 'gris'], [/PESMET/, 'pesmet'],
-  [/PAINE.*INTEGR|INTEGRAL|GRAHAM/, 'paine_integrala'], [/LIPII|TORTILLA|WRAP/, 'tortilla'], [/PAINE|BAGHET|FRANZEL|CHIFL/, 'paine'],
+  [/PAINE.*INTEGR|GRAHAM/, 'paine_integrala'], [/LIPII|TORTILLA|WRAP/, 'tortilla'], [/PAINE|BAGHET|FRANZEL|CHIFL/, 'paine'],
   [/CARTOF.*DULC|BATAT/, 'cartofi_dulci'], [/CARTOF/, 'cartofi'], [/CEAPA.*VERDE/, 'ceapa_verde'], [/CEAPA/, 'ceapa'], [/PRAZ/, 'praz'],
   [/USTUROI/, 'usturoi'], [/MORCOV/, 'morcov'], [/PASTARNAC/, 'pastarnac'], [/TELINA/, 'telina'], [/SFECLA/, 'sfecla'],
   [/ARDEI.*IUTE|CHILI/, 'ardei_iute'], [/ARDEI|GOGOSAR|KAPIA/, 'ardei'],
@@ -103,6 +107,21 @@ export function fixPriceTail(n: string): string {
   return x;
 }
 
+/** „1BUC x” citit greșit („PBUC”, „18UC”, „L BUC”, „UC”): îl refac, altfel rândul de cantitate ajunge în numele produsului */
+export function fixQtyWord(n: string): string {
+  return n
+    .replace(/(^|\s)(\d{1,2}?|[ILP|])\s?[B8]UC(?=\.?\s*[X*]\s*\d)/, (_m, sp, q) => `${sp}${/\d/.test(q) ? q : '1'} BUC`)
+    .replace(/(?<=^|\s)(?<!\d\s?)B?UC(?=\s*[X*]\s*\d)/, '1 BUC');
+}
+
+/** cantitatea trebuie să se potrivească cu totalul rândului: „7 BUC x 6,99 = 6,99” e de fapt o bucată */
+function checkQty<T extends { qty: number; unit?: 'buc' | 'kg'; unitPrice: number }>(info: T, total: number): T {
+  if (total <= 0 || info.unitPrice <= 0 || Math.abs(info.qty * info.unitPrice - total) < 0.06 + total * 0.02) return info;
+  const k = total / info.unitPrice;
+  if (info.unit === 'kg') return k < 20 ? { ...info, qty: Math.round(k * 1000) / 1000 } : info;
+  return Math.round(k) >= 1 && Math.abs(Math.round(k) * info.unitPrice - total) < 0.06 ? { ...info, qty: Math.round(k) } : info;
+}
+
 export function parseReceipt(rows: string[]): ReceiptItem[] {
   const items: ReceiptItem[] = [];
   let pending: { qty: number; unit?: 'buc' | 'kg'; unitPrice: number } | null = null;
@@ -114,7 +133,10 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
     it.ingId = nonFood || (DRINK.test(norm(it.name)) && !/OTET/.test(norm(it.name))) ? undefined : matchIngredient(it.name);
     it.kind = itemKind(it.name, it.ingId);
     const inName = gramsFromName(it.name);
-    if (it.unit === 'kg' && it.qty) it.grams = Math.round(it.qty * 1000);
+    // la ouă contează numărul de pe cutie („10 OUA”, „6 B COD O/M OUA”), nu gramele
+    const eggs = it.ingId === 'oua' ? /(?:^|\s)(4|6|10|12|20|30)(?=\s|$|BUC|OU)/.exec(norm(it.name))?.[1] : undefined;
+    if (eggs) it.grams = Math.round(Number(eggs) * (ING.oua.gPerPiece ?? 55) * (it.qty ?? 1));
+    else if (it.unit === 'kg' && it.qty) it.grams = Math.round(it.qty * 1000);
     else if (inName) it.grams = Math.round(inName * (it.qty ?? 1));
     else if (it.ingId) it.grams = Math.round(ING[it.ingId].pkg * (it.qty ?? 1));
     items.push(it as ReceiptItem);
@@ -122,25 +144,26 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
   const cleanName = (x: string) => x.replace(/[^A-Z0-9%.,\s-]/g, ' ').replace(/\b\d{5,}\b/g, '').replace(/\s{2,}/g, ' ').trim();
 
   for (const raw of rows) {
-    const n = fixPriceTail(norm(raw).replace(/\s+/g, ' ').trim());
+    const n = fixQtyWord(fixPriceTail(norm(raw).replace(/\s+/g, ' ').trim()));
     if (!n) continue;
     const q = QTY.exec(n);
     if (q) {
       const qty = toNum(q[1]);
       const unit: 'buc' | 'kg' = /KG/.test(q[2] ?? '') || /\d[.,]\d{3}/.test(q[1]) ? 'kg' : 'buc';
-      const info = { qty, unit, unitPrice: toNum(q[3]) };
+      let info = { qty, unit, unitPrice: toNum(q[3]) };
       const before = cleanName(n.slice(0, q.index));
       const tail = n.slice(q.index + q[0].length);
       const tp = PRICE_END.exec(tail);
+      if (tp) info = checkQty(info, toNum(tp[1]));
       if (/[A-Z]{3,}/.test(before) && !SKIP.test(before)) {
         // totul pe un rând: „PIEPT PUI 0,856 KG X 32,99 28,24 B”
-        finish({ raw, name: before, total: tp ? toNum(tp[1]) : Math.round(qty * info.unitPrice * 100) / 100, ...info });
+        finish({ raw, name: before, total: tp ? toNum(tp[1]) : Math.round(info.qty * info.unitPrice * 100) / 100, ...info });
         pending = null; nameOnly = null;
         continue;
       }
       if (nameOnly) {
         // numele a fost pe rândul de deasupra: „PIEPT PUI” / „0,850 KG x 29,99 25,49”
-        const total = tp ? toNum(tp[1]) : Math.round(qty * info.unitPrice * 100) / 100;
+        const total = tp ? toNum(tp[1]) : Math.round(info.qty * info.unitPrice * 100) / 100;
         finish({ raw, name: nameOnly, total, ...info });
         skipPrice = tp ? null : total; // totalul poate veni singur pe rândul următor
         nameOnly = null; pending = null;

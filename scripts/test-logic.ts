@@ -962,4 +962,16 @@ t('lista: prețul real e doar al magazinului tău sau de pe bon; media altora e 
   st.setLivePrices(undefined);
 });
 
+t('bon Auchan cu cantitatea citită greșit și marginea tăiată', () => {
+  const by = (rows: string[]) => parseReceipt(rows);
+  const [f] = by(['FAINA VERD CASTE 1KG', '7BUC X 6.99 6.99 B']);
+  assert.equal(f.ingId, 'faina'); assert.equal(f.qty, 1); assert.equal(f.grams, 1000);
+  const [c] = by(['AUC BR CAMEMBERT250G', 'PBUC X 14.99 14.99 B']);
+  assert.equal(c.ingId, 'camembert'); assert.equal(c.grams, 250); assert.ok(!c.name.includes('BUC'));
+  const [o] = by(['6 B COD O/M OUA', '18UC X 12.99 12.99 B']);
+  assert.equal(o.ingId, 'oua'); assert.equal(o.grams, 6 * ING.oua.gPerPiece!);
+  const ids = by(['APTE INTEGRAL 3.5% 16,99 B', 'NESTLE CORN FLAKES M 16,99 A', 'GORGONZOLA PDO 100G 13,99 B', 'SCANDIA PATE DE CURC 5,99 B', 'DROJDIE PROASP SECRE 1,29 B']).map((i) => i.ingId);
+  assert.deepEqual(ids, ['lapte', 'cereale', 'gorgonzola', 'pate', 'drojdie']);
+});
+
 console.log(`\n${passed} teste trecute`);

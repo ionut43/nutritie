@@ -9,8 +9,10 @@ export function linesToRows(lines: OcrLine[]): string[] {
   const items = lines.filter((l) => l.text.trim()).map((l) => ({ ...l, cy: l.y + l.h / 2 }));
   items.sort((a, b) => a.cy - b.cy);
   const rows: { cy: number; h: number; parts: typeof items }[] = [];
+  // pe un bon îndoit sau strâmb, casetele ies mai înalte decât textul: mă iau după înălțimea obișnuită, ca rândurile să nu se lipească
+  const usual = items.map((l) => l.h).sort((a, b) => a - b)[Math.floor(items.length / 2)] ?? 0;
   for (const it of items) {
-    const row = rows.find((r) => Math.abs(r.cy - it.cy) < Math.max(r.h, it.h) * 0.55);
+    const row = rows.find((r) => Math.abs(r.cy - it.cy) < Math.min(Math.max(r.h, it.h) * 0.55, usual * 0.7));
     if (row) {
       row.parts.push(it);
       row.cy = (row.cy * (row.parts.length - 1) + it.cy) / row.parts.length;

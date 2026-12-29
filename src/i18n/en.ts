@@ -1,5 +1,6 @@
 // Traducerea aplicației în engleză. {0}, {1}… sunt valorile din text. Texte fără traducere: npx tsx scripts/i18n-extract.ts
 export const EN: Record<string, string> = {
+  "Pune bonul întins pe masă și prinde-l tot, cu ambele margini, fără degete pe text. Dacă e lung, fă mai multe poze.": "Lay the receipt flat and get all of it in, both edges, no fingers on the text. If it is long, take several photos.",
   "Poza e orientativă, generată cu AI. Farfuria ta poate arăta altfel.": "The photo is only a guide, made with AI. Your plate may look different.",
   "Pozele sunt orientative, generate cu AI.": "Photos are only a guide, made with AI.",
   "Adaugă „{0}” ca ingredient nou": "Add “{0}” as a new ingredient",
@@ -1643,6 +1644,10 @@ export const ING_EN: Record<string, string> = {
  "cacao": "Cocoa",
  "ciocolata": "Dark chocolate 70%",
   "piscoturi": "Ladyfingers",
+  "camembert": "Camembert / brie",
+  "gorgonzola": "Gorgonzola (blue cheese)",
+  "pate": "Pâté",
+  "cereale": "Breakfast cereal",
   "cafea": "Ground coffee",
   "gelatina": "Gelatine",
   "lapte_condensat": "Sweetened condensed milk",
