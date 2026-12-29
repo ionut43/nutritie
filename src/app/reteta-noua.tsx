@@ -164,7 +164,7 @@ export default function RecipeEditor() {
           { text: 'Nu', style: 'cancel' }, { text: 'Șterge', style: 'destructive', onPress: () => { deleteRecipe(existing.id); router.back(); } },
         ])} />
       )}
-      <IngredientPicker visible={picker} onClose={() => setPicker(false)} exclude={ing.map((x) => x[0])}
+      <IngredientPicker allowNew visible={picker} onClose={() => setPicker(false)} exclude={ing.map((x) => x[0])}
         onPick={(iid) => { setPicker(false); setIng([...ing, [iid, ING[iid]?.staple ? 3 : ING[iid]?.gPerPiece ?? 100]]); }} />
     </Screen>
   );

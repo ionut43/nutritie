@@ -92,6 +92,7 @@ export default function Recipes() {
               <T v="small">{list.length} {list.length === 1 ? 'rețetă' : list.length % 100 >= 1 && list.length % 100 < 20 ? 'rețete' : 'de rețete'}{fitOnly ? ', potrivite pentru voi' : ''}</T>
               <Pressable onPress={() => setMore(!more)} hitSlop={10} accessibilityRole="button"><T v="small" color={t.primary} style={{ fontWeight: '700' }}>{more ? 'Mai puțin' : 'Mai multe filtre'}</T></Pressable>
             </Row>
+            <T v="small">Pozele sunt orientative, generate cu AI.</T>
             {more && (
               <Row wrap gap={8}>
                 <Chip label="Doar ce ni se potrivește" selected={fitOnly} onPress={() => setFitOnly(!fitOnly)} />

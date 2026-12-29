@@ -66,6 +66,13 @@ export default function RootLayout() {
   }, [hydrated, pantry, notifyExpiry]);
   const t = useTheme();
   const lang = useLang();
+  // pe iPhone, ce rămâne în afara aplicației (sus, jos, la tragere) ia culoarea temei, nu alb
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.documentElement.style.backgroundColor = t.bg;
+    document.body.style.backgroundColor = t.bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bg);
+  }, [t.bg]);
   if (!hydrated || (!fontsOk && !fontErr)) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}>

@@ -2,9 +2,11 @@ import { Text } from '../i18n/Text';
 import { tr } from '../i18n/tr';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Image, Modal, Pressable, Switch, View } from 'react-native';
+import { FlatList, Image, Modal, Pressable, ScrollView, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { INGREDIENTS, ING } from '../data/ingredients';
+import { AISLE_LABEL, AISLE_ORDER, INGREDIENTS, ING } from '../data/ingredients';
+import { uid } from '../logic/pantry';
+import { useStore } from '../store/useStore';
 import { RECIPE_PHOTO } from '../data/photos';
 import { RECIPE } from '../data/recipes';
 import { DAY_NAMES } from '../logic/dates';
@@ -14,6 +16,7 @@ import { ALLERGEN_LABEL, AVOID_LABEL, EQUIPMENT_LABEL } from '../logic/nutrition
 import { SLOT_LABEL, SLOT_ORDER } from '../logic/planner';
 import { STORES, type StoreId } from '../logic/stores';
 import type {
+  Aisle,
   Allergen, AvoidKind, BreakfastPref, Cuisine, Diet, Equipment, FastPref, Goal, JobActivity, MealStyle, Member, SlotPref, Pregnancy, Settings, Slot, TrainType,
 } from '../logic/types';
 import { tick } from './haptics';
@@ -644,9 +647,12 @@ export function ToggleRow({ title, desc, value, onChange }: { title: string; des
   );
 }
 
-export function IngredientPicker({ visible, onClose, onPick, exclude = [], includeStaples = true }: {
+export function IngredientPicker({ visible, onClose, onPick, exclude = [], includeStaples = true, allowNew }: {
   visible: boolean; onClose: () => void; onPick: (id: string) => void; exclude?: string[]; includeStaples?: boolean;
+  /** în rețete poți adăuga și ce nu e în listă */
+  allowNew?: boolean;
 }) {
+  const [adding, setAdding] = useState<string | null>(null);
   const t = useTheme();
   const [q, setQ] = useState('');
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -661,9 +667,14 @@ export function IngredientPicker({ visible, onClose, onPick, exclude = [], inclu
             <T v="h2">Alege ingredient</T>
             <Btn title="Închide" variant="ghost" small onPress={onClose} />
           </Row>
-          <Field value={q} onChangeText={setQ} placeholder={tr("Caută (ex. roșii)")} icon="search" />
+          {adding === null && <Field value={q} onChangeText={setQ} placeholder={tr("Caută (ex. roșii)")} icon="search" />}
+          {allowNew && adding === null && q.trim().length > 1 && !list.some((i) => norm(i.name) === norm(q.trim())) && (
+            <Btn title={`Adaugă „${q.trim()}” ca ingredient nou`} icon="add" variant="secondary" small onPress={() => setAdding(q.trim())} />
+          )}
         </View>
-        <FlatList
+        {adding !== null ? (
+          <NewIngredient first={adding} onCancel={() => setAdding(null)} onSaved={(id) => { setAdding(null); setQ(''); onPick(id); }} />
+        ) : <FlatList
           data={list}
           keyExtractor={(i) => i.id}
           keyboardShouldPersistTaps="handled"
@@ -676,8 +687,53 @@ export function IngredientPicker({ visible, onClose, onPick, exclude = [], inclu
               <Icon name="add-circle" color={t.primary} />
             </Pressable>
           )}
-        />
+        />}
       </SafeAreaView>
     </Modal>
+  );
+}
+
+/** ingredient pe care aplicația nu-l știe: nume, raion, preț și ce conține (contează pentru alergii și post) */
+function NewIngredient({ first, onCancel, onSaved }: { first: string; onCancel: () => void; onSaved: (id: string) => void }) {
+  const saveIngredient = useStore((s) => s.saveIngredient);
+  const [name, setName] = useState(first.charAt(0).toUpperCase() + first.slice(1));
+  const [aisle, setAisle] = useState<Aisle>('altele');
+  const [pkg, setPkg] = useState(200);
+  const [price, setPrice] = useState(8);
+  const [kcal, setKcal] = useState(0);
+  const [al, setAl] = useState<Allergen[]>([]);
+  const [flesh, setFlesh] = useState<'carne' | 'peste' | null>(null);
+  const save = () => {
+    if (!name.trim()) return;
+    const id = `c_${uid('i')}`;
+    const animal = flesh ?? (al.includes('oua') ? 'oua' as const : al.includes('lapte') ? 'lactate' as const : undefined);
+    saveIngredient({ id, name: name.trim(), aisle, kcal, p: 0, c: 0, f: 0, fib: 0, sug: 0, salt: 0, allergens: al, animal,
+      unit: 'g', pkg, price, shelfDays: 60, custom: true });
+    onSaved(id);
+  };
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40, gap: 16 }}>
+      <Field label="Nume" value={name} onChangeText={setName} />
+      <View style={{ gap: 8 }}>
+        <T v="small" style={{ fontWeight: '600' }}>Raionul din magazin</T>
+        <Row wrap gap={8}>{AISLE_ORDER.map((a) => <Chip key={a} label={AISLE_LABEL[a]} selected={aisle === a} onPress={() => setAisle(a)} />)}</Row>
+      </View>
+      <NumberField label="Cât are un pachet" value={pkg} min={1} max={5000} step={50} suffix="g" onChange={setPkg} />
+      <NumberField label="Cât costă un pachet" value={price} min={0} max={1000} decimals={2} suffix="lei" onChange={setPrice} />
+      <NumberField label="Calorii la 100 g (de pe etichetă)" value={kcal} min={0} max={900} step={10} suffix="kcal" onChange={setKcal}
+        hint="Poți lăsa 0. Atunci caloriile rețetei ies mai mici decât în realitate." />
+      <View style={{ gap: 8 }}>
+        <T v="small" style={{ fontWeight: '600' }}>Conține (verifică eticheta, contează pentru alergii)</T>
+        <Row wrap gap={8}>
+          {(Object.keys(ALLERGEN_LABEL) as Allergen[]).map((a) => (
+            <Chip key={a} label={ALLERGEN_LABEL[a]} selected={al.includes(a)} onPress={() => setAl(al.includes(a) ? al.filter((x) => x !== a) : [...al, a])} />
+          ))}
+          <Chip label="Carne" selected={flesh === 'carne'} onPress={() => setFlesh(flesh === 'carne' ? null : 'carne')} />
+          <Chip label="Pește sau fructe de mare" selected={flesh === 'peste'} onPress={() => setFlesh(flesh === 'peste' ? null : 'peste')} />
+        </Row>
+      </View>
+      <Btn title="Pune-l în rețetă" icon="checkmark" onPress={save} />
+      <Btn title="Înapoi la listă" variant="ghost" small onPress={onCancel} />
+    </ScrollView>
   );
 }

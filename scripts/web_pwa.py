@@ -31,6 +31,7 @@ head = f'''
 <meta name="theme-color" content="#EFE6D6">
 <link rel="apple-touch-icon" href="{base}/icon-180.png">
 <link rel="manifest" href="{base}/manifest.json">
+<style>html,body{{background:#EFE6D6;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}}</style>
 '''
 p = os.path.join(out, 'index.html')
 html = open(p, encoding='utf-8').read()

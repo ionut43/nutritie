@@ -1,7 +1,7 @@
 import { Text } from '../i18n/Text';
 import { tr } from '../i18n/tr';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, BackHandler, Easing, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Easing, Platform, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RECIPE } from '../data/recipes';
 import { DAY_NAMES, DAY_SHORT, fmtDate, fromISO, weekdayMon } from '../logic/dates';
 import type { PlannedMeal, Slot } from '../logic/types';
@@ -28,6 +28,14 @@ const ROWS: Record<number, number[]> = { 1: [1], 2: [2], 3: [2, 1], 4: [2, 2], 5
 const MAX = 5;
 /** un arc blând: pornește repede, se așază fără să sară */
 const SPRING = { stiffness: 120, damping: 19, mass: 1, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.002, useNativeDriver: true } as const;
+/**
+ * În browser (iPhone) nu există fir nativ: Animated ar reface pagina la fiecare cadru și se mișcă greu.
+ * Acolo pun direct pozițiile finale și las browserul să le miște, prin tranziții CSS.
+ */
+const WEB = Platform.OS === 'web';
+const glide = (on: boolean, ms = 360, delay = 0) => (WEB && on
+  ? ({ transitionProperty: 'transform, opacity', transitionDuration: `${ms}ms`, transitionDelay: `${delay}ms`, transitionTimingFunction: 'cubic-bezier(.22,.8,.24,1)' } as object)
+  : null);
 const LABEL_H = 58; // numele mesei și felul, pe două rânduri
 
 const sizes = (W: number, n: number) => {
@@ -56,6 +64,8 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
   const [mounted, setMounted] = useState(1);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [prev, setPrev] = useState(0);
+  const [still, setStill] = useState(false);
   const p = useRef(new Animated.Value(0)).current;
   const card = useRef(new Animated.Value(1)).current;
   const now = useRef(0);
@@ -63,7 +73,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
   const motion = useRef<Motion[] | null>(null);
   motion.current ??= Array.from({ length: 7 }, (_, i) => ({ slides: Array.from({ length: MAX }, () => new Animated.Value(i ? 1 : 0)), fade: new Animated.Value(i ? 0 : 1) }));
   const mv = motion.current;
-  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((v) => { calm.current = v; }).catch(() => {}); }, []);
+  useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((v) => { calm.current = v; setStill(v); }).catch(() => {}); }, []);
 
   // celelalte zile se desenează după ce pagina s-a așezat, câte una, ca pornirea să rămână ușoară
   useEffect(() => {
@@ -74,6 +84,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
 
   const toggle = useCallback((open: boolean) => {
     setIsOpen(open);
+    if (WEB) return;
     if (calm.current) { p.setValue(open ? 1 : 0); if (!open) setSlot(null); return; }
     Animated.spring(p, { toValue: open ? 1 : 0, ...SPRING }).start(({ finished }) => { if (finished && !open) setSlot(null); });
   }, [p]);
@@ -95,6 +106,8 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
     const keep = live.current.isOpen && live.current.days[i]?.meals.some((m) => m.meal.slot === live.current.slot);
     if (live.current.isOpen && !keep) toggle(false);
     mv.forEach((m, k) => { if (k !== from && k !== i) { m.slides.forEach((s) => s.setValue(1)); m.fade.setValue(0); } });
+    setPrev(from);
+    if (WEB) { setMounted(7); setDay(i); return; }
     if (calm.current) {
       a.slides.forEach((s) => s.setValue(1)); a.fade.setValue(0); b.slides.forEach((s) => s.setValue(0)); b.fade.setValue(1);
     } else {
@@ -144,13 +157,13 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
 
       <View style={{ height: H, zIndex: 1 }}>
         {days.map((d, i) => (i === day || i < mounted) && (
-          <DayPlates key={d.id} d={d} on={i === day} W={W} H={H} p={p} m={mv[i]} slot={slot} isOpen={isOpen} tap={tap} onPlan={onPlan} isToday={d.id === today} />
+          <DayPlates key={d.id} d={d} on={i === day} side={Math.sign(i - day)} moves={!still && (i === day || i === prev)} W={W} H={H} p={p} m={mv[i]} slot={slot} isOpen={isOpen} tap={tap} onPlan={onPlan} isToday={d.id === today} />
         ))}
 
         {sel && (
           <Animated.View pointerEvents={isOpen ? 'auto' : 'none'} style={{ position: 'absolute', left: 14, right: 14, top: cardTop, zIndex: 4,
-            opacity: Animated.multiply(p.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, 0, 1], extrapolate: 'clamp' }), card),
-            transform: [{ translateY: p.interpolate({ inputRange: [0, 1], outputRange: [26, 0] }) }] }}>
+            opacity: WEB ? (isOpen ? 1 : 0) : Animated.multiply(p.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0, 0, 1], extrapolate: 'clamp' }), card),
+            transform: [{ translateY: WEB ? (isOpen ? 0 : 26) : p.interpolate({ inputRange: [0, 1], outputRange: [26, 0] }) }], ...glide(!still, 260, isOpen ? 120 : 0) }}>
             <Paper style={{ paddingHorizontal: 13, paddingTop: 8, paddingBottom: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <View style={{ flex: 1 }}>
@@ -199,8 +212,8 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
 });
 
 /** farfuriile unei zile; stau desenate și când ziua nu e aleasă, în afara mesei */
-const DayPlates = React.memo(function DayPlates({ d, on, W, H, p, m: mot, slot, isOpen, tap, onPlan, isToday }: {
-  d: TableDay; on: boolean; W: number; H: number; p: Animated.Value; m: Motion; slot: Slot | null; isOpen: boolean; tap: (s: Slot) => void; onPlan: () => void; isToday: boolean;
+const DayPlates = React.memo(function DayPlates({ d, on, side, moves, W, H, p, m: mot, slot, isOpen, tap, onPlan, isToday }: {
+  d: TableDay; on: boolean; side: number; moves: boolean; W: number; H: number; p: Animated.Value; m: Motion; slot: Slot | null; isOpen: boolean; tap: (s: Slot) => void; onPlan: () => void; isToday: boolean;
 }) {
   const t = useTheme();
   const list = d.meals.slice(0, MAX);
@@ -210,7 +223,9 @@ const DayPlates = React.memo(function DayPlates({ d, on, W, H, p, m: mot, slot, 
   const rows = ROWS[n] ?? [];
   const pad = Math.max(0, (H - rows.length * rowH) / 2);
   const labelW = Math.min(154, (W - 28) / 2 - 12);
-  const slideX = (i: number) => mot.slides[i].interpolate({ inputRange: [-1, 1], outputRange: [-W * 1.05, W * 1.05] });
+  const slideX = (i: number) => (WEB ? side * W * 1.05 : mot.slides[i].interpolate({ inputRange: [-1, 1], outputRange: [-W * 1.05, W * 1.05] }));
+  /** de la „masa întreagă” (a) la „o farfurie mare” (b) */
+  const at = (a: number, b: number) => (WEB ? (isOpen ? b : a) : p.interpolate({ inputRange: [0, 1], outputRange: [a, b] }));
   const spots = rows.flatMap((c, r) => Array.from({ length: c }, (_, i) => ({
     cx: c === 1 ? W / 2 : i === 0 ? 14 + labelW / 2 : W - 14 - labelW / 2,
     cy: pad + r * rowH + small / 2,
@@ -219,13 +234,14 @@ const DayPlates = React.memo(function DayPlates({ d, on, W, H, p, m: mot, slot, 
     ax: c === 1 ? 0 : (i === 0 ? -1 : 1) * W * 0.62, ay: c === 1 ? H * 0.8 : 0,
   })));
   const open = slot && list.some((x) => x.meal.slot === slot) ? slot : null;
-  const labelFade = Animated.multiply(open ? p.interpolate({ inputRange: [0, 0.4], outputRange: [1, 0], extrapolate: 'clamp' }) : 1, mot.fade);
+  const labelFade = WEB ? (on && !(open && isOpen) ? 1 : 0)
+    : Animated.multiply(open ? p.interpolate({ inputRange: [0, 0.4], outputRange: [1, 0], extrapolate: 'clamp' }) : 1, mot.fade);
 
   return (
     <View pointerEvents={on ? 'box-none' : 'none'} aria-hidden={!on} accessibilityElementsHidden={!on} importantForAccessibility={on ? 'auto' : 'no-hide-descendants'}
       style={{ position: 'absolute', left: 0, right: 0, top: 0, height: H, zIndex: on ? 2 : 1 }}>
       {!n && (
-        <Animated.View style={{ height: H, alignItems: 'center', justifyContent: 'center', gap: 14, transform: [{ translateX: slideX(0) }] }}>
+        <Animated.View style={{ height: H, alignItems: 'center', justifyContent: 'center', gap: 14, transform: [{ translateX: slideX(0) }], ...glide(moves) }}>
           <Dish size={Math.min(190, W * 0.5)} />
           <Paper style={{ paddingHorizontal: 18, paddingVertical: 12, alignItems: 'center', gap: 10 }}>
             <T style={{ fontFamily: DISPLAY, fontSize: 20 }}>{d.hasPlan ? 'Nu mănânci acasă' : isToday ? 'Masa e goală' : 'Nimic în plan'}</T>
@@ -239,13 +255,13 @@ const DayPlates = React.memo(function DayPlates({ d, on, W, H, p, m: mot, slot, 
         const me = open === m.meal.slot;
         const lw = s.wide ? Math.min(240, W - 60) : labelW;
         const x0 = s.cx - W / 2, y0 = s.cy - big / 2;
-        const tx = me ? p.interpolate({ inputRange: [0, 1], outputRange: [x0, 0] }) : open ? p.interpolate({ inputRange: [0, 1], outputRange: [x0, x0 + s.ax] }) : x0;
-        const ty = me ? p.interpolate({ inputRange: [0, 1], outputRange: [y0, 0] }) : open ? p.interpolate({ inputRange: [0, 1], outputRange: [y0, y0 + s.ay] }) : y0;
-        const scale = me ? p.interpolate({ inputRange: [0, 1], outputRange: [k, 1] }) : k;
-        const opacity = me || !open ? 1 : p.interpolate({ inputRange: [0, 0.75], outputRange: [1, 0], extrapolate: 'clamp' });
+        const tx = me ? at(x0, 0) : open ? at(x0, x0 + s.ax) : x0;
+        const ty = me ? at(y0, 0) : open ? at(y0, y0 + s.ay) : y0;
+        const scale = me ? at(k, 1) : k;
+        const opacity = me || !open ? 1 : WEB ? (isOpen ? 0 : 1) : p.interpolate({ inputRange: [0, 0.75], outputRange: [1, 0], extrapolate: 'clamp' });
         return (
           <React.Fragment key={m.meal.slot}>
-            <Animated.View pointerEvents={isOpen ? 'none' : 'auto'} style={{ position: 'absolute', left: s.cx - lw / 2, top: s.cy + small / 2 + 8, width: lw, opacity: labelFade }}>
+            <Animated.View pointerEvents={isOpen ? 'none' : 'auto'} style={{ position: 'absolute', left: s.cx - lw / 2, top: s.cy + small / 2 + 8, width: lw, opacity: labelFade, ...glide(moves, 220, on && !isOpen ? 160 : 0) }}>
               <Pressable onPress={() => tap(m.meal.slot)} accessible={false}>
                 <Paper style={{ borderRadius: 12, paddingHorizontal: 7, paddingTop: 4, paddingBottom: 5 }}>
                   <T style={{ fontFamily: DISPLAY, fontSize: 15, lineHeight: 18, textAlign: 'center' }}>{SLOT_SHORT[m.meal.slot]}</T>
@@ -254,7 +270,7 @@ const DayPlates = React.memo(function DayPlates({ d, on, W, H, p, m: mot, slot, 
               </Pressable>
             </Animated.View>
             <Animated.View pointerEvents={isOpen && !me ? 'none' : 'auto'}
-              style={{ position: 'absolute', left: W / 2 - big / 2, top: 0, width: big, height: big, zIndex: me ? 3 : 2, opacity, transform: [{ translateX: Animated.add(tx, slideX(i)) }, { translateY: ty }, { scale }] }}>
+              style={{ position: 'absolute', left: W / 2 - big / 2, top: 0, width: big, height: big, zIndex: me ? 3 : 2, opacity, transform: [{ translateX: WEB ? (tx as number) + (slideX(i) as number) : Animated.add(tx as number, slideX(i)) }, { translateY: ty }, { scale }], ...glide(moves, 360, i * 18) }}>
               <Pressable onPress={() => tap(m.meal.slot)} accessibilityRole="button" accessibilityState={{ expanded: me && isOpen }}
                 accessibilityLabel={tr(me && isOpen ? `${SLOT_SHORT[m.meal.slot]}, înapoi la toate farfuriile` : `${SLOT_SHORT[m.meal.slot]}: ${clean(r?.name)}`)}>
                 <Dish recipe={r} size={big} dim={m.state !== 'todo'} />

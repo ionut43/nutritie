@@ -220,6 +220,11 @@ export const BASE_INGREDIENTS: Ingredient[] = [
   I('zahar', 'Zahăr', 'altele', [387, 0, 100, 0, 0, 100, 0], { pkg: 1000, price: 5, shelf: 365 }),
   I('gem', 'Gem', 'altele', [278, 0.4, 69, 0.1, 1.1, 48.5, 0.08], { pkg: 340, price: 9, shelf: 60 }),
   I('biscuiti', 'Biscuiți simpli', 'altele', [480, 6.5, 72, 18, 2, 25, 0.9], { al: ['gluten', 'lapte'], pkg: 200, price: 5, shelf: 180 }),
+  I('piscoturi', 'Pișcoturi', 'altele', [390, 8.5, 76, 5, 1, 38, 0.4], { al: ['gluten', 'oua'], an: 'oua', pkg: 200, price: 7, shelf: 180 }),
+  I('cafea', 'Cafea măcinată', 'altele', [0, 0, 0, 0, 0, 0, 0], { pkg: 250, price: 18, shelf: 180 }),
+  I('gelatina', 'Gelatină', 'altele', [335, 85.6, 0, 0.1, 0, 0, 0.5], { an: 'carne', pkg: 20, price: 3, shelf: 365 }),
+  I('lapte_condensat', 'Lapte condensat îndulcit', 'conserve', [321, 7.9, 54.4, 8.7, 0, 54.4, 0.3], { al: ['lapte'], an: 'lactate', pkg: 400, price: 9, shelf: 365 }),
+  I('cocos_ras', 'Nucă de cocos rasă', 'nuci', [660, 6.9, 23.7, 64.5, 16.3, 7.4, 0.1], { pkg: 100, price: 6, shelf: 180 }),
   I('cacao', 'Cacao', 'altele', [228, 19.6, 57.9, 13.7, 37, 1.8, 0.05], { pkg: 100, price: 7, shelf: 365 }),
   I('ciocolata', 'Ciocolată neagră 70%', 'altele', [598, 7.8, 45.9, 42.6, 10.9, 24, 0.05], { al: ['lapte'], pkg: 100, price: 7, shelf: 180 }),
   I('mustar', 'Muștar', 'condimente', [66, 4, 5.8, 4, 4, 0.9, 2.8], { al: ['mustar'], pkg: 300, price: 5, shelf: 180 }),
@@ -237,7 +242,7 @@ export const BASE_INGREDIENTS: Ingredient[] = [
   S('turmeric', 'Turmeric', 0), S('nucsoara', 'Nucșoară', 0), S('praf_copt', 'Praf de copt', 0),
   S('drojdie', 'Drojdie uscată', 0), S('otet', 'Oțet', 0), S('chili', 'Fulgi de chili', 0),
   S('coriandru_macinat', 'Coriandru măcinat', 0), S('vanilie', 'Esență de vanilie', 0),
-  S('cub_supa', 'Bază de supă / cub', 45), S('garam_masala', 'Garam masala', 0),
+  S('cub_supa', 'Bază de supă / cub', 45), S('garam_masala', 'Garam masala', 0), S('zahar_vanilat', 'Zahăr vanilat', 0), S('esenta_rom', 'Esență de rom', 0),
 ];
 
 /** registrul complet: ingredientele de bază + produsele adăugate de utilizator (scanate) */

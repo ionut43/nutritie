@@ -76,6 +76,7 @@ export default function RecipeDetail() {
           <View style={{ gap: 6 }}>
             <T v="big">{r.name}</T>
             <T style={{ fontSize: 16 }} color={t.muted}>{facts.join(', ')}</T>
+            {!r.photo && !r.custom && <T v="small">Poza e orientativă, generată cu AI. Farfuria ta poate arăta altfel.</T>}
             {r.custom && (r.author || r.moments?.length) ? (
               <T v="small">{[r.author ? `Făcută de ${r.author}` : '', (r.moments ?? []).map((m) => MOMENT_LABEL[m].toLowerCase()).join(', ')].filter(Boolean).join(', ')}</T>
             ) : null}
@@ -142,7 +143,6 @@ export default function RecipeDetail() {
               </T>
             </Row>
           </Pressable>
-          {!r.photo && !r.custom && <T v="small" style={{ textAlign: 'center' }}>Imagine generată cu AI, orientativă.</T>}
         </View>
       </ScrollView>
     </View>
