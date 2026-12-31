@@ -1644,6 +1644,7 @@ export const ING_EN: Record<string, string> = {
  "cacao": "Cocoa",
  "ciocolata": "Dark chocolate 70%",
   "piscoturi": "Ladyfingers",
+  "mandarine": "Tangerines / clementines",
   "camembert": "Camembert / brie",
   "gorgonzola": "Gorgonzola (blue cheese)",
   "pate": "Pâté",

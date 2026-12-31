@@ -229,6 +229,7 @@ export const BASE_INGREDIENTS: Ingredient[] = [
   I('gorgonzola', 'Gorgonzola (brânză cu mucegai)', 'lactate', [353, 21.4, 2.3, 28.7, 0, 0.5, 3.5], { al: ['lapte'], an: 'lactate', pkg: 100, price: 13, shelf: 14 }),
   I('pate', 'Pate', 'conserve', [319, 14.2, 1.5, 28, 0, 0.5, 1.7], { an: 'carne', pkg: 200, price: 6, shelf: 180 }),
   I('cereale', 'Cereale pentru mic dejun', 'cereale', [357, 7.5, 84, 0.4, 3.3, 10, 1.8], { al: ['gluten'], pkg: 500, price: 15, shelf: 180 }),
+  I('mandarine', 'Mandarine / clementine', 'legume', [53, 0.8, 13.3, 0.3, 1.8, 10.6, 0], { pkg: 1000, price: 7, shelf: 14, pc: 80 }),
   I('cacao', 'Cacao', 'altele', [228, 19.6, 57.9, 13.7, 37, 1.8, 0.05], { pkg: 100, price: 7, shelf: 365 }),
   I('ciocolata', 'Ciocolată neagră 70%', 'altele', [598, 7.8, 45.9, 42.6, 10.9, 24, 0.05], { al: ['lapte'], pkg: 100, price: 7, shelf: 180 }),
   I('mustar', 'Muștar', 'condimente', [66, 4, 5.8, 4, 4, 0.9, 2.8], { al: ['mustar'], pkg: 300, price: 5, shelf: 180 }),

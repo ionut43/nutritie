@@ -1,4 +1,5 @@
 import { tr } from '../i18n/tr';
+import { fromShown, toShown, unitOf } from '../logic/format';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -427,7 +428,7 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
           <Chip label={`${ing.kcal} kcal`} /><Chip label={`P ${ing.p} g`} /><Chip label={`C ${ing.c} g`} /><Chip label={`G ${ing.f} g`} />
           <Chip label={`fibre ${ing.fib} g`} /><Chip label={`zaharuri ${ing.sug} g`} /><Chip label={`sare ${ing.salt} g`} />
         </Row>
-        {ing.pkg ? <T v="small">Ambalaj: {ing.pkg} {ing.unit === 'ml' ? 'ml' : 'g'}</T> : null}
+        {ing.pkg ? <T v="small">Ambalaj: {Math.round(toShown(ing.id, ing.pkg))} {unitOf(ing.id)}</T> : null}
       </Card>
 
       <Card style={{ gap: 10 }}>
@@ -613,8 +614,8 @@ function ReceiptMode() {
                     <T style={{ fontWeight: '700' }}>{fmtRon(it.total)}</T>
                   </Row>
                   {it.on && it.ingId && (
-                    <NumberField value={it.grams ?? 0} step={ING[it.ingId].gPerPiece ?? 50} min={1} max={20000} suffix="g"
-                      onChange={(g) => setItems(items.map((x, j) => (j === i ? { ...x, grams: g } : x)))} />
+                    <NumberField value={toShown(it.ingId, it.grams ?? 0)} step={ING[it.ingId].gPerPiece ?? 50} min={1} max={20000} suffix={unitOf(it.ingId)}
+                      onChange={(v) => setItems(items.map((x, j) => (j === i ? { ...x, grams: fromShown(it.ingId!, v) } : x)))} />
                   )}
                 </View>
               </View>

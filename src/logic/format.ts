@@ -9,6 +9,12 @@ function roundG(g: number): number {
   return Math.max(1, Math.round(g));
 }
 
+/* În aplicație totul se ține în grame; la lichide omul vede și scrie mililitri. */
+export const unitOf = (ingId: string): 'ml' | 'g' => (ING[ingId]?.unit === 'ml' ? 'ml' : 'g');
+const perMl = (ingId: string) => (unitOf(ingId) === 'ml' ? ING[ingId].density ?? 1 : 1);
+export const toShown = (ingId: string, g: number) => Math.round((g / perMl(ingId)) * 10) / 10;
+export const fromShown = (ingId: string, v: number) => Math.round(v * perMl(ingId) * 10) / 10;
+
 export function fmtMass(g: number): string {
   const r = roundG(g);
   return r >= 1000 ? `${nf(r / 1000, 2)} kg` : `${r} g`;

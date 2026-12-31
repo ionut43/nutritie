@@ -1,3 +1,4 @@
+import { toShown, unitOf } from '../src/logic/format';
 /// <reference types="node" />
 /* Teste rapide pentru logica aplicației: npm test */
 import assert from 'node:assert/strict';
@@ -527,7 +528,7 @@ t('bon de cumpărături', () => {
     'CARD   61,69',
   ]);
   const byIng = Object.fromEntries(items.filter((i) => i.ingId).map((i) => [i.ingId!, i]));
-  assert.equal(byIng.lapte.grams, 1000); assert.equal(byIng.lapte.total, 7.99);
+  assert.equal(byIng.lapte.grams, 1030); assert.equal(toShown('lapte', 1030), 1000); assert.equal(unitOf('lapte'), 'ml'); assert.equal(byIng.lapte.total, 7.99);
   assert.equal(byIng.paine.qty, 2); assert.equal(byIng.paine.grams, 1000);
   assert.equal(byIng.pui_piept.grams, 856); assert.equal(byIng.pui_piept.total, 28.24);
   assert.equal(byIng.rosii.total, 7.49);
@@ -972,6 +973,24 @@ t('bon Auchan cu cantitatea citită greșit și marginea tăiată', () => {
   assert.equal(o.ingId, 'oua'); assert.equal(o.grams, 6 * ING.oua.gPerPiece!);
   const ids = by(['APTE INTEGRAL 3.5% 16,99 B', 'NESTLE CORN FLAKES M 16,99 A', 'GORGONZOLA PDO 100G 13,99 B', 'SCANDIA PATE DE CURC 5,99 B', 'DROJDIE PROASP SECRE 1,29 B']).map((i) => i.ingId);
   assert.deepEqual(ids, ['lapte', 'cereale', 'gorgonzola', 'pate', 'drojdie']);
+});
+
+t('bon cu „1,000 BUC” deasupra produsului (text citit de pe poză)', () => {
+  const items = parseReceipt([
+    'Barilla Paste Fusilli 5,65 B', '1,608 BUC x 16,99', 'Sos cremos cu parmezan 16,99 B', '1,688 BUC x 21,99', 'Pate de pui/porc sort. 21,99 B',
+    '1,688 BUC x 11,99', 'Kinder Pingui Caramel 11,99 A', '1,608 BUC x 9,99', 'PM Mix nuci Caju meris. 9,99 A', '1,668 BUC x 7,99', 'Crema de branza pufoasa 7,99 B',
+    '1,688 BUC x 4,99', 'Ceai negru plic piramida 4,99 B', '1,668 BUC x 4,99', 'Ceai fructe plic 4,99 B', '8,46 KG x 5,49', 'Clementine cu frunze 2,23 B',
+    '1,668 BUC x 5,99', 'Paine taran. cartofi 5,99 B', '2,668 BUC x B,99', 'Bio Avocado 17,98 B', 'Subtotal 151,45', 'TOTAL 151,45',
+  ]);
+  assert.equal(items.length, 11);
+  const by = (n: string) => items.find((i) => i.name.includes(n))!;
+  assert.equal(by('SOS').ingId, undefined);
+  assert.equal(by('PATE').grams, ING.pate.pkg);
+  assert.equal(by('NUCI').grams, ING.nuci.pkg);
+  assert.equal(by('CREMA').ingId, 'crema_branza');
+  assert.equal(by('CLEMENTINE').ingId, 'mandarine'); assert.equal(by('CLEMENTINE').grams, 406);
+  assert.equal(by('PAINE').ingId, 'paine');
+  assert.equal(by('AVOCADO').qty, 2);
 });
 
 console.log(`\n${passed} teste trecute`);

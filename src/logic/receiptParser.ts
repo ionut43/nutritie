@@ -45,7 +45,7 @@ const MAP: [RegExp, string][] = [
   // întâi cele care altfel ar fi luate drept altceva („OUA COD” nu e pește cod, „PATE DE CURCAN” nu e piept de curcan)
   [/\bOUA\b|\bOUE\b|OUA /, 'oua'], [/\bPATE\b|\bPATEU/, 'pate'], [/GORGONZ|RGONZOL|ROQUEFORT|MUCEGAI/, 'gorgonzola'], [/CAM[EN]MBERT|CAMEMB|\bBRIE\b/, 'camembert'],
   [/CORN ?FLAKES|FULGI.*(PORUMB|CEREALE)|\bCEREALE\b|MUSLI|MUESLI|GRANOLA/, 'cereale'], [/DROJD|DROIE PROASP|DIE PROASP/, 'drojdie'],
-  [/ZZARELL|ZARELLA/, 'mozzarella'], [/BR.*PUFOAS|PUFOASA/, 'branza_vaci'],
+  [/ZZARELL|ZARELLA/, 'mozzarella'], [/CREMA.*PUFOAS/, 'crema_branza'], [/BRANZA PUFOASA(?!.*CREMA)/, 'branza_vaci'], [/CLEMENTIN|MANDARIN/, 'mandarine'],
   [/UNT.*ARAHID|PEANUT/, 'unt_arahide'], [/PIEPT.*CURCAN.*(FEL|SUNCA)|SUNCA.*CURCAN|CURCAN.*FELI/, 'sunca_curcan'],
   [/PIEPT.*PUI|FILE.*PUI|PUI.*PIEPT/, 'pui_piept'], [/PULP.*PUI|PUI.*PULP|PUI.*DEZOS/, 'pui_pulpe'], [/FICAT/, 'ficat_pui'],
   [/TOCAT.*CURCAN|CURCAN.*TOCAT/, 'tocata_curcan'], [/PIEPT.*CURCAN|CURCAN/, 'curcan_piept'],
@@ -81,9 +81,15 @@ const MAP: [RegExp, string][] = [
   [/MUSTAR/, 'mustar'], [/MAIONEZ/, 'maioneza'], [/KETCHUP/, 'ketchup'],
 ];
 
+/** produse gata făcute: „SOS CU PARMEZAN” nu e parmezan, „KINDER ... CARAMEL” nu e ingredient */
+const PREPARED = /^SOS (?!(DE )?(ROSII|TOMAT|SOIA))|\bCHIPS|\bNAPOLITAN|\bKINDER\b|INGHETATA|\bSNACK/;
+
 export function matchIngredient(name: string): string | undefined {
   const n = norm(name);
-  for (const [re, id] of MAP) if (re.test(n) && ING[id]) return id;
+  if (PREPARED.test(n)) return undefined;
+  // întâi ce e produsul („CRACKERS CU SUSAN”), abia apoi ce are în el
+  const head = n.split(/\s+CU\s+/)[0];
+  for (const text of head === n ? [n] : [head, n]) for (const [re, id] of MAP) if (re.test(text) && ING[id]) return id;
   return undefined;
 }
 
@@ -109,9 +115,17 @@ export function fixPriceTail(n: string): string {
 
 /** „1BUC x” citit greșit („PBUC”, „18UC”, „L BUC”, „UC”): îl refac, altfel rândul de cantitate ajunge în numele produsului */
 export function fixQtyWord(n: string): string {
-  return n
+  return fixQtyLine(n)
     .replace(/(^|\s)(\d{1,2}?|[ILP|])\s?[B8]UC(?=\.?\s*[X*]\s*\d)/, (_m, sp, q) => `${sp}${/\d/.test(q) ? q : '1'} BUC`)
     .replace(/(?<=^|\s)(?<!\d\s?)B?UC(?=\s*[X*]\s*\d)/, '1 BUC');
+}
+
+/** rândul care are doar cantitatea și prețul („1,000 BUC x 7,99”), chiar dacă „x” sau cifrele s-au citit prost („B,99”) */
+function fixQtyLine(n: string): string {
+  const m = /^([\dOIl]{1,3}(?:[.,]\d{1,3})?)\s*(BUC|BC|KGM?)\b\s*[^\d\s]{0,2}\s+([\dOSB]{1,4})[.,]([\dOSB]{2})\s*$/.exec(n);
+  if (!m) return n;
+  const d = (x: string) => x.replace(/[Ol]/g, '0').replace(/I/g, '1').replace(/S/g, '5').replace(/B/g, '8');
+  return `${d(m[1])} ${m[2]} X ${d(m[3])},${d(m[4])}`;
 }
 
 /** cantitatea trebuie să se potrivească cu totalul rândului: „7 BUC x 6,99 = 6,99” e de fapt o bucată */
@@ -137,7 +151,8 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
     const eggs = it.ingId === 'oua' ? /(?:^|\s)(4|6|10|12|20|30)(?=\s|$|BUC|OU)/.exec(norm(it.name))?.[1] : undefined;
     if (eggs) it.grams = Math.round(Number(eggs) * (ING.oua.gPerPiece ?? 55) * (it.qty ?? 1));
     else if (it.unit === 'kg' && it.qty) it.grams = Math.round(it.qty * 1000);
-    else if (inName) it.grams = Math.round(inName * (it.qty ?? 1));
+    // „1L” sunt mililitri: în aplicație se țin în grame, după densitate
+    else if (inName) it.grams = Math.round(inName * (it.ingId && ING[it.ingId].unit === 'ml' && /\d\s*(ML|L)\b/.test(norm(it.name)) ? ING[it.ingId].density ?? 1 : 1) * (it.qty ?? 1));
     else if (it.ingId) it.grams = Math.round(ING[it.ingId].pkg * (it.qty ?? 1));
     items.push(it as ReceiptItem);
   };
@@ -148,8 +163,10 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
     if (!n) continue;
     const q = QTY.exec(n);
     if (q) {
-      const qty = toNum(q[1]);
-      const unit: 'buc' | 'kg' = /KG/.test(q[2] ?? '') || /\d[.,]\d{3}/.test(q[1]) ? 'kg' : 'buc';
+      // „1,000 BUC” e o bucată, nu un kilogram. La bucăți nu există zecimale, iar zerourile tăiate se citesc adesea 6 sau 8 („1,688”).
+      const pieces = /BUC|BC/.test(q[2] ?? '');
+      const unit: 'buc' | 'kg' = !pieces && (/KG/.test(q[2] ?? '') || /\d[.,]\d{3}/.test(q[1])) ? 'kg' : 'buc';
+      const qty = pieces ? Math.max(1, Math.floor(toNum(q[1]))) : toNum(q[1]);
       let info = { qty, unit, unitPrice: toNum(q[3]) };
       const before = cleanName(n.slice(0, q.index));
       const tail = n.slice(q.index + q[0].length);
@@ -205,7 +222,11 @@ export function parseReceipt(rows: string[]): ReceiptItem[] {
     }
     if (!/[A-Z]{3,}/.test(name)) continue;
     const it: Omit<ReceiptItem, 'kind'> = { raw, name, total };
-    if (pending && Math.abs(pending.qty * pending.unitPrice - total) < 0.06 + total * 0.02) Object.assign(it, pending);
+    // cantitatea scrisă deasupra produsului; la cântărite, greutatea se potrivește după preț dacă s-a citit prost
+    if (pending) {
+      const fit = checkQty(pending, total);
+      if (Math.abs(fit.qty * fit.unitPrice - total) < 0.06 + total * 0.02) Object.assign(it, fit);
+    }
     pending = null;
     finish(it);
   }

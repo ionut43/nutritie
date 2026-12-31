@@ -7,7 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { Image, Pressable, TextInput, View } from 'react-native';
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
-import { fmtQty } from '../logic/format';
+import { fmtQty, fromShown, toShown, unitOf } from '../logic/format';
 import { addMacros, recipeAllergens, recipeDiet, ZERO, ALLERGEN_LABEL, DIET_LABEL } from '../logic/nutrition';
 import { uid } from '../logic/pantry';
 import { mealsFromMoments, MOMENT_LABEL, momentsOf, type Moment } from '../logic/recipeShare';
@@ -125,8 +125,8 @@ export default function RecipeEditor() {
                   <T v="small">{fmtQty(iid, g)}</T>
                   <Pressable hitSlop={8} onPress={() => setIng(ing.filter((x) => x[0] !== iid))}><Icon name="close-circle-outline" size={20} color={t.muted} /></Pressable>
                 </Row>
-                <NumberField value={g} step={ING[iid]?.gPerPiece ?? (ING[iid]?.staple ? 1 : 25)} min={0.5} max={5000} decimals={1} suffix="g"
-                  onChange={(v) => setIng(ing.map((x) => (x[0] === iid ? [iid, v] : x)))} />
+                <NumberField value={toShown(iid, g)} step={ING[iid]?.gPerPiece ?? (ING[iid]?.staple ? 1 : 25)} min={0.5} max={5000} decimals={1} suffix={unitOf(iid)}
+                  onChange={(v) => setIng(ing.map((x) => (x[0] === iid ? [iid, fromShown(iid, v)] : x)))} />
               </View>
             </View>
           ))}

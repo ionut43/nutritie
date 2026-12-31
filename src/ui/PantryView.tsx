@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ING } from '../data/ingredients';
 import { RECIPES } from '../data/recipes';
 import { todayISO } from '../logic/dates';
-import { fmtQty } from '../logic/format';
+import { fmtQty, fromShown, toShown, unitOf } from '../logic/format';
 import { hasEquipment, mergeRestrictions, recipeFits } from '../logic/nutrition';
 import { daysLeft, recipesFromPantry } from '../logic/pantry';
 import type { PantryItem } from '../logic/types';
@@ -53,8 +53,8 @@ export function PantryView() {
       {adding && (
         <Card tone="primary" style={{ gap: 12 }}>
           <Row gap={12}><IngImage id={adding.ingId} size={48} /><T v="h3" style={{ flex: 1 }}>{ING[adding.ingId].name}</T></Row>
-          <NumberField label="Cantitate" value={adding.g} step={ING[adding.ingId].gPerPiece ?? 50} min={1} max={50000} suffix="g"
-            onChange={(g) => setAdding({ ...adding, g })} />
+          <NumberField label="Cantitate" value={toShown(adding.ingId, adding.g)} step={ING[adding.ingId].gPerPiece ?? 50} min={1} max={50000} suffix={unitOf(adding.ingId)}
+            onChange={(v) => setAdding({ ...adding, g: fromShown(adding.ingId, v) })} />
           <NumberField label="Mai ține" value={adding.days} min={1} max={1000} suffix="zile" onChange={(days) => setAdding({ ...adding, days })} />
           <Row>
             <Btn title="Renunță" variant="secondary" small onPress={() => setAdding(null)} style={{ flex: 1 }} />
@@ -121,7 +121,7 @@ export function PantryView() {
             <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 14, paddingBottom: 34 }}>
               <Row gap={12}><IngImage id={editing.ingId} size={52} /><T v="h2" style={{ flex: 1 }}>{ING[editing.ingId]?.name}</T></Row>
               <T v="small">{expiryText(daysLeft(editing, today))}</T>
-              <NumberField label="Cât mai ai" value={editing.g} step={ING[editing.ingId]?.gPerPiece ?? 50} min={0} max={50000} suffix="g" onChange={(g) => setPantryQty(editing.id, g)} />
+              <NumberField label="Cât mai ai" value={toShown(editing.ingId, editing.g)} step={ING[editing.ingId]?.gPerPiece ?? 50} min={0} max={50000} suffix={unitOf(editing.ingId)} onChange={(v) => setPantryQty(editing.id, fromShown(editing.ingId, v))} />
               <Row>
                 <Btn title="S-a terminat" icon="trash" variant="secondary" onPress={() => { removePantry(editing.id); setOpen(null); }} style={{ flex: 1 }} />
                 <Btn title="Gata" onPress={() => setOpen(null)} style={{ flex: 1 }} />
