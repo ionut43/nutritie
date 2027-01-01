@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { forgetPrivate, renameMemberId } from '../sync/docs';
@@ -24,6 +23,7 @@ import type { StoreId, StorePrices } from '../logic/stores';
 import { setLivePrices } from '../logic/stores';
 import { featureOn, type Feature } from '../logic/features';
 import { setThemeId } from '../ui/themeState';
+import { allowWrites, blockWrites, keepBrokenSave, SAVE_KEY, safeStorage } from './safeStorage';
 import { fetchLivePrices, type LivePrices } from '../logic/livePrices';
 // prețuri aduse la zi de GitHub Actions (scripts/prices), folosite până le descarci tu din aplicație
 import BUNDLED_PRICES from '../data/prices_live.json';
@@ -60,6 +60,8 @@ export interface SyncStatus { state: 'off' | 'syncing' | 'ok' | 'offline' | 'err
 
 interface State {
   hydrated: boolean;
+  /** datele salvate nu s-au putut încărca; atunci nu se scrie nimic peste ele (câmpul nu se salvează) */
+  loadError?: string;
   onboarded: boolean;
   members: Member[];
   settings: Settings;
@@ -729,7 +731,7 @@ export const useStore = create<State>()(
       };
     },
     {
-      name: 'nutritie-v1',
+      name: SAVE_KEY,
       version: 4,
       // v2: rețete noi (cu poze). Planurile vechi care folosesc rețete șterse se scot; restul datelor rămân.
       migrate: (persisted, from) => {
@@ -752,7 +754,7 @@ export const useStore = create<State>()(
         // v4: catalogul nostru de rețete
         return (from < 4 ? renewRecipes(st) : st) as never;
       },
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({
         onboarded: s.onboarded, members: s.members, settings: s.settings, plans: s.plans, pantry: s.pantry,
         prices: s.prices, liked: s.liked, disliked: s.disliked, foodLog: s.foodLog, weightLog: s.weightLog,
@@ -761,13 +763,31 @@ export const useStore = create<State>()(
         lastBackupISO: s.lastBackupISO, receiptAliases: s.receiptAliases, storePrices: s.storePrices, spend: s.spend,
         favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, tasteAskedFor: s.tasteAskedFor, lang: s.lang, family: s.family, syncBase: s.syncBase, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
       }),
-      onRehydrateStorage: () => (state) => {
-        if (state) { syncRegistry(state.customRecipes ?? [], state.customIngredients ?? []); const own = state.livePrices; const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt); setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices); }
-        useStore.setState({ hydrated: true });
+      onRehydrateStorage: () => (state, error) => {
+        // citirea sau migrarea a dat greș: nu marchez „gata” și nu scriu nimic; apare ecranul de recuperare
+        if (!state) {
+          blockWrites();
+          useStore.setState({ hydrated: false, loadError: String((error as Error | undefined)?.message ?? error) });
+          return;
+        }
+        syncRegistry(state.customRecipes ?? [], state.customIngredients ?? []);
+        const own = state.livePrices;
+        const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt);
+        setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices);
+        allowWrites();
+        useStore.setState({ hydrated: true, loadError: undefined });
       },
     },
   ),
 );
+
+/** renunți la datele care nu se pot încărca (rămâne o copie brută pe telefon) și pornești ca nou */
+export async function startOver(): Promise<void> {
+  await keepBrokenSave();
+  allowWrites();
+  useStore.getState().resetAll();
+  useStore.setState({ lockEnabled: false, hydrated: true, loadError: undefined });
+}
 
 // numele meselor urmează mereu mesele alese
 setLabelSlots(useStore.getState().settings.slots);

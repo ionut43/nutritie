@@ -14,6 +14,7 @@ import { useStore } from '../store/useStore';
 import { DISPLAY, useTheme } from '../ui/kit';
 import { crumb, installErrorLog } from '../ui/diag';
 import { LockGate } from '../ui/LockGate';
+import { Recovery } from '../ui/Recovery';
 import { autoBackup } from '../ui/backup';
 import { installWebShims } from '../ui/webShims';
 import { rescheduleExpiry, setupNotifications } from '../ui/notify';
@@ -24,6 +25,7 @@ installWebShims();
 
 export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
+  const loadError = useStore((s) => s.loadError);
   const [fontsOk, fontErr] = useFonts({
     'Bricolage-700': BricolageGrotesque_700Bold, 'Bricolage-800': BricolageGrotesque_800ExtraBold,
     'Fraunces-700': Fraunces_700Bold, 'Fraunces-800': Fraunces_800ExtraBold,
@@ -73,6 +75,7 @@ export default function RootLayout() {
     document.body.style.backgroundColor = t.bg;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bg);
   }, [t.bg]);
+  if (loadError && (fontsOk || fontErr)) return <Recovery />;
   if (!hydrated || (!fontsOk && !fontErr)) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}>
