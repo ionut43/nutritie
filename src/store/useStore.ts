@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { forgetPrivate, renameMemberId } from '../sync/docs';
+import { type SyncShadow, forgetPrivate, renameMemberId } from '../sync/docs';
 import { ING, setCustomIngredients } from '../data/ingredients';
 import { setLang, type Lang } from '../i18n/tr';
 import { currentId, RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
@@ -103,10 +103,13 @@ interface State {
   family?: FamilyInfo;
   /** amprenta fiecărui document la ultima sincronizare (ce s-a schimbat de atunci pleacă pe server) */
   syncBase: Record<string, string>;
+  /** ultima variantă de pe server a cămării și setărilor, pentru combinarea schimbărilor */
+  syncShadow: SyncShadow;
   /** starea sincronizării (nu se salvează) */
   syncStatus: SyncStatus;
   setFamily: (f: FamilyInfo | undefined) => void;
   setSyncBase: (b: Record<string, string>) => void;
+  setSyncShadow: (s: SyncShadow) => void;
   setSyncStatus: (s: SyncStatus) => void;
   /** aplică ce a venit de pe celelalte telefoane (fără să pornească refacerea planului) */
   applyRemote: (patch: Partial<Pick<State, 'members' | 'plans' | 'pantry' | 'settings' | 'customRecipes' | 'customIngredients'>>) => void;
@@ -213,6 +216,7 @@ const initial = {
   lang: 'ro' as Lang,
   family: undefined as FamilyInfo | undefined,
   syncBase: {} as Record<string, string>,
+  syncShadow: {} as SyncShadow,
   syncStatus: { state: 'off' } as SyncStatus,
   onboarded: false,
   members: [] as Member[],
@@ -249,7 +253,7 @@ const bumpSkip = (ratings: Ratings, id: string): Ratings => {
 export function exportData() {
   const s = useStore.getState();
   // familia și sincronizarea nu intră în backup (pe alt telefon intri din nou cu codul)
-  const skip = new Set(['family', 'syncBase', 'syncStatus']);
+  const skip = new Set(['family', 'syncBase', 'syncShadow', 'syncStatus']);
   const state = Object.fromEntries(Object.keys(initial).filter((k) => !skip.has(k)).map((k) => [k, (s as unknown as Record<string, unknown>)[k]]));
   return { app: 'nutritie', version: 1, exportedAt: new Date().toISOString(), state: { ...state, lockEnabled: s.lockEnabled } };
 }
@@ -357,8 +361,9 @@ export const useStore = create<State>()(
         toggleFavFood: (ref) => set((s) => ({ favFoods: toggle(s.favFoods, ref) })),
         setLanguage: (lang) => set({ lang }),
         markRecap: (iso) => set({ lastRecapISO: iso }),
-        setFamily: (family) => set(family ? { family } : { family: undefined, syncBase: {}, syncStatus: { state: 'off' } }),
-        setSyncBase: (syncBase) => set({ syncBase }),
+        setFamily: (family) => set(family ? { family } : { family: undefined, syncBase: {}, syncShadow: {}, syncStatus: { state: 'off' } }),
+        setSyncBase: (syncBase) => set(Object.keys(syncBase).length ? { syncBase } : { syncBase, syncShadow: {} }),
+        setSyncShadow: (syncShadow) => set({ syncShadow }),
         setSyncStatus: (syncStatus) => set({ syncStatus }),
         applyRemote: (patch) => {
           set(patch);
@@ -375,7 +380,7 @@ export const useStore = create<State>()(
         importData: (data) => {
           const d = (data as { app?: string; state?: Record<string, unknown> }) ?? {};
           if (d.app !== 'nutritie' || !d.state || !Array.isArray(d.state.members)) return false;
-          const next = { ...initial, ...(d.state as Partial<typeof initial>), onboarded: true, family: get().family, syncBase: {}, syncStatus: get().syncStatus };
+          const next = { ...initial, ...(d.state as Partial<typeof initial>), onboarded: true, family: get().family, syncBase: {}, syncShadow: {}, syncStatus: get().syncStatus };
           // backup-uri din versiuni mai vechi: aceleași reparații ca la actualizare
           next.settings = { ...DEFAULT_SETTINGS, ...next.settings };
           if ((next.settings.theme as string) === 'caiet') next.settings.theme = 'email';
@@ -761,7 +766,7 @@ export const useStore = create<State>()(
         activeMemberId: s.activeMemberId, lockEnabled: s.lockEnabled, customRecipes: s.customRecipes,
         customIngredients: s.customIngredients, ratings: s.ratings, mealRatings: s.mealRatings, notifyExpiry: s.notifyExpiry,
         lastBackupISO: s.lastBackupISO, receiptAliases: s.receiptAliases, storePrices: s.storePrices, spend: s.spend,
-        favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, tasteAskedFor: s.tasteAskedFor, lang: s.lang, family: s.family, syncBase: s.syncBase, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
+        favFoods: s.favFoods, lastRecapISO: s.lastRecapISO, tasteAskedFor: s.tasteAskedFor, lang: s.lang, family: s.family, syncBase: s.syncBase, syncShadow: s.syncShadow, swipes: s.swipes, livePrices: s.livePrices, priceProducts: s.priceProducts,
       }),
       onRehydrateStorage: () => (state, error) => {
         // citirea sau migrarea a dat greș: nu marchez „gata” și nu scriu nimic; apare ecranul de recuperare
