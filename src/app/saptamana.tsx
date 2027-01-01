@@ -7,13 +7,12 @@ import { RECIPE } from '../data/recipes';
 import { addDays, DAY_NAMES, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
 import { fastInfo } from '../logic/fasting';
 import { fmtRon } from '../logic/format';
-import { cookNext, MAIN_SLOTS, mealLabel, missingFor, sessionMeals, sidesLabel, SLOT_ORDER } from '../logic/planner';
+import { cookNext, mealLabel, missingFor, sidesLabel, SLOT_ORDER } from '../logic/planner';
 import { STORE } from '../logic/stores';
 import type { PlannedMeal, WeekHousehold, WeekPlan } from '../logic/types';
 import { planForDate, useActiveMember, useStore } from '../store/useStore';
 import { ToggleRow } from '../ui/forms';
-import { Btn, Chip, DISPLAY, FoodImage, Icon, NumberField, Progress, Row, Segmented, T, useTheme } from '../ui/kit';
-import { ING } from '../data/ingredients';
+import { Btn, Chip, DISPLAY, Icon, NumberField, Progress, Row, Segmented, T, useTheme } from '../ui/kit';
 import { Dish, PageTitle } from '../ui/table';
 import { MealSheet } from '../ui/MealSheet';
 import { RefitBanner } from '../ui/RefitBanner';
@@ -43,7 +42,7 @@ export default function WeekScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: 40, gap: 20 }} showsVerticalScrollIndicator={false}>
         <RefitBanner />
-        <PageTitle title="Toată săptămâna" sub={plan && !newWeek ? `${fmtDate(fromISO(plan.startISO))} – ${fmtDate(addDays(fromISO(plan.startISO), 6))}` : undefined} onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <PageTitle title="Săptămâna" sub={plan && !newWeek ? `${fmtDate(fromISO(plan.startISO))} – ${fmtDate(addDays(fromISO(plan.startISO), 6))}` : undefined} onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
 
         {viewable.length > 1 && !newWeek && (
           <Segmented options={viewable.slice(0, 2).map((p, i) => ({ label: i === 0 && p === current ? 'Săptămâna asta' : `De la ${fmtDate(fromISO(p.startISO))}`, value: p.id }))}
@@ -130,7 +129,6 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
   const [showWarn, setShowWarn] = useState(false);
   const store = plan.store ?? settings.mainStore ?? 'lidl';
   const start = fromISO(plan.startISO);
-  const cookDays = new Set(plan.sessions.filter((x) => !x.nocook && sessionMeals(plan, x.id).some((m) => MAIN_SLOTS.includes(m.slot))).map((x) => x.day)).size;
   const lockedList = (plan.locked ?? []).map((k) => {
     const [d, slot] = k.split('|');
     const m = plan.meals.find((x) => x.day === Number(d) && x.slot === slot);
@@ -149,10 +147,7 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
           <Row gap={4}><T style={{ fontFamily: DISPLAY, color: t.primary }}>Lista</T><Icon name="chevron-forward" color={t.primary} size={18} /></Row>
         </Row>
         <Progress value={plan.cost} max={plan.budget} height={6} color={plan.cost > plan.budget ? t.warn : t.accent} />
-        <T v="small">Gătești de {cookDays} {cookDays === 1 ? 'dată' : 'ori'} săptămâna asta{plan.locked?.length ? `, ${plan.locked.length} ${plan.locked.length === 1 ? 'masă fixată' : 'mese fixate'} cu lacătul` : ''}.</T>
-      </Pressable>
-
-      <CookToday plan={plan} />
+        </Pressable>
 
       {plan.warnings.length > 0 && (
         <Pressable onPress={() => setShowWarn(!showWarn)} style={{ gap: 6 }}>
@@ -167,55 +162,62 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
 
       {Array.from({ length: 7 }, (_, d) => {
         const date = addDays(start, d);
-        const iso = toISO(date);
-        const isToday = iso === todayISO();
+        const isToday = toISO(date) === todayISO();
         const meals = plan.meals.filter((m) => m.day === d).sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
-        const mains = meals.filter((m) => MAIN_SLOTS.includes(m.slot));
-        const small = meals.filter((m) => !MAIN_SLOTS.includes(m.slot));
-        const cooks = plan.sessions.filter((s) => s.day === d && !s.nocook && sessionMeals(plan, s.id).some((m) => MAIN_SLOTS.includes(m.slot)) && !s.extra);
         const fast = plan.fastDays[d] !== 'none';
+        // aceeași regulă ca pe prima pagină, ca să fie aceleași lipsuri în ambele locuri
+        const next = isToday ? cookNext(plan, d) : null;
+        const cook = next?.inDays === 0 ? next.sessions : [];
+        const lack = cook.length ? missingFor(plan, cook).length : 0;
         return (
-          <View key={d} style={{ gap: 10 }}>
+          <View key={d} style={{ gap: 12, borderTopWidth: 1, borderTopColor: t.border, paddingTop: 14 }}>
             <Row style={{ alignItems: 'baseline' }} gap={8}>
               <T v="h2" color={isToday ? t.primary : t.text}>{isToday ? 'Azi' : DAY_NAMES[weekdayMon(date)]}</T>
-              <T v="small">{date.getDate()}{cooks.length ? ', gătești' : ''}{fast ? ', zi de post' : ''}</T>
+              <T v="small" style={{ flex: 1 }}>{date.getDate()}{fast ? ', zi de post' : ''}</T>
+              {lack > 0 && (
+                <Pressable hitSlop={10} accessibilityRole="button" onPress={() => router.push({ pathname: '/lista', params: { tab: 'lista' } })}>
+                  <T v="small" color={t.primary} style={{ fontWeight: '700' }}>{lack === 1 ? 'Lipsește 1' : `Lipsesc ${lack}`}</T>
+                </Pressable>
+              )}
             </Row>
-            <Row gap={10} style={{ alignItems: 'flex-start' }}>
-              {mains.map((m) => {
+            <Row wrap gap={0} style={{ alignItems: 'flex-start', rowGap: 14 }}>
+              {meals.map((m) => {
                 const r = RECIPE[m.recipeId];
-                const fresh = cooks.some((c) => c.id === m.sessionId);
+                const s = plan.sessions.find((x) => x.id === m.sessionId);
+                const ready = !!s && (s.done || s.day < d);
                 const isLocked = plan.locked?.includes(`${m.day}|${m.slot}`);
                 return (
-                  <Pressable key={m.slot} onPress={() => setOpen(m)} style={{ flex: 1, gap: 6 }}>
+                  <Pressable key={m.slot} onPress={() => setOpen(m)} accessibilityRole="button" style={({ pressed }) => ({ width: '33.33%', alignItems: 'center', gap: 2, paddingHorizontal: 4, opacity: pressed ? 0.7 : 1 })}>
                     <View>
-                      <View style={{ alignItems: 'center' }}><Dish recipe={r} size={132} /></View>
-                      {fresh && <View style={{ position: 'absolute', left: 8, top: 8, backgroundColor: t.primary, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 }}>
-                        <T v="small" color={t.onPrimary} style={{ fontFamily: DISPLAY, fontSize: 12 }}>se gătește</T>
-                      </View>}
-                      {isLocked && <View style={{ position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: t.ink, alignItems: 'center', justifyContent: 'center' }}>
-                        <Icon name="lock-closed" size={15} color={t.bg} />
+                      <Dish recipe={r} size={88} />
+                      {isLocked && <View style={{ position: 'absolute', right: -2, top: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: t.ink, alignItems: 'center', justifyContent: 'center' }}>
+                        <Icon name="lock-closed" size={14} color={t.bg} />
                       </View>}
                     </View>
-                    <T v="small" color={t.muted} style={{ fontSize: 12 }}>{mealLabel(m.slot)}</T>
-                    <T numberOfLines={2} style={{ fontWeight: '600', fontSize: 14, lineHeight: 18, marginTop: -4 }}>{r?.name}</T>
-                    {sidesLabel(m) ? <T v="small" numberOfLines={2} style={{ fontSize: 12, lineHeight: 16, marginTop: -4 }}>{sidesLabel(m)}</T> : null}
+                    <T v="small" style={{ fontSize: 12 }}>{mealLabel(m.slot)}</T>
+                    <T numberOfLines={2} style={{ fontWeight: '700', fontSize: 13, lineHeight: 17, textAlign: 'center' }}>{r?.name}</T>
+                    {sidesLabel(m) ? <T v="small" numberOfLines={2} style={{ fontSize: 12, lineHeight: 16, textAlign: 'center' }}>{sidesLabel(m)}</T> : null}
+                    {s && !s.nocook && (
+                      <T v="small" color={ready ? t.accent : t.primary} style={{ fontSize: 12, fontWeight: '700', textAlign: 'center' }}>
+                        {!ready ? 'de gătit' : s.day === d ? 'gătit' : `gătit ${DAY_NAMES[weekdayMon(addDays(start, s.day))].toLowerCase()}`}
+                      </T>
+                    )}
                   </Pressable>
                 );
               })}
             </Row>
-            {small.length > 0 && (
-              <T v="small">
-                {small.map((m, i) => (
-                  <T key={m.slot} v="small" onPress={() => setOpen(m)}>{i > 0 ? '; ' : ''}{mealLabel(m.slot).toLowerCase()}: <T v="small" color={t.text}>{RECIPE[m.recipeId]?.name.toLowerCase()}</T></T>
-                ))}
-              </T>
+            {cook.length > 0 && (
+              <Btn title="Începe să gătești" onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: cook[0].recipeId, portions: String(cook[0].portions), planId: plan.id, sessionId: cook[0].id } })} />
             )}
           </View>
         );
       })}
 
       <View style={{ gap: 4, marginTop: 6 }}>
-        <Btn title="Plan nou" icon="add" variant="secondary" onPress={onNew} />
+        <Row gap={10}>
+          <Btn title="Ce-ți place?" variant="secondary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/gusturi', params: { runda: '1' } })} />
+          <Btn title="Plan nou" variant="secondary" style={{ flex: 1 }} onPress={onNew} />
+        </Row>
         <Row style={{ justifyContent: 'center', gap: 22, marginTop: 6 }}>
           <Pressable hitSlop={8} onPress={() => Alert.alert('Alte mâncăruri?', lockedList.length
             ? `Păstrez bucătăriile și cele ${lockedList.length} mese fixate cu lacătul, restul se schimbă. Lista de cumpărături se reface.`
@@ -230,49 +232,6 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
       </View>
 
       {main && <MealSheet open={open ? { plan, meal: open } : null} mainId={main.id} onClose={() => setOpen(null)} onSay={(x) => Alert.alert('Gata', x)} />}
-    </View>
-  );
-}
-
-/** „De gătit azi”: ce gătești azi din planul ăsta, cu butonul care deschide modul de gătit (pe Azi rămâne doar o etichetă) */
-function CookToday({ plan }: { plan: WeekPlan }) {
-  const t = useTheme();
-  const router = useRouter();
-  const found = planForDate({ [plan.id]: plan }, todayISO());
-  if (!found) return null;
-  // aceeași regulă ca pe prima pagină, ca să fie același număr în ambele locuri
-  const next = cookNext(plan, found.day);
-  const cook = next?.inDays === 0 ? next.sessions : [];
-  if (!cook.length) return null;
-  const total = cook.reduce((a, s) => a + (RECIPE[s.recipeId]?.prep ?? 0), 0);
-  return (
-    <View style={{ gap: 4 }}>
-      <Row gap={8} style={{ marginBottom: 6 }}>
-        <Icon name="flame" size={20} color={t.primary} />
-        <T style={{ fontFamily: DISPLAY, fontSize: 18, flex: 1 }}>De gătit azi</T>
-        <T v="small">{cook.length === 1 ? 'un fel' : `${cook.length} feluri`}, ~{total} min</T>
-      </Row>
-      {cook.map((s) => {
-        const r = RECIPE[s.recipeId];
-        if (!r) return null;
-        const lack = missingFor(plan, [s]);
-        const last = Math.max(...sessionMeals(plan, s.id).map((m) => m.day));
-        const until = last > found.day ? `, ajunge până ${DAY_NAMES[weekdayMon(addDays(fromISO(plan.startISO), last))].toLowerCase()}` : '';
-        return (
-          <Pressable key={s.id} onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(s.portions), planId: plan.id, sessionId: s.id } })}
-            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: t.border, opacity: pressed ? 0.7 : 1 })}>
-            <FoodImage recipe={r} size={52} radius={26} />
-            <View style={{ flex: 1 }}>
-              <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 15 }}>{r.name}</T>
-              <T v="small">{s.portions === 1 ? 'o porție' : `${s.portions} porții`}, {r.prep} min{until}</T>
-              {lack.length > 0 && <T v="small" color={t.primary} style={{ fontWeight: '700' }}>Lipsesc: {lack.map((x) => ING[x]?.name.toLowerCase()).join(', ')}</T>}
-            </View>
-            <View style={{ backgroundColor: t.primary, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}>
-              <T v="small" color={t.onPrimary} style={{ fontWeight: '700' }}>Începe</T>
-            </View>
-          </Pressable>
-        );
-      })}
     </View>
   );
 }

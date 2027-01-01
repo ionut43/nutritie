@@ -93,6 +93,9 @@ export default function Recipes() {
               <Pressable onPress={() => setMore(!more)} hitSlop={10} accessibilityRole="button"><T v="small" color={t.primary} style={{ fontWeight: '700' }}>{more ? 'Mai puțin' : 'Mai multe filtre'}</T></Pressable>
             </Row>
             <T v="small">Pozele sunt orientative, generate cu AI.</T>
+            <Pressable onPress={() => router.push('/comunitate')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}>
+              <T v="small" color={t.primary} style={{ fontWeight: '700' }}>Rețete de la alții ›</T>
+            </Pressable>
             {more && (
               <Row wrap gap={8}>
                 <Chip label="Doar ce ni se potrivește" selected={fitOnly} onPress={() => setFitOnly(!fitOnly)} />

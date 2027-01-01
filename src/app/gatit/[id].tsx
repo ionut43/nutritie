@@ -2,6 +2,7 @@ import { Alert } from '../../i18n/Text';
 import * as Haptics from 'expo-haptics';
 import { useSafeKeepAwake as useKeepAwake } from '../../ui/keepAwake';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Dish } from '../../ui/table';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -84,9 +85,15 @@ export default function CookMode() {
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, flexGrow: 1 }}>
-        <T v="label">{step < 0 ? 'Pregătește ingredientele' : `Pasul ${step + 1} din ${total}`}</T>
+        <Row gap={14}>
+          <Dish recipe={r} size={68} />
+          <View style={{ flex: 1 }}>
+            <T v="h2">{step < 0 ? 'Pregătește ingredientele' : `Pasul ${step + 1} din ${total}`}</T>
+            <T v="small" numberOfLines={2}>{r.name}</T>
+          </View>
+        </Row>
         {step < 0 ? (
-          <Card style={{ gap: 0, paddingVertical: 4 }}>
+          <View>
             {r.ing.map(([iid, g], i) => {
               const on = checked.includes(iid);
               return (
@@ -101,22 +108,18 @@ export default function CookMode() {
                 </View>
               );
             })}
-          </Card>
+          </View>
         ) : (
-          <>
-            <T style={{ fontSize: 28, lineHeight: 38, fontWeight: '600' }}>{r.steps[step]}</T>
-            {stepTimers.length > 0 && (
-              <Row wrap>
-                {stepTimers.map((x) => (
-                  <Btn key={x.seconds} title={`Pornește ${x.label}`} icon="timer-outline" variant="accent" onPress={() => start(x.label, x.seconds)} />
-                ))}
-              </Row>
-            )}
-          </>
+          <T style={{ fontSize: 28, lineHeight: 39, fontWeight: '600' }}>{r.steps[step]}</T>
         )}
 
+        <View style={{ gap: 10, marginTop: 'auto' }}>
+        {stepTimers.map((x) => (
+          <Btn key={x.seconds} title={`Pornește ${x.label}`} icon="timer-outline" variant="accent" onPress={() => start(x.label, x.seconds)} />
+        ))}
+
         {timers.length > 0 && (
-          <View style={{ gap: 8, marginTop: 'auto' }}>
+          <View style={{ gap: 8 }}>
             {timers.map((x) => {
               const left = (x.endsAt - Date.now()) / 1000;
               return (
@@ -132,6 +135,7 @@ export default function CookMode() {
             })}
           </View>
         )}
+        </View>
       </ScrollView>
 
       <Row style={{ padding: 16, gap: 10 }}>

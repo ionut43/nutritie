@@ -1,6 +1,6 @@
 import { Alert } from '../i18n/Text';
 import { tr } from '../i18n/tr';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { addDays, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
@@ -13,6 +13,7 @@ import { StoreBadge } from '../ui/shared';
 
 /** Cât cheltui pe săptămână, pe magazine */
 export default function Spending() {
+  const router = useRouter();
   const t = useTheme();
   const { spend, settings, addSpend, removeSpend } = useStore();
   const [adding, setAdding] = useState(false);
@@ -54,6 +55,8 @@ export default function Spending() {
         </View>
         <T v="small">Bugetul tău: {fmtRon(settings.budgetRon)} pe săptămână. Roșu = peste buget.</T>
       </Card>
+
+      <Btn title="Rezumatul săptămânii trecute" variant="secondary" icon="sparkles" small onPress={() => router.push('/recap')} />
 
       {Object.keys(byStore).length > 0 && (
         <Section title="Ultimele 4 săptămâni, pe magazine">

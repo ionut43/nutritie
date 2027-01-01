@@ -118,6 +118,11 @@ export default function RootLayout() {
         <Stack.Screen name="preferinte" options={{ title: tr('Ce mănânc') }} />
         <Stack.Screen name="gusturi" options={{ title: tr('Ce-ți place') }} />
         <Stack.Screen name="profil" options={{ headerShown: false }} />
+        <Stack.Screen name="backup" options={{ title: tr('Backup') }} />
+        <Stack.Screen name="notificari" options={{ title: tr('Notificări și siguranță') }} />
+        <Stack.Screen name="functii" options={{ title: tr('Funcții în plus') }} />
+        <Stack.Screen name="ajutor" options={{ title: tr('Ajutor și despre') }} />
+        <Stack.Screen name="gusturile" options={{ title: tr('Gusturile tale') }} />
         <Stack.Screen name="tu" options={{ headerShown: false }} />
         <Stack.Screen name="saptamana" options={{ headerShown: false }} />
         <Stack.Screen name="unelte" options={{ title: tr('Ce ai în bucătărie') }} />

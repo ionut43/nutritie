@@ -2,7 +2,7 @@ import { tr } from '../i18n/tr';
 import React, { useState } from 'react';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Recipe } from '../logic/types';
-import { FoodImage, Icon, T, THEME_LIST, themePreview, useIsDark, useTheme, type Theme } from './kit';
+import { FoodImage, Icon, T, THEME_LIST, themePreview, useIsDark, useTheme, type IconName, type Theme } from './kit';
 import { getThemeId, type ThemeId } from './themeState';
 
 /*
@@ -106,13 +106,14 @@ export function ClothPicker({ value, onChange }: { value: ThemeId; onChange: (id
 }
 
 /** un rând simplu, cu linie dedesubt: ce e, valoarea, și unde duce */
-export function LineRow({ title, sub, value, valueColor, onPress, right, last }: {
-  title: string; sub?: string; value?: string; valueColor?: string; onPress?: () => void; right?: React.ReactNode; last?: boolean;
+export function LineRow({ icon, title, sub, value, valueColor, onPress, right, last }: {
+  icon?: IconName; title: string; sub?: string; value?: string; valueColor?: string; onPress?: () => void; right?: React.ReactNode; last?: boolean;
 }) {
   const t = useTheme();
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.border, opacity: pressed ? 0.6 : 1 })}>
+      {icon && <Icon name={icon} size={22} color={t.muted} />}
       <View style={{ flex: 1, gap: 1 }}>
         <T style={{ fontSize: 17 }}>{title}</T>
         {sub ? <T v="small">{sub}</T> : null}
