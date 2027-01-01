@@ -2,19 +2,38 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
+import { readRawSave } from '../store/safeStorage';
 import { exportData, useStore } from '../store/useStore';
 
 /** Salvează toate datele într-un fișier și deschide meniul de partajare (iCloud, Drive, e-mail) */
 export async function exportBackup(): Promise<boolean> {
-  const json = JSON.stringify(exportData());
-  const name = `nutritie-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const ok = await shareJson(`nutritie-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(exportData()));
+  if (ok) useStore.getState().markBackup();
+  return ok;
+}
+
+/**
+ * Datele exact cum sunt salvate, pentru când aplicația nu le poate încărca. Dacă sunt JSON valid, le pun în forma
+ * unui backup (se pot restaura din aplicație); altfel pleacă neschimbate.
+ */
+export async function exportRawSave(): Promise<boolean> {
+  const raw = await readRawSave();
+  if (!raw) return false;
+  let json = raw;
+  try {
+    const d = JSON.parse(raw);
+    if (d?.state) json = JSON.stringify({ app: 'nutritie', version: 1, exportedAt: new Date().toISOString(), state: d.state });
+  } catch { /* stricat: îl dau cum e */ }
+  return shareJson(`nutritie-recuperare-${new Date().toISOString().slice(0, 10)}.json`, json);
+}
+
+async function shareJson(name: string, json: string): Promise<boolean> {
   if (Platform.OS === 'web') {
     const blob = new Blob([json], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
     a.click();
-    useStore.getState().markBackup();
     return true;
   }
   const f = new File(Paths.cache, name);
@@ -22,7 +41,6 @@ export async function exportBackup(): Promise<boolean> {
   f.write(json);
   if (!(await Sharing.isAvailableAsync())) return false;
   await Sharing.shareAsync(f.uri, { mimeType: 'application/json', dialogTitle: 'Salvează backup-ul', UTI: 'public.json' });
-  useStore.getState().markBackup();
   return true;
 }
 
