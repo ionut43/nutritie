@@ -127,12 +127,14 @@ export default function Week() {
             {main.portion ? <Figure right value="Caloriile tale" sub="completează, un minut" onPress={() => router.push('/tu')} />
               : <Figure right value={`${Math.abs(left).toLocaleString('ro-RO')} kcal`} sub={left >= 0 ? 'ți-au rămas azi' : 'peste ținta de azi'} onPress={() => router.push('/tu')} />}
           </Row>
-          <View style={{ borderTopWidth: 1, borderTopColor: t.border, paddingTop: 16, gap: 14 }}>
+          <View style={{ borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, gap: 8 }}>
             {cook && (
               <Pressable onPress={() => router.push('/saptamana')} accessibilityRole="button" style={({ pressed }) => ({ gap: 2, opacity: pressed ? 0.6 : 1 })}>
-                <T v="h3">{cook.sessions.map((s) => RECIPE[s.recipeId]?.name.replace(/\s*\([^)]*\)/g, '')).filter(Boolean).slice(0, 2).join(', ') + (cook.sessions.length > 2 ? '…' : '')}</T>
+                <T v="h3" numberOfLines={1}>{cook.sessions.map((s) => RECIPE[s.recipeId]?.name.replace(/\s*\([^)]*\)/g, '')).filter(Boolean).slice(0, 2).join(', ') + (cook.sessions.length > 2 ? '…' : '')}</T>
+                <Row gap={10}>
                 <T v="small">{cook.inDays === 0 ? `De gătit azi${cook.sessions.length > 1 ? `, ${cook.sessions.length} feluri` : ''}` : `Gătești ${cook.inDays === 1 ? 'mâine' : DAY_NAMES[weekdayMon(addDays(fromISO(today), cook.inDays))].toLowerCase()}`}</T>
                 <T v="small" color={missing.length ? t.primary : t.muted} style={{ fontWeight: '700' }}>{missing.length === 0 ? 'Ai tot' : missing.length === 1 ? 'Lipsește 1' : `Lipsesc ${missing.length}`}</T>
+                </Row>
               </Pressable>
             )}
             <Row gap={10}>
@@ -140,7 +142,7 @@ export default function Week() {
               <Btn title="Am mâncat" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/adauga')} />
             </Row>
             {active && (
-              <Pressable onPress={() => router.push('/saptamana')} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+              <Pressable onPress={() => router.push('/saptamana')} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 36, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
                 <Row gap={4}><T v="small" style={{ fontSize: 15 }}>Toată săptămâna</T><Icon name="chevron-forward" size={14} color={t.muted} /></Row>
               </Pressable>
             )}
