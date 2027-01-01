@@ -30,6 +30,7 @@ jobs:
       - run: echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm test
+      - run: npx tsc --noEmit
       - name: Cheia de semnare (pentru actualizări fără pierderea datelor)
         id: key
         env:
