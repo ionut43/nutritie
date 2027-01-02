@@ -9,10 +9,8 @@ import { computeTargets } from '../../logic/energy';
 import { daysLeft } from '../../logic/pantry';
 import { cookNext, mealKey, mealMacros, missingFor, sidesLabel, SLOT_ORDER } from '../../logic/planner';
 import { fmtRon } from '../../logic/format';
-import { TASTE_CARDS } from '../../logic/tasteTest';
 import type { PlannedMeal, WeekPlan } from '../../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../../store/useStore';
-import { MealsPerDay } from '../../ui/forms';
 import { success, tick } from '../../ui/haptics';
 import { Btn, DISPLAY, Icon, Row, T, useTheme } from '../../ui/kit';
 import { MealSheet } from '../../ui/MealSheet';
@@ -29,13 +27,13 @@ const stateIn = (plan: WeekPlan | undefined, who: string, m: PlannedMeal) => {
 
 /**
  * Săptămâna: masa pusă, câte o farfurie mică pentru fiecare masă a zilei; apeși una și se mărește, iar jos schimbi doar ziua. Dedesubt banii, caloriile tale,
- * ce ai mâncat, ce mai ai de gătit (și ce ingrediente lipsesc) și zilele care urmează.
+ * ce ai mâncat, și ce ai de gătit (cu butoanele „Gătește” și „Am mâncat”).
  */
 export default function Week() {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { members, plans, foodLog, pantry, settings, lastRecapISO, tasteAskedFor, toggleEaten, setMealSlots, pendingMeals, confirmDay } = useStore();
+  const { members, plans, foodLog, pantry, settings, lastRecapISO, toggleEaten, pendingMeals, confirmDay } = useStore();
   const main = useActiveMember();
   const pantryOn = useFeature('camara');
   const owner = members.find((m) => m.isMain)?.id;
@@ -129,20 +127,26 @@ export default function Week() {
             {main.portion ? <Figure right value="Caloriile tale" sub="completează, un minut" onPress={() => router.push('/tu')} />
               : <Figure right value={`${Math.abs(left).toLocaleString('ro-RO')} kcal`} sub={left >= 0 ? 'ți-au rămas azi' : 'peste ținta de azi'} onPress={() => router.push('/tu')} />}
           </Row>
-          <View style={{ height: 1, backgroundColor: t.border }} />
-          <LineRow title="Ce ai mâncat?" sub="poză, cod de bare sau scris"
-            right={<Btn title="Adaugă" variant="outline" small onPress={() => router.push('/adauga')} />} />
-          {cook && (
-            <LineRow title={cook.sessions.map((s) => RECIPE[s.recipeId]?.name.replace(/\s*\([^)]*\)/g, '')).filter(Boolean).slice(0, 2).join(', ') + (cook.sessions.length > 2 ? '…' : '')}
-              sub={cook.inDays === 0 ? `De gătit azi${cook.sessions.length > 1 ? `, ${cook.sessions.length} feluri` : ''}` : `Gătești ${cook.inDays === 1 ? 'mâine' : DAY_NAMES[weekdayMon(addDays(fromISO(today), cook.inDays))].toLowerCase()}`}
-              value={missing.length === 0 ? 'Ai tot' : missing.length === 1 ? 'Lipsește 1' : `Lipsesc ${missing.length}`} valueColor={missing.length ? t.primary : t.muted}
-              onPress={() => router.push('/saptamana')} />
-          )}
-          {active && <LineRow title="Toată săptămâna" value="mese, gătit, plan nou" onPress={() => router.push('/saptamana')} />}
-
-          {active && tasteAskedFor !== active.startISO && Object.keys(main.taste ?? {}).length < TASTE_CARDS.length - 6 && (
-            <LineRow title="Ce-ți place?" sub="Șase feluri, ca planul viitor să fie pe gustul tău" onPress={() => router.push({ pathname: '/gusturi', params: { runda: '1' } })} />
-          )}
+          <View style={{ borderTopWidth: 1, borderTopColor: t.border, paddingTop: 10, gap: 8 }}>
+            {cook && (
+              <Pressable onPress={() => router.push('/saptamana')} accessibilityRole="button" style={({ pressed }) => ({ gap: 2, opacity: pressed ? 0.6 : 1 })}>
+                <T v="h3" numberOfLines={1}>{cook.sessions.map((s) => RECIPE[s.recipeId]?.name.replace(/\s*\([^)]*\)/g, '')).filter(Boolean).slice(0, 2).join(', ') + (cook.sessions.length > 2 ? '…' : '')}</T>
+                <Row gap={10}>
+                <T v="small">{cook.inDays === 0 ? `De gătit azi${cook.sessions.length > 1 ? `, ${cook.sessions.length} feluri` : ''}` : `Gătești ${cook.inDays === 1 ? 'mâine' : DAY_NAMES[weekdayMon(addDays(fromISO(today), cook.inDays))].toLowerCase()}`}</T>
+                <T v="small" color={missing.length ? t.primary : t.muted} style={{ fontWeight: '700' }}>{missing.length === 0 ? 'Ai tot' : missing.length === 1 ? 'Lipsește 1' : `Lipsesc ${missing.length}`}</T>
+                </Row>
+              </Pressable>
+            )}
+            <Row gap={10}>
+              {cook?.inDays === 0 && <Btn title="Gătește" style={{ flex: 1 }} onPress={() => goCook(cook.sessions[0])} />}
+              <Btn title="Am mâncat" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/adauga')} />
+            </Row>
+            {active && (
+              <Pressable onPress={() => router.push('/saptamana')} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 36, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                <Row gap={4}><T v="small" style={{ fontSize: 15 }}>Toată săptămâna</T><Icon name="chevron-forward" size={14} color={t.muted} /></Row>
+              </Pressable>
+            )}
+          </View>
 
           <View style={{ gap: 12, paddingTop: 4 }}>
             <RefitBanner />
@@ -156,12 +160,6 @@ export default function Week() {
                 {pendingY.length > 1 && <Btn small variant="outline" title="Doar prima masă" onPress={() => { confirmDay(yesterday, 'first'); success(); say('Am notat prima masă de ieri.'); }} />}
                 <Btn small variant="outline" title="Altceva" onPress={() => { confirmDay(yesterday, 'none'); router.push({ pathname: '/adauga', params: { date: yesterday } }); }} />
               </Row>
-            </View>
-          )}
-          {!settings.slotsAsked && (
-            <View style={{ gap: 8, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: t.border }}>
-              <T v="h3">Câte mese mănânci pe zi?</T>
-              <MealsPerDay value={settings.slots} onChange={(slots) => { setMealSlots(slots); success(); say(`Gata: ${slots.length} ${slots.length === 1 ? 'masă' : 'mese'} pe zi, în ținta ta de calorii.`); }} />
             </View>
           )}
           {expiring.length > 0 && <LineRow title="Se strică în curând" sub={`${expiring.slice(0, 3).map((p) => ING[p.ingId]?.name.toLowerCase()).join(', ')}${expiring.length > 3 ? ' și altele' : ''}`} onPress={() => router.push({ pathname: '/lista', params: { tab: 'camara' } })} />}

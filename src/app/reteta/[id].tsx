@@ -16,7 +16,7 @@ import type { Recipe } from '../../logic/types';
 import { friendly } from '../../sync/family';
 import { publishRecipe, unpublishRecipe } from '../../sync/publicRecipes';
 import { useStore } from '../../store/useStore';
-import { Btn, DISPLAY, Icon, IconBtn, Notice, NumberField, Row, Section, T, useTheme } from '../../ui/kit';
+import { Btn, DISPLAY, Icon, IconBtn, Notice, NumberField, Row, Section, Segmented, T, useTheme } from '../../ui/kit';
 import { Cloth, Dish, LineRow } from '../../ui/table';
 import { CUISINE_LABEL } from '../../ui/visual';
 
@@ -33,6 +33,7 @@ export default function RecipeDetail() {
     const v = parseFloat(p0 ?? '');
     return Number.isFinite(v) && v > 0 ? Math.max(1, Math.ceil(v - 0.2)) : r?.servings ?? 1;
   });
+  const [tab, setTab] = useState<'ing' | 'pasi'>('ing');
   if (!r) return <SafeAreaView style={{ flex: 1, backgroundColor: t.bg, padding: 16 }}><T>Rețeta nu există.</T></SafeAreaView>;
   const ps = perServing(r);
   const k = portions / r.servings;
@@ -43,8 +44,9 @@ export default function RecipeDetail() {
   const diet = recipeDiet(r);
   const store = settings.mainStore;
   const isLiked = liked.includes(r.id);
-  const facts = [
-    `${r.prep} min`, `${Math.round(ps.kcal)} kcal`, `${fmtRon(costPerPortion(r, prices, store, storePrices))} porția`,
+  // timpul, prețul și caloriile stau mari; restul pe un rând mic
+  const key: [string, string][] = [[`${r.prep} min`, 'de gătit'], [fmtRon(costPerPortion(r, prices, store, storePrices)), 'porția'], [`${Math.round(ps.kcal)}`, 'kcal']];
+  const extra = [
     r.keepsDays > 0 ? `ține ${r.keepsDays} ${r.keepsDays === 1 ? 'zi' : 'zile'}` : '', r.freezable ? 'se congelează' : '',
     fastAllows('strict', r) ? 'de post' : fastAllows('fish_ok', r) ? 'post cu pește' : diet === 'vegetarian' ? 'vegetariană' : '',
     r.cuisine ? CUISINE_LABEL[r.cuisine].toLowerCase() : '',
@@ -55,7 +57,7 @@ export default function RecipeDetail() {
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 50 }} showsVerticalScrollIndicator={false}>
         <View style={{ zIndex: 1 }}>
-          <Cloth style={{ paddingTop: Math.max(insets.top, 14) + 6, paddingBottom: 44 }}>
+          <Cloth style={{ paddingTop: Math.max(insets.top, 14) + 6, paddingBottom: 30 }}>
             <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16 }}>
               <IconBtn icon="chevron-back" tone="card" onPress={() => router.back()} />
               <Row>
@@ -65,18 +67,24 @@ export default function RecipeDetail() {
             </Row>
             <View style={{ alignSelf: 'center' }}><Dish recipe={r} size={dish} /></View>
           </Cloth>
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: -27, alignItems: 'center' }}>
-            <Pressable onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(portions) } })} accessibilityRole="button"
-              style={({ pressed }) => ({ minWidth: 160, height: 54, paddingHorizontal: 26, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: t.primary, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
-              <T color={t.onPrimary} style={{ fontFamily: DISPLAY, fontSize: 20, lineHeight: 26 }}>Gătește</T>
-            </Pressable>
-          </View>
+          {!r.photo && !r.custom && (
+            <View style={{ position: 'absolute', right: 12, bottom: 8, backgroundColor: t.bg, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 }}>
+              <T v="small" style={{ fontSize: 12 }}>poză generată cu AI</T>
+            </View>
+          )}
         </View>
-        <View style={{ paddingHorizontal: 24, paddingTop: 44, gap: 22 }}>
-          <View style={{ gap: 6 }}>
+        <View style={{ paddingHorizontal: 24, paddingTop: 20, gap: 22 }}>
+          <View style={{ gap: 12 }}>
             <T v="big">{r.name}</T>
-            <T style={{ fontSize: 16 }} color={t.muted}>{facts.join(', ')}</T>
-            {!r.photo && !r.custom && <T v="small">Poza e orientativă, generată cu AI. Farfuria ta poate arăta altfel.</T>}
+            <View style={{ flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: t.border, paddingVertical: 12 }}>
+              {key.map(([v, label]) => (
+                <View key={label} style={{ flex: 1, alignItems: 'center' }}>
+                  <T v="h2">{v}</T>
+                  <T v="small">{label}</T>
+                </View>
+              ))}
+            </View>
+            {extra.length > 0 && <T v="small">{extra.join(', ')}</T>}
             {r.custom && (r.author || r.moments?.length) ? (
               <T v="small">{[r.author ? `Făcută de ${r.author}` : '', (r.moments ?? []).map((m) => MOMENT_LABEL[m].toLowerCase()).join(', ')].filter(Boolean).join(', ')}</T>
             ) : null}
@@ -90,7 +98,10 @@ export default function RecipeDetail() {
 
           {conflict && <Notice tone="danger" icon="warning" text="Rețeta nu respectă dieta, alergiile sau ce nu mănâncă cineva din casă. Nu apare în planuri." />}
 
-          <Section title="Ingrediente">
+          <Segmented options={[{ label: 'Ingrediente', value: 'ing' }, { label: `Cum se face (${r.steps.length} pași)`, value: 'pasi' }]} value={tab} onChange={setTab} />
+
+          {tab === 'ing' && (
+          <View style={{ gap: 10 }}>
             <NumberField label={p0 ? 'Porții (din planul tău)' : 'Porții'} value={portions} step={1} min={1} max={40} onChange={setPortions} />
             <View>
               {r.ing.map(([iid, g], i) => {
@@ -105,9 +116,11 @@ export default function RecipeDetail() {
                 );
               })}
             </View>
-          </Section>
+          </View>
+          )}
 
-          <Section title="Mod de preparare">
+          {tab === 'pasi' && (
+          <View style={{ gap: 14 }}>
             {r.steps.map((s, i) => (
               <Row key={i} style={{ alignItems: 'flex-start' }} gap={12}>
                 <T color={t.primary} style={{ fontFamily: DISPLAY, fontSize: 22, lineHeight: 26, width: 26 }}>{i + 1}</T>
@@ -115,7 +128,8 @@ export default function RecipeDetail() {
               </Row>
             ))}
             {portions / r.servings > 1.6 && <T v="small">Cantitatea e mai mare decât rețeta de bază: folosește o oală sau tavă mai mare și adaugă câteva minute la gătit.</T>}
-          </Section>
+          </View>
+          )}
 
           <Section title="Ai nevoie de">
             <T>{r.equipment.length === 0 ? 'Nimic special.' : r.equipment.map((g) => g.map((e) => EQUIPMENT_LABEL[e].toLowerCase()).join(' sau ')).join(', ')}</T>
@@ -145,6 +159,9 @@ export default function RecipeDetail() {
           </Pressable>
         </View>
       </ScrollView>
+      <View style={{ paddingHorizontal: 24, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 14), borderTopWidth: 1, borderTopColor: t.border }}>
+        <Btn title="Gătește" onPress={() => router.push({ pathname: '/gatit/[id]', params: { id: r.id, portions: String(portions) } })} />
+      </View>
     </View>
   );
 }

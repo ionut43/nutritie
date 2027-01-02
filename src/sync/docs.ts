@@ -107,14 +107,50 @@ export function mergePlan(local: WeekPlan, remote: WeekPlan): WeekPlan {
   };
 }
 
+/** ultima variantă de pe server a cămării și a setărilor: din ea știm cine ce a schimbat */
+export interface SyncShadow { pantry?: PantryItem[]; settings?: Partial<Settings> }
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** cămara schimbată pe două telefoane: ce s-a adăugat, consumat sau șters pe oricare rămâne */
+export function mergePantry(base: PantryItem[], local: PantryItem[], remote: PantryItem[]): PantryItem[] {
+  const was = new Map(base.map((x) => [x.id, x]));
+  const here = new Map(local.map((x) => [x.id, x]));
+  const there = new Set(remote.map((x) => x.id));
+  const out: PantryItem[] = [];
+  for (const r of remote) {
+    const b = was.get(r.id), l = here.get(r.id);
+    if (!l) { if (!b || !same(b, r)) out.push(r); continue; } // șters aici și neschimbat acolo: rămâne șters
+    if (!b || same(b, l)) out.push(r);
+    else if (same(b, r)) out.push(l);
+    else {
+      const g = r.g + l.g - b.g; // consumat pe amândouă: se scad amândouă
+      if (g > 0) out.push({ ...l, g });
+    }
+  }
+  for (const l of local) {
+    const b = was.get(l.id);
+    if (!there.has(l.id) && (!b || !same(b, l))) out.push(l);
+  }
+  return out;
+}
+
+/** setările casei: fiecare câmp de la cine l-a schimbat; dacă amândoi, câștigă ce ai schimbat aici */
+export function mergeSettings(base: Partial<Settings>, local: Settings, remote: Partial<Settings>): Settings {
+  const out: Record<string, unknown> = { ...local };
+  for (const k of SHARED_SETTINGS) if (remote[k] !== undefined && same(base[k], local[k])) out[k] = remote[k];
+  return out as unknown as Settings;
+}
+
 /**
  * Documentele venite de pe server, aplicate peste starea telefonului.
  * `pending`: documentele schimbate aici și netrimise încă: ale tale câștigă (pleacă imediat după),
  * iar la planuri se combină bifele de pe ambele telefoane.
  * `selfId`: membrul care ești tu pe telefonul ăsta (profilul tău îl ții tu).
  */
-export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Set<string>): { patch: Partial<SyncSlice>; added: string[]; removed: string[] } {
+export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Set<string>, shadow: SyncShadow = {}): { patch: Partial<SyncSlice>; added: string[]; removed: string[]; shadow: SyncShadow } {
   const patch: Partial<SyncSlice> = {};
+  const seen: SyncShadow = { ...shadow };
   const added: string[] = [];
   const removed: string[] = [];
   let plans = s.plans, members = s.members, recipes = s.customRecipes, ings = s.customIngredients;
@@ -127,9 +163,19 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
       const remote = d.data as WeekPlan;
       plans = { ...plans, [d.key]: local && mine ? mergePlan(local, remote) : remote };
     } else if (d.kind === 'pantry') {
-      if (!mine && !d.deleted && Array.isArray(d.data)) patch.pantry = d.data as PantryItem[];
+      if (d.deleted || !Array.isArray(d.data)) continue;
+      const remote = d.data as PantryItem[];
+      if (!mine) patch.pantry = remote;
+      else if (shadow.pantry) patch.pantry = mergePantry(shadow.pantry, s.pantry, remote);
+      else continue; // fără variantă de pornire nu pot combina: rămâne ce e aici
+      seen.pantry = remote;
     } else if (d.kind === 'settings') {
-      if (!mine && !d.deleted && d.data && typeof d.data === 'object') patch.settings = { ...s.settings, ...(d.data as Partial<Settings>) };
+      if (d.deleted || !d.data || typeof d.data !== 'object') continue;
+      const remote = d.data as Partial<Settings>;
+      if (!mine) patch.settings = { ...s.settings, ...remote };
+      else if (shadow.settings) patch.settings = mergeSettings(shadow.settings, s.settings, remote);
+      else continue;
+      seen.settings = remote;
     } else if (d.kind === 'member') {
       if (d.key === selfId) continue; // profilul tău e cel de pe telefonul tău
       const has = members.some((m) => m.id === d.key);
@@ -158,7 +204,7 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
   if (members !== s.members) patch.members = members;
   if (recipes !== s.customRecipes) patch.customRecipes = recipes;
   if (ings !== s.customIngredients) patch.customIngredients = ings;
-  return { patch, added, removed };
+  return { patch, added, removed, shadow: seen };
 }
 
 /**

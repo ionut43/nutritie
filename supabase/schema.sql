@@ -166,11 +166,17 @@ end $$;
 
 -- ── Drepturi (API-ul vede doar ce e aici) ──────────────────────────────────
 grant usage on schema public to anon, authenticated;
-grant select, update on public.households to authenticated;
-grant select, update, delete on public.household_members to authenticated;
+-- pe coloane: poți schimba doar ce e al tău de schimbat (nu familia din care faci parte, codul sau rapoartele)
+revoke insert, update on public.households, public.household_members, public.public_recipes from anon, authenticated;
+grant select on public.households to authenticated;
+grant update (name) on public.households to authenticated;
+grant select, delete on public.household_members to authenticated;
+grant update (name) on public.household_members to authenticated;
 grant select, insert, update, delete on public.household_docs to authenticated;
 grant select on public.public_recipes to anon, authenticated;
-grant insert, update, delete on public.public_recipes to authenticated;
+grant insert (author_name, name, moments, recipe, updated_at) on public.public_recipes to authenticated;
+grant update (author_name, name, moments, recipe, updated_at) on public.public_recipes to authenticated;
+grant delete on public.public_recipes to authenticated;
 revoke all on public.recipe_reports from anon, authenticated;
 revoke execute on function public.new_invite_code() from public, anon, authenticated;
 revoke execute on function public.touch_doc() from public, anon, authenticated;

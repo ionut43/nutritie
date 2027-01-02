@@ -841,6 +841,20 @@ t('familia pe două telefoane: planul, lista, cămara și rețetele ajung la cel
   assert.ok(!m2.shopping.find((x: { ingId: string }) => x.ingId === it0).checked, 'debifarea mai nouă s-a pierdut');
   const m3 = applyDocs({ ...B1, plans: { [plan.id]: pb2 } }, [{ kind: 'plan', key: plan.id, data: pa2 }], 'u_alexia', new Set([`plan:${plan.id}`])).patch.plans[plan.id];
   assert.ok(!m3.shopping.find((x: { ingId: string }) => x.ingId === it0).checked, 'pe celălalt telefon, debifarea mai nouă s-a pierdut');
+  // cămara: fiecare telefon a făcut altceva de la ultima sincronizare; nu se pierde nimic
+  const { mergePantry, mergeSettings } = require('../src/sync/docs');
+  const it = (id: string, g: number) => ({ id, ingId: 'oua', g, expiresISO: '2026-12-01' });
+  const base = [it('a', 500), it('b', 200), it('c', 100)];
+  const here = [it('a', 400), it('c', 100), it('d', 50)]; // am consumat din a, am șters b, am pus d
+  const there = [it('a', 300), it('b', 200), it('e', 70)]; // a consumat din a, a șters c, a pus e
+  assert.deepEqual(mergePantry(base, here, there).map((x: { id: string; g: number }) => [x.id, x.g]).sort(), [['a', 200], ['d', 50], ['e', 70]]);
+  assert.deepEqual(mergePantry(there, there, there), there, 'a doua combinare schimbă ceva');
+  const sBase = { budgetRon: 500, variety: 'mica' };
+  const sm = mergeSettings(sBase, { ...settings, ...sBase, budgetRon: 600 }, { budgetRon: 500, variety: 'mare' });
+  assert.deepEqual([sm.budgetRon, sm.variety], [600, 'mare'], 'setările: câte un câmp de la fiecare');
+  const p = applyDocs({ ...A, pantry: here }, [{ kind: 'pantry', key: 'all', data: there }], 'u_ionut', new Set(['pantry:all']), { pantry: base });
+  assert.equal(p.patch.pantry.length, 3);
+  assert.deepEqual(p.shadow.pantry, there);
   // „Alt plan” pe un telefon înlocuiește planul vechi pe celălalt
   const newer = { ...pb, createdAt: '2099-01-01T00:00:00', meals: [] };
   assert.equal(applyDocs({ ...A, plans: { [plan.id]: pa } }, [{ kind: 'plan', key: plan.id, data: newer }], 'u_ionut', new Set([`plan:${plan.id}`])).patch.plans[plan.id].meals.length, 0);

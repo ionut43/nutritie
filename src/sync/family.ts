@@ -3,7 +3,7 @@ import { addDays, fromISO, todayISO, toISO } from '../logic/dates';
 import type { WeekPlan } from '../logic/types';
 import { useStore, type FamilyInfo } from '../store/useStore';
 import { supabase } from './client';
-import { applyDocs, type Doc, docsFromState, hash, type SyncSlice } from './docs';
+import { applyDocs, type Doc, docsFromState, hash, type SyncShadow, type SyncSlice } from './docs';
 
 /*
  * Sincronizarea familiei: fiecare telefon are toate datele (merge și fără internet);
@@ -71,7 +71,21 @@ export async function push(): Promise<void> {
   const fam = useStore.getState().family;
   if (!fam) return;
   const base = { ...useStore.getState().syncBase };
-  const now = docsFromState(slice());
+  let now = docsFromState(slice());
+  // cămara și setările sunt câte un singur document: înainte să le trimit, combin ce a pus între timp altcineva
+  const shared = [['pantry', 'all'], ['settings', 'casa']].filter(([kind, key]) => {
+    const d = now.get(`${kind}:${key}`);
+    return d && base[`${kind}:${key}`] !== hash(d.json);
+  });
+  if (shared.length) {
+    const { data, error } = await supabase.from('household_docs').select('kind,key,data,deleted')
+      .eq('household_id', fam.id).in('kind', shared.map(([kind]) => kind));
+    if (error) throw error;
+    const merged = applyDocs(slice(), (data ?? []) as Doc[], selfId(), new Set(shared.map((x) => x.join(':'))), useStore.getState().syncShadow);
+    if (Object.keys(merged.patch).length) useStore.getState().applyRemote(merged.patch);
+    useStore.getState().setSyncShadow(merged.shadow);
+    now = docsFromState(slice());
+  }
   const rows: { household_id: string; kind: string; key: string; data: unknown; deleted: boolean }[] = [];
   const next: Record<string, string> = { ...base };
   for (const [id, d] of now) {
@@ -101,6 +115,12 @@ export async function push(): Promise<void> {
     else after[id] = next[id];
   }
   useStore.getState().setSyncBase(after);
+  const sent: SyncShadow = {};
+  for (const r of rows) {
+    if (r.kind === 'pantry') sent.pantry = r.data as SyncShadow['pantry'];
+    if (r.kind === 'settings') sent.settings = r.data as SyncShadow['settings'];
+  }
+  useStore.getState().setSyncShadow({ ...useStore.getState().syncShadow, ...sent });
   status('ok');
 }
 
@@ -127,9 +147,10 @@ export async function pull(full = false): Promise<void> {
 
 function applyIncoming(docs: Doc[]) {
   const pending = pendingIds();
-  const { patch, added, removed } = applyDocs(slice(), docs, selfId(), pending);
   const st = useStore.getState();
+  const { patch, added, removed, shadow } = applyDocs(slice(), docs, selfId(), pending, st.syncShadow);
   if (Object.keys(patch).length) st.applyRemote(patch);
+  st.setSyncShadow(shadow);
   // ce a venit devine „sincronizat”; ce aveai netrimis rămâne de trimis
   const after = docsFromState(slice());
   const base = { ...useStore.getState().syncBase };
@@ -275,7 +296,8 @@ export async function joinFamily(code: string): Promise<FamilyInfo> {
   const { data: rows, error: e2 } = await supabase.from('household_docs').select('kind,key,data,deleted,updated_at').eq('household_id', info.id);
   if (e2) throw e2;
   const remote = (rows ?? []) as Doc[];
-  const { patch, added } = applyDocs(slice(), remote, selfId(), new Set());
+  const { patch, added, shadow } = applyDocs(slice(), remote, selfId(), new Set());
+  useStore.getState().setSyncShadow(shadow);
   // planurile tale pentru săptămâni pe care familia nu le are rămân (și pleacă la ei)
   if (patch.plans) patch.plans = { ...useStore.getState().plans, ...patch.plans };
   useStore.getState().applyRemote(patch);

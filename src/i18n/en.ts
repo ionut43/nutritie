@@ -1469,7 +1469,28 @@ export const EN: Record<string, string> = {
  "Serverul nu e pregătit (lipsește structura bazei de date).": "The server isn't ready (the database structure is missing).",
  "fără cont": "no account",
  "familia nu mai există": "the family no longer exists",
- "nu ești într-o familie": "you're not in a family"
+ "nu ești într-o familie": "you're not in a family",
+ "Nu pot încărca datele tale": "I can't load your data",
+ "Nu am șters și nu am schimbat nimic. Încearcă din nou. Dacă tot nu merge, salvează o copie a datelor înainte de orice.": "Nothing was deleted or changed. Try again. If it still fails, save a copy of your data before anything else.",
+ "Încearcă din nou": "Try again",
+ "Salvează o copie a datelor": "Save a copy of your data",
+ "Pornește de la zero": "Start from scratch",
+ "Nu am putut salva copia.": "Couldn't save the copy.",
+ "Pornești de la zero?": "Start from scratch?",
+ "Datele de acum se șterg din aplicație. Salvează întâi o copie.": "The current data will be removed from the app. Save a copy first.",
+ "Șterge și pornește": "Delete and start",
+ "de gătit": "to cook",
+ "gătit": "cooked",
+ "gătit {0}": "cooked {0}",
+ "Am mâncat": "I ate",
+ "poză generată cu AI": "AI-generated photo",
+ "porția": "per serving",
+ "de completat": "to fill in",
+ "Planul": "The plan",
+ "Banii": "Money",
+ "Aplicația": "The app",
+ "acum {0} zile": "{0} days ago",
+ "Rețete de la alții ›": "Recipes from others ›",
 };
 
 /** ingredientele */
@@ -1780,14 +1801,5 @@ export const FOOD_EN: Record<string, string> = {
  "g_lapte": "Milk (glass)",
  "g_espresso": "Black coffee",
  "g_ceai": "Tea",
- "g_energizant": "Energy drink",
- "Nu pot încărca datele tale": "I can't load your data",
- "Nu am șters și nu am schimbat nimic. Încearcă din nou. Dacă tot nu merge, salvează o copie a datelor înainte de orice.": "Nothing was deleted or changed. Try again. If it still fails, save a copy of your data before anything else.",
- "Încearcă din nou": "Try again",
- "Salvează o copie a datelor": "Save a copy of your data",
- "Pornește de la zero": "Start from scratch",
- "Nu am putut salva copia.": "Couldn't save the copy.",
- "Pornești de la zero?": "Start from scratch?",
- "Datele de acum se șterg din aplicație. Salvează întâi o copie.": "The current data will be removed from the app. Save a copy first.",
- "Șterge și pornește": "Delete and start"
+ "g_energizant": "Energy drink"
 };
