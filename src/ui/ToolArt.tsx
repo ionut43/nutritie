@@ -1,24 +1,9 @@
 import React from 'react';
-import { Image, View, type ImageSourcePropType } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import type { Equipment } from '../logic/types';
 
-/** poze pentru unelte (pe fundal alb); cele fără poză încă rămân desenate */
-const PHOTO: Partial<Record<Equipment, ImageSourcePropType>> = {
-  airfryer: require('../../assets/unelte/airfryer.jpg'),
-};
-
 /** uneltele, desenate în același stil: forme pline, câteva culori, așezate pe raft */
 export function ToolArt({ name, on, size = 118 }: { name: Equipment; on: boolean; size?: number }) {
-  const photo = PHOTO[name];
-  if (photo) {
-    // rotundă ca o farfurie; ce n-ai stă gri și șters
-    return (
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <Image source={photo} style={[{ width: size * 0.8, height: size * 0.8 }, !on && { opacity: 0.35, filter: [{ grayscale: 1 }] }]} resizeMode="contain" accessible={false} />
-      </View>
-    );
-  }
   const gray = (h: string) => {
     const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const l = Math.round(150 + ((0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]) / 255) * 75).toString(16);
