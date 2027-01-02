@@ -1536,6 +1536,9 @@ export const EN: Record<string, string> = {
   "Prăjitor": "Toaster",
   "Robot": "Processor",
   "Atinge ce ai. Ce lipsește rămâne trasat pe perete. Planul alege doar rețete pe care le poți găti.": "Tap what you have. What's missing stays as an outline on the wall. The plan only picks recipes you can cook.",
+  "Asta înseamnă cam (cântărit înainte de gătit):": "That is about (weighed before cooking):",
+  "și câteva în cantități mai mici": "and a few in smaller amounts",
+  "Ai mâncat altceva. În plan era:": "You ate something else. The plan had:",
 };
 
 /** ingredientele */

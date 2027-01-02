@@ -1,6 +1,6 @@
 import { tr } from '../i18n/tr';
 import React, { useState } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Recipe } from '../logic/types';
 import { FoodImage, Icon, T, THEME_LIST, themePreview, useIsDark, useTheme, type IconName, type Theme } from './kit';
 import { getThemeId, type ThemeId } from './themeState';
@@ -34,7 +34,8 @@ export function Cloth({ theme, scale = 1, style, children }: { theme?: ThemeId; 
   const w = weave(id, dark, themePreview(id, dark));
   const [box, setBox] = useState({ w: 0, h: 0 });
   return (
-    <View style={[{ backgroundColor: w.base, overflow: 'hidden' }, style]}
+    <View style={[{ backgroundColor: w.base, overflow: 'hidden' }, // în browser „clip” nu se poate derula: altfel, la întoarcere, focusul trage masa într-o parte
+      Platform.OS === 'web' && ({ overflow: 'clip' } as object), style]}
       onLayout={(e) => { const l = e.nativeEvent.layout; if (Math.abs(l.width - box.w) > 1 || Math.abs(l.height - box.h) > 1) setBox({ w: l.width, h: l.height }); }}>
       {box.w > 0 && <Threads w={w} width={box.w} height={box.h} scale={scale} />}
       {children}
@@ -71,7 +72,7 @@ const Threads = React.memo(function Threads({ w, width, height, scale }: { w: We
 });
 
 /** farfuria: mereu rotundă, cu mâncarea până aproape de margine */
-export function Dish({ recipe, size = 252, dim }: { recipe?: Recipe; size?: number; dim?: boolean }) {
+export function Dish({ recipe, size = 252, dim, children }: { recipe?: Recipe; size?: number; dim?: boolean; children?: React.ReactNode }) {
   const rim = Math.max(3, Math.round(size * 0.055));
   const inner = size - rim * 2;
   return (
@@ -80,7 +81,7 @@ export function Dish({ recipe, size = 252, dim }: { recipe?: Recipe; size?: numb
       <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(20,20,40,0.10)', alignItems: 'center', justifyContent: 'center' }}>
         {recipe
           ? <FoodImage recipe={recipe} width={inner} height={inner} radius={inner / 2} style={dim ? { opacity: 0.45 } : undefined} />
-          : <View style={{ width: size * 0.72, height: size * 0.72, borderRadius: size, borderWidth: 2, borderColor: '#E3E6EB' }} />}
+          : children ?? <View style={{ width: size * 0.72, height: size * 0.72, borderRadius: size, borderWidth: 2, borderColor: '#E3E6EB' }} />}
       </View>
     </View>
   );

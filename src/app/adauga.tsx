@@ -3,9 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { daysBetween, DAY_NAMES, fromISO, todayISO, weekdayMon } from '../logic/dates';
 import { computeTargets } from '../logic/energy';
+import { fmtQty } from '../logic/format';
 import { amountLabel, foodFromRef, macrosFor, recentFoods, recipeOfEntry, searchFoods, type FoodItem } from '../logic/foods';
 import { parseMealText } from '../logic/freeText';
 import { perServing } from '../logic/nutrition';
@@ -49,7 +51,7 @@ export default function AddFood() {
   const planMeals = found && main ? found.plan.meals
     .filter((m) => m.day === found.day && m.shares.some((x) => x.memberId === main.id) && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
     .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)) : [];
-  const [mode, setMode] = useState<Mode>(planMeals.length && !params.date ? 'plan' : 'cauta');
+  const [mode, setMode] = useState<Mode>(planMeals.length && !params.date && !params.slot ? 'plan' : 'cauta');
   const [selSlot, setSelSlot] = useState<Slot | undefined>(planMeals[0]?.slot);
   const sel = planMeals.find((m) => m.slot === selSlot) ?? planMeals[0];
   const planFactor = sel && main ? sel.shares.find((x) => x.memberId === main.id)?.factor ?? 1 : 1;
@@ -139,12 +141,13 @@ export default function AddFood() {
                   );
                 })}
               </View>
+              {RECIPE[sel.recipeId] && <PortionWhat recipeId={sel.recipeId} factor={por} />}
               <Btn title={`Adaugă masa, ${Math.round(selKcal).toLocaleString('ro-RO')} kcal`} icon="add"
                 onPress={() => { toggleEaten(found!.plan.id, sel.day, sel.slot, false, por); done(); }} />
             </View>
           ) : (
             <View style={{ gap: 12 }}>
-              <Field value={q} onChangeText={setQ} placeholder={tr("ex. o shaorma mare și un ayran")} icon="create-outline" autoFocus={!planMeals.length} />
+              <Field value={q} onChangeText={setQ} placeholder={tr("ex. o shaorma mare și un ayran")} icon="create-outline" autoFocus={!planMeals.length || !!params.slot} />
 
               {parsed.length > 0 && (
                 <Card style={{ gap: 8 }}>
@@ -193,6 +196,27 @@ export default function AddFood() {
   );
 }
 
+/** porția pe înțeles: cât din fiecare ingredient înseamnă ce ai ales */
+function PortionWhat({ recipeId, factor }: { recipeId: string; factor: number }) {
+  const t = useTheme();
+  const r = RECIPE[recipeId];
+  const k = factor / r.servings;
+  const main = r.ing.filter(([id, g]) => ING[id] && !ING[id].staple && g * k >= 5).sort((a, b) => b[1] - a[1]);
+  if (!main.length) return null;
+  return (
+    <View style={{ gap: 4, padding: 12, borderRadius: 16, backgroundColor: t.bg }}>
+      <T v="small" style={{ fontWeight: '700' }}>Asta înseamnă cam (cântărit înainte de gătit):</T>
+      {main.slice(0, 5).map(([id, g]) => (
+        <Row key={id} style={{ justifyContent: 'space-between' }}>
+          <T style={{ flex: 1 }} numberOfLines={1}>{ING[id].name}</T>
+          <T style={{ fontFamily: DISPLAY }}>{fmtQty(id, g * k)}</T>
+        </Row>
+      ))}
+      {main.length > 5 && <T v="small">și câteva în cantități mai mici</T>}
+    </View>
+  );
+}
+
 function ModeTile({ icon, label, on, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; label: string; on: boolean; onPress: () => void }) {
   const t = useTheme();
   return (
@@ -231,7 +255,7 @@ function List({ title, items, onPick, onQuickAdd }: {
           return (
             <View key={x.item.ref + i}>
               {i > 0 && <Divider />}
-              <Pressable accessibilityRole="button" onPress={() => onPick(x)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
+              <Pressable accessibilityRole={onQuickAdd ? undefined : 'button'} onPress={() => onPick(x)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
                 <FoodThumb item={x.item} />
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '700' }} numberOfLines={1}>{x.item.name}</T>

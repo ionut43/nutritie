@@ -4,9 +4,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, BackHandler, Easing, PanResponder, Platform, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RECIPE } from '../data/recipes';
 import { DAY_NAMES, DAY_SHORT, fmtDate, fromISO, weekdayMon } from '../logic/dates';
-import type { PlannedMeal, Slot } from '../logic/types';
+import type { PlannedMeal, Recipe, Slot } from '../logic/types';
 import { tick } from './haptics';
-import { Btn, DISPLAY, Icon, T, useTheme } from './kit';
+import { Btn, DISPLAY, Icon, IngImage, T, useTheme } from './kit';
 import { Cloth, Dish } from './table';
 
 export const SLOT_SHORT: Record<Slot, string> = { mic_dejun: 'Mic dejun', gustare1: 'Gustare', pranz: 'Prânz', gustare2: 'Gustare', cina: 'Cină' };
@@ -19,7 +19,9 @@ export function Paper({ children, style }: { children: React.ReactNode; style?: 
   return <View style={[{ backgroundColor: t.card, borderRadius: 16, borderWidth: 1, borderColor: PAPER_EDGE }, style]}>{children}</View>;
 }
 
-export type TableMeal = { meal: PlannedMeal; state: 'todo' | 'done' | 'skipped'; sub: string };
+/** ce ai mâncat în locul mesei din plan */
+export type Ate = { id: string; label: string; recipe?: Recipe; ingId?: string };
+export type TableMeal = { meal: PlannedMeal; state: 'todo' | 'done' | 'skipped'; sub: string; ate?: Ate[] };
 export type TableAction = { label: string; main?: boolean; run: () => void; close?: boolean };
 export type TableDay = { id: string; hasPlan: boolean; meals: TableMeal[] };
 
@@ -235,6 +237,30 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
   );
 });
 
+/** în locul mesei din plan: farfurii mai mici cu ce ai mâncat (cel mult două, restul ca număr) */
+function AtePlates({ ate, size }: { ate: Ate[]; size: number }) {
+  const t = useTheme();
+  const shown = ate.slice(0, 2);
+  const one = shown.length === 1;
+  const d = Math.round(size * (one ? 0.74 : 0.62));
+  return (
+    <View style={{ width: size, height: size }}>
+      {shown.map((a, i) => (
+        <View key={a.id} style={{ position: 'absolute', left: one ? (size - d) / 2 : i * (size - d), top: one ? (size - d) / 2 : i * (size - d) }}>
+          <Dish recipe={a.recipe} size={d}>
+            {a.ingId ? <IngImage id={a.ingId} size={d * 0.74} /> : <Icon name="fast-food" size={d * 0.45} color="#C9772E" />}
+          </Dish>
+        </View>
+      ))}
+      {ate.length > 2 && (
+        <View style={{ position: 'absolute', right: 0, top: 0, width: size * 0.3, height: size * 0.3, borderRadius: size, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+          <T style={{ fontFamily: DISPLAY, fontSize: size * 0.14, lineHeight: size * 0.18 }} color={t.onPrimary}>{`+${ate.length - 2}`}</T>
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** farfuriile unei zile; stau desenate și când ziua nu e aleasă, în afara mesei */
 const DayPlates = React.memo(function DayPlates({ d, on, side, moves, W, H, p, m: mot, slot, isOpen, tap, onPlan, isToday }: {
   d: TableDay; on: boolean; side: number; moves: boolean; W: number; H: number; p: Animated.Value; m: Motion; slot: Slot | null; isOpen: boolean; tap: (s: Slot) => void; onPlan: () => void; isToday: boolean;
@@ -289,15 +315,15 @@ const DayPlates = React.memo(function DayPlates({ d, on, side, moves, W, H, p, m
               <Pressable onPress={() => tap(m.meal.slot)} accessible={false}>
                 <Paper style={{ borderRadius: 12, paddingHorizontal: 7, paddingTop: 4, paddingBottom: 5 }}>
                   <T style={{ fontFamily: DISPLAY, fontSize: 15, lineHeight: 18, textAlign: 'center' }}>{SLOT_SHORT[m.meal.slot]}</T>
-                  <T v="small" numberOfLines={s.wide ? 1 : 2} style={{ fontSize: 13, lineHeight: 16, textAlign: 'center' }}>{clean(r?.name)}</T>
+                  <T v="small" numberOfLines={s.wide ? 1 : 2} style={{ fontSize: 13, lineHeight: 16, textAlign: 'center' }}>{m.ate ? m.ate.map((a) => clean(a.label)).join(', ') : clean(r?.name)}</T>
                 </Paper>
               </Pressable>
             </Animated.View>
             <Animated.View pointerEvents={isOpen && !me ? 'none' : 'auto'}
               style={{ position: 'absolute', left: W / 2 - big / 2, top: 0, width: big, height: big, zIndex: me ? 3 : 2, opacity, transform: [{ translateX: WEB ? (tx as number) + (slideX(i) as number) : Animated.add(tx as number, slideX(i)) }, { translateY: ty }, { scale }], ...glide(moves, 360, i * 18) }}>
               <Pressable onPress={() => tap(m.meal.slot)} accessibilityRole="button" aria-expanded={me && isOpen}
-                accessibilityLabel={tr(me && isOpen ? `${SLOT_SHORT[m.meal.slot]}, înapoi la toate farfuriile` : `${SLOT_SHORT[m.meal.slot]}: ${clean(r?.name)}`)}>
-                <Dish recipe={r} size={big} dim={m.state !== 'todo'} />
+                accessibilityLabel={tr(me && isOpen ? `${SLOT_SHORT[m.meal.slot]}, înapoi la toate farfuriile` : `${SLOT_SHORT[m.meal.slot]}: ${m.ate ? m.ate.map((a) => clean(a.label)).join(', ') : clean(r?.name)}`)}>
+                {m.ate ? <AtePlates ate={m.ate} size={big} /> : <Dish recipe={r} size={big} dim={m.state !== 'todo'} />}
                 {m.state === 'done' && (
                   <View style={{ position: 'absolute', left: big / 2 - 36, top: big / 2 - 36, width: 72, height: 72, borderRadius: 36, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name="checkmark" size={42} color={t.onPrimary} />
