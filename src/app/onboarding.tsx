@@ -14,7 +14,7 @@ import { STORE, type StoreId } from '../logic/stores';
 import type { Allergen, AvoidKind, Diet, Member } from '../logic/types';
 import { DEFAULT_SETTINGS, newMember, useStore } from '../store/useStore';
 import { sharedMember } from '../sync/docs';
-import { pickBackup } from '../ui/backup';
+import { pickBackup, restoreBackup } from '../ui/backup';
 import { IngredientPicker } from '../ui/forms';
 import { success, tick } from '../ui/haptics';
 import { Btn, Chip, DISPLAY, DISPLAY_X, Icon, Row, T, useTheme } from '../ui/kit';
@@ -42,7 +42,7 @@ export default function Onboarding() {
   const t = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { completeOnboarding, importData, generate, lang, setLanguage } = useStore();
+  const { completeOnboarding, generate, lang, setLanguage } = useStore();
   const [step, setStep] = useState<'start' | 'cine' | 'ce' | 'fac'>('start');
   const [adults, setAdults] = useState(2);
   const [kids, setKids] = useState(0);
@@ -54,8 +54,10 @@ export default function Onboarding() {
 
   const restore = async () => {
     const d = await pickBackup();
+    if (d === undefined) return; // ai renunțat la alegere
     if (!d) { Alert.alert('Fișier invalid', 'Alege un fișier de backup făcut din aplicație.'); return; }
-    if (importData(d)) router.replace('/');
+    if (await restoreBackup(d)) router.replace('/');
+    else Alert.alert('Nu am putut restaura', 'Fișierul e stricat sau incomplet.');
   };
 
   // până îl schimbi tu, bugetul arată cât costă de obicei un plan pentru atâtea persoane

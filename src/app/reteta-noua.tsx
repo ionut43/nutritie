@@ -1,6 +1,5 @@
 import { Alert } from '../i18n/Text';
 import { tr } from '../i18n/tr';
-import { File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
@@ -13,7 +12,9 @@ import { uid } from '../logic/pantry';
 import { mealsFromMoments, MOMENT_LABEL, momentsOf, type Moment } from '../logic/recipeShare';
 import type { Equipment, Recipe } from '../logic/types';
 import { useStore } from '../store/useStore';
+import { CameraSheet } from '../ui/CameraSheet';
 import { EquipmentForm, IngredientPicker, ToggleRow } from '../ui/forms';
+import { keepPhoto, usePhoto } from '../ui/photos';
 import { Btn, Card, Chip, Divider, Field, Icon, MacroBar, NumberField, Notice, Row, Screen, Section, T, useTheme } from '../ui/kit';
 
 
@@ -26,6 +27,8 @@ export default function RecipeEditor() {
   const existing = id ? RECIPE[id] : undefined;
   const [name, setName] = useState(existing?.name ?? '');
   const [photo, setPhoto] = useState<string | undefined>(existing?.photo);
+  const photoUri = usePhoto(photo);
+  const [cam, setCam] = useState(false);
   const [moments, setMoments] = useState<Moment[]>(existing ? momentsOf(existing) : ['pranz', 'cina']);
   const [author, setAuthor] = useState(existing?.author ?? members.find((m) => m.isMain)?.name ?? '');
   const [servings, setServings] = useState(existing?.servings ?? 4);
@@ -39,9 +42,11 @@ export default function RecipeEditor() {
   const [rid] = useState(existing?.id ?? `u_${uid('r')}`);
 
   const { meal, dessert } = mealsFromMoments(moments);
+  // ce nu se schimbă aici (publicarea, bucătăria) rămâne cum era
   const draft: Recipe = {
+    ...existing,
     id: rid, name: name.trim(), photo, meal, moments, author: author.trim() || undefined, servings, prep, keepsDays, freezable,
-    equipment: equipment.map((e) => [e]), ing, steps: steps.split('\n').map((x) => x.trim()).filter(Boolean), custom: true,
+    equipment: equipment.map((e) => existing?.equipment.find((g) => g[0] === e) ?? [e]), ing, steps: steps.split('\n').map((x) => x.trim()).filter(Boolean), custom: true,
     tags: ['rețeta mea', ...(dessert ? ['desert'] : []), ...(existing?.tags?.includes('primită') ? ['primită'] : [])],
   };
   const per = useMemo(() => {
@@ -51,18 +56,12 @@ export default function RecipeEditor() {
     return { kcal: m.kcal * k, p: m.p * k, c: m.c * k, f: m.f * k, fib: m.fib * k, sug: m.sug * k, salt: m.salt * k };
   }, [ing, servings]);
 
-  const pickPhoto = async (camera: boolean) => {
-    const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 };
-    const res = camera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
-    if (res.canceled) return;
-    try {
-      const src = new File(res.assets[0].uri);
-      const dest = new File(Paths.document, `reteta_${draft.id}_${Date.now()}.jpg`);
-      src.copy(dest);
-      setPhoto(dest.uri);
-    } catch {
-      setPhoto(res.assets[0].uri);
-    }
+  const keep = async (uri: string) => {
+    try { setPhoto(await keepPhoto(uri)); } catch { Alert.alert('Nu am putut păstra poza', 'Încearcă cu altă poză.'); }
+  };
+  const pickPhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
+    if (!res.canceled) await keep(res.assets[0].uri);
   };
 
   const save = () => {
@@ -85,13 +84,13 @@ export default function RecipeEditor() {
       <Section title="Imagine">
         {photo ? (
           <View style={{ gap: 8 }}>
-            <Image source={{ uri: photo }} style={{ width: '100%', height: 180, borderRadius: 16 }} />
+            <Image source={{ uri: photoUri }} style={{ width: '100%', height: 180, borderRadius: 16 }} />
             <Btn title="Scoate poza" small variant="ghost" onPress={() => setPhoto(undefined)} />
           </View>
         ) : null}
         <Row>
-          <Btn title="Fă o poză" icon="camera" small variant="secondary" onPress={() => pickPhoto(true)} style={{ flex: 1 }} />
-          <Btn title="Din galerie" icon="images" small variant="secondary" onPress={() => pickPhoto(false)} style={{ flex: 1 }} />
+          <Btn title="Fă o poză" icon="camera" small variant="secondary" onPress={() => setCam(true)} style={{ flex: 1 }} />
+          <Btn title="Din galerie" icon="images" small variant="secondary" onPress={pickPhoto} style={{ flex: 1 }} />
         </Row>
         {!photo && <T v="small">Fă o poză când o gătești: așa o recunoști ușor în plan și în jurnal.</T>}
       </Section>
@@ -123,7 +122,7 @@ export default function RecipeEditor() {
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T style={{ fontWeight: '600', flex: 1 }}>{ING[iid]?.name ?? iid}</T>
                   <T v="small">{fmtQty(iid, g)}</T>
-                  <Pressable hitSlop={8} onPress={() => setIng(ing.filter((x) => x[0] !== iid))}><Icon name="close-circle-outline" size={20} color={t.muted} /></Pressable>
+                  <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={tr(`Scoate ${ING[iid]?.name ?? iid}`)} onPress={() => setIng(ing.filter((x) => x[0] !== iid))}><Icon name="close-circle-outline" size={20} color={t.muted} /></Pressable>
                 </Row>
                 <NumberField value={toShown(iid, g)} step={ING[iid]?.gPerPiece ?? (ING[iid]?.staple ? 1 : 25)} min={0.5} max={5000} decimals={1} suffix={unitOf(iid)}
                   onChange={(v) => setIng(ing.map((x) => (x[0] === iid ? [iid, fromShown(iid, v)] : x)))} />
@@ -164,6 +163,7 @@ export default function RecipeEditor() {
           { text: 'Nu', style: 'cancel' }, { text: 'Șterge', style: 'destructive', onPress: () => { deleteRecipe(existing.id); router.back(); } },
         ])} />
       )}
+      <CameraSheet visible={cam} hint="Farfuria, de sus, cu lumină bună" onClose={() => setCam(false)} onPhoto={(p) => { void keep(p.uri); }} />
       <IngredientPicker allowNew visible={picker} onClose={() => setPicker(false)} exclude={ing.map((x) => x[0])}
         onPick={(iid) => { setPicker(false); setIng([...ing, [iid, ING[iid]?.staple ? 3 : ING[iid]?.gPerPiece ?? 100]]); }} />
     </Screen>

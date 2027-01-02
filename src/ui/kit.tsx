@@ -1,5 +1,6 @@
 import { Text } from '../i18n/Text';
 import { tr } from '../i18n/tr';
+import { usePhoto } from './photos';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View, type StyleProp, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
@@ -544,8 +545,11 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   const t = useTheme();
   const w = width ?? size ?? 56;
   const h = height ?? size ?? 56;
-  const src = recipe ? (recipe.photo ? { uri: recipe.photo } : RECIPE_PHOTO[recipe.id]) : undefined;
-  if (src) return <Image source={src} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
+  const own = usePhoto(recipe?.photo);
+  // poza ta poate lipsi (fișier șters, date aduse de pe alt telefon): atunci arăt plăcuța, nu un gol
+  const [gone, setGone] = useState<string>();
+  const src = recipe ? (own && own !== gone ? { uri: own } : RECIPE_PHOTO[recipe.id]) : undefined;
+  if (src) return <Image source={src} onError={own ? () => setGone(own) : undefined} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
   // fără poză reală nu inventăm una: o plăcuță tipografică, colorată după felul mâncării
   const tones = [[t.primarySoft, t.primary], [t.accentSoft, t.accent], [t.heatSoft, t.heat], [t.warnSoft, t.warn]];
   const k = recipe ? [...recipe.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % tones.length : 0;

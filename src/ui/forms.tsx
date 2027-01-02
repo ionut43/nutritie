@@ -19,9 +19,7 @@ import type {
   Aisle,
   Allergen, AvoidKind, BreakfastPref, Cuisine, Diet, Equipment, FastPref, Goal, JobActivity, MealStyle, Member, SlotPref, Pregnancy, Settings, Slot, TrainType,
 } from '../logic/types';
-import { tick } from './haptics';
 import type { IlloName } from './illustrations';
-import { ToolArt } from './ToolArt';
 import { Btn, Card, Chip, DISPLAY, Field, Icon, type IconName, IngImage, NumberField, Option, Row, Segmented, T, Tile, TileGrid, useTheme } from './kit';
 import { StoreBadge } from './shared';
 import { CUISINE_LABEL, CUISINE_SAMPLE } from './visual';
@@ -420,32 +418,16 @@ function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
-const EQUIPMENT_SHORT: Record<Equipment, string> = {
-  plita: 'Aragaz / plită', cuptor: 'Cuptor', microunde: 'Microunde', airfryer: 'Air fryer', blender: 'Blender',
-  mixer: 'Mixer', robot: 'Robot bucătărie', multicooker: 'Multicooker', grill: 'Grill', toaster: 'Toaster',
-};
-
-/** uneltele pe raft: ce ai stă colorat, ce n-ai rămâne gri */
+/** de ce ai nevoie ca să gătești rețeta */
 export function EquipmentForm({ value, onChange }: { value: Equipment[]; onChange: (v: Equipment[]) => void }) {
-  const t = useTheme();
-  const all = Object.keys(EQUIPMENT_LABEL) as Equipment[];
   return (
-    <View style={{ gap: 14 }}>
-      <T>Atinge ce ai și îl pun pe raft. Planul alege doar rețete pe care le poți găti.</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
-        {all.map((e) => {
-          const on = value.includes(e);
-          return (
-            <Pressable key={e} onPress={() => { tick(); onChange(toggle(value, e)); }} accessibilityRole="checkbox" accessibilityLabel={tr(EQUIPMENT_SHORT[e])} accessibilityState={{ checked: on }}
-              style={({ pressed }) => ({ width: '50%', alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
-              <View style={{ transform: [{ scale: on ? 1 : 0.84 }], transformOrigin: 'bottom' }}><ToolArt name={e} on={on} /></View>
-              <View style={{ width: '100%', height: 10, backgroundColor: on ? '#B5713A' : t.border }} />
-              <T style={{ fontFamily: DISPLAY, marginTop: 6 }} color={on ? t.text : t.muted}>{EQUIPMENT_SHORT[e]}</T>
-              <T v="small">{on ? 'pe raft' : 'nu am'}</T>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={{ gap: 10 }}>
+      <T v="small">Alege doar ce trebuie neapărat. Rețeta intră în plan numai la cine are uneltele astea.</T>
+      <Row wrap gap={8}>
+        {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((e) => (
+          <Chip key={e} label={EQUIPMENT_LABEL[e]} selected={value.includes(e)} onPress={() => onChange(toggle(value, e))} />
+        ))}
+      </Row>
     </View>
   );
 }

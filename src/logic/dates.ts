@@ -33,6 +33,9 @@ export function daysBetween(aISO: string, bISO: string): number {
   return Math.round((fromISO(bISO).getTime() - fromISO(aISO).getTime()) / 86400000);
 }
 
+/** „azi”, „ieri”, „acum 5 zile”, „acum 20 de zile” */
+export const agoDays = (n: number): string => (n <= 0 ? 'azi' : n === 1 ? 'ieri' : n < 20 || (n % 100 > 0 && n % 100 < 20) ? `acum ${n} zile` : `acum ${n} de zile`);
+
 export function fmtDate(d: Date): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
