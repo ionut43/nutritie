@@ -1491,6 +1491,11 @@ export const EN: Record<string, string> = {
  "Aplicația": "The app",
  "acum {0} zile": "{0} days ago",
  "Rețete de la alții ›": "Recipes from others ›",
+  "Plită": "Hob",
+  "Grătar": "Grill",
+  "Prăjitor": "Toaster",
+  "Robot": "Processor",
+  "Atinge ce ai. Ce lipsește rămâne trasat pe perete. Planul alege doar rețete pe care le poți găti.": "Tap what you have. What's missing stays as an outline on the wall. The plan only picks recipes you can cook.",
 };
 
 /** ingredientele */
