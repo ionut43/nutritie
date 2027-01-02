@@ -7,6 +7,7 @@ import { Image, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, Vi
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { ING } from '../data/ingredients';
+import { GENERIC_PHOTO } from '../data/generic_photos';
 import { RECIPE_PHOTO } from '../data/photos';
 import type { Aisle, Recipe } from '../logic/types';
 import { tick } from './haptics';
@@ -539,8 +540,8 @@ export function Ring({ value, max, size = 150, stroke = 14, color, track, childr
 }
 
 /** Poza rețetei (inclusă în aplicație sau făcută de tine); pentru rețete fără poză, o plăcuță simplă */
-export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
-  recipe?: Recipe; size?: number; width?: number | `${number}%`; height?: number; radius?: number; style?: StyleProp<ViewStyle>;
+export function FoodImage({ recipe, food, size, width, height, radius = 18, style }: {
+  recipe?: Recipe; food?: string; size?: number; width?: number | `${number}%`; height?: number; radius?: number; style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
   const w = width ?? size ?? 56;
@@ -548,7 +549,7 @@ export function FoodImage({ recipe, size, width, height, radius = 18, style }: {
   const own = usePhoto(recipe?.photo);
   // poza ta poate lipsi (fișier șters, date aduse de pe alt telefon): atunci arăt plăcuța, nu un gol
   const [gone, setGone] = useState<string>();
-  const src = recipe ? (own && own !== gone ? { uri: own } : RECIPE_PHOTO[recipe.id]) : undefined;
+  const src = recipe ? (own && own !== gone ? { uri: own } : RECIPE_PHOTO[recipe.id]) : food ? GENERIC_PHOTO[food] : undefined;
   if (src) return <Image source={src} onError={own ? () => setGone(own) : undefined} style={[{ width: w, height: h, borderRadius: radius, backgroundColor: t.chip }, style as object]} />;
   // fără poză reală nu inventăm una: o plăcuță tipografică, colorată după felul mâncării
   const tones = [[t.primarySoft, t.primary], [t.accentSoft, t.accent], [t.heatSoft, t.heat], [t.warnSoft, t.warn]];

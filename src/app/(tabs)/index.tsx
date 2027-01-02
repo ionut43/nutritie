@@ -6,6 +6,7 @@ import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
 import { addDays, DAY_NAMES, fromISO, toISO, weekdayMon } from '../../logic/dates';
 import { computeTargets } from '../../logic/energy';
+import { genericId } from '../../data/generic_photos';
 import { foodFromRef, recipeOfEntry } from '../../logic/foods';
 import { daysLeft } from '../../logic/pantry';
 import { cookNext, mealKey, mealMacros, missingFor, sidesLabel, SLOT_ORDER } from '../../logic/planner';
@@ -63,7 +64,7 @@ export default function Week() {
       // ce ai scris că ai mâncat la masa asta, în locul ei (nu pe lângă ea și nu desert)
       const ate = state === 'done' ? [] : foodLog
         .filter((f) => f.dateISO === d.iso && f.slot === m.slot && !f.mealKey && !f.extra && !f.desert && ownedBy(main.id, owner, f.memberId))
-        .map((f) => ({ id: f.id, label: f.label, recipe: recipeOfEntry(f, plans), ingId: f.ref ? foodFromRef(f.ref)?.ingId : undefined }));
+        .map((f) => ({ id: f.id, label: f.label, recipe: recipeOfEntry(f, plans), food: genericId(f.ref), ingId: f.ref ? foodFromRef(f.ref)?.ingId : undefined }));
       return {
         meal: m, state, ate: ate.length ? ate : undefined,
         sub: ate.length ? 'Ai mâncat altceva. În plan era:'

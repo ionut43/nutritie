@@ -20,7 +20,7 @@ export function Paper({ children, style }: { children: React.ReactNode; style?: 
 }
 
 /** ce ai mâncat în locul mesei din plan */
-export type Ate = { id: string; label: string; recipe?: Recipe; ingId?: string };
+export type Ate = { id: string; label: string; recipe?: Recipe; food?: string; ingId?: string };
 export type TableMeal = { meal: PlannedMeal; state: 'todo' | 'done' | 'skipped'; sub: string; ate?: Ate[] };
 export type TableAction = { label: string; main?: boolean; run: () => void; close?: boolean };
 export type TableDay = { id: string; hasPlan: boolean; meals: TableMeal[] };
@@ -247,7 +247,7 @@ function AtePlates({ ate, size }: { ate: Ate[]; size: number }) {
     <View style={{ width: size, height: size }}>
       {shown.map((a, i) => (
         <View key={a.id} style={{ position: 'absolute', left: one ? (size - d) / 2 : i * (size - d), top: one ? (size - d) / 2 : i * (size - d) }}>
-          <Dish recipe={a.recipe} size={d}>
+          <Dish recipe={a.recipe} food={a.food} size={d}>
             {a.ingId ? <IngImage id={a.ingId} size={d * 0.74} /> : <Icon name="fast-food" size={d * 0.45} color="#C9772E" />}
           </Dish>
         </View>
