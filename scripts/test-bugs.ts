@@ -374,6 +374,11 @@ t('„acum 20 de zile”', () => {
   assert.deepEqual([0, 1, 5, 19, 20, 101, 120].map(agoDays), ['azi', 'ieri', 'acum 5 zile', 'acum 19 zile', 'acum 20 de zile', 'acum 101 zile', 'acum 120 de zile']);
 });
 
+t('cronometru de 90 de secunde: scrie „1 min 30 s”, nu „2 min”', () => {
+  const { timersInStep } = require('../src/logic/timers') as typeof import('../src/logic/timers');
+  assert.deepEqual(timersInStep('Rumenește 90 de secunde, apoi 2 minute.'), [{ label: '1 min 30 s', seconds: 90 }, { label: '2 min', seconds: 120 }]);
+});
+
 (async () => {
   allowWrites();
   let bad = 0;
