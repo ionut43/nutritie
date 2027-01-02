@@ -125,9 +125,11 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
 
   // tragi cu degetul peste masă: ziua următoare sau cea dinainte (apăsarea pe farfurie rămâne apăsare)
   const count = useRef(days.length);
-  count.current = days.length;
   const swipe = useRef(pick);
-  swipe.current = pick;
+  useEffect(() => {
+    count.current = days.length;
+    swipe.current = pick;
+  });
   const [pan] = useState(() => {
     const sideways = (_: unknown, g: { dx: number; dy: number }) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5;
     return PanResponder.create({
