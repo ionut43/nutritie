@@ -1,7 +1,7 @@
 import { Text } from '../i18n/Text';
 import { tr } from '../i18n/tr';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, BackHandler, Easing, Platform, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Easing, PanResponder, Platform, Pressable, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RECIPE } from '../data/recipes';
 import { DAY_NAMES, DAY_SHORT, fmtDate, fromISO, weekdayMon } from '../logic/dates';
 import type { PlannedMeal, Slot } from '../logic/types';
@@ -123,6 +123,29 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
     setMounted(7); setDay(i);
   }, [mv, card, toggle]);
 
+  // tragi cu degetul peste masă: ziua următoare sau cea dinainte (apăsarea pe farfurie rămâne apăsare)
+  const count = useRef(days.length);
+  const swipe = useRef(pick);
+  useEffect(() => {
+    count.current = days.length;
+    swipe.current = pick;
+  });
+  const [pan] = useState(() => {
+    const sideways = (_: unknown, g: { dx: number; dy: number }) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5;
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: sideways,
+      onMoveShouldSetPanResponderCapture: sideways,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderRelease: (_, g) => {
+        if (Math.abs(g.dx) < 50 && Math.abs(g.vx) < 0.4) return;
+        const to = now.current + (g.dx < 0 ? 1 : -1);
+        if (to < 0 || to >= count.current) return;
+        tick();
+        swipe.current(to);
+      },
+    });
+  });
+
   // trece miezul nopții cu aplicația deschisă: lista de zile se mută, revin pe azi
   const first = days[0]?.id;
   const seen = useRef(first);
@@ -155,7 +178,8 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
         </Pressable>
       </View>
 
-      <View style={{ height: H, zIndex: 1 }}>
+      {/* în browser: sus-jos derulează pagina, stânga-dreapta ajunge la noi */}
+      <View {...pan.panHandlers} style={[{ height: H, zIndex: 1 }, WEB && ({ touchAction: 'pan-y', userSelect: 'none' } as object)]}>
         {days.map((d, i) => (i === day || i < mounted) && (
           <DayPlates key={d.id} d={d} on={i === day} side={Math.sign(i - day)} moves={!still && (i === day || i === prev)} W={W} H={H} p={p} m={mv[i]} slot={slot} isOpen={isOpen} tap={tap} onPlan={onPlan} isToday={d.id === today} />
         ))}
