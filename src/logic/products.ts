@@ -44,7 +44,7 @@ function guessAnimal(cats: string[], allergens: Allergen[]): AnimalKind | undefi
 
 export function parseQuantity(q?: string): number | undefined {
   if (!q) return undefined;
-  const m = /(\d+(?:[.,]\d+)?)\s*(kg|g|gr|l|ml|cl)\b/i.exec(q);
+  const m = /(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|l)\b/i.exec(q);
   if (!m) return undefined;
   const v = parseFloat(m[1].replace(',', '.'));
   const u = m[2].toLowerCase();
@@ -56,7 +56,9 @@ const num = (x: unknown) => (typeof x === 'number' ? x : typeof x === 'string' ?
 /** Produs scanat → ingredient al aplicației (valorile sunt la 100 g, ca în restul bazei) */
 export function offToIngredient(code: string, p: OffProduct, price?: number): Ingredient | null {
   const n = p.nutriments ?? {};
-  const kcal = num(n['energy-kcal_100g']) || (num(n['energy_100g']) ? num(n['energy_100g']) / 4.184 : NaN);
+  // 0 kcal e o valoare bună (apă, ceai, suc fără zahăr), nu una lipsă
+  const direct = num(n['energy-kcal_100g']);
+  const kcal = Number.isFinite(direct) ? direct : num(n['energy_100g']) / 4.184;
   if (!Number.isFinite(kcal)) return null;
   const cats = p.categories_tags ?? [];
   const allergens = [...new Set((p.allergens_tags ?? []).map((a) => ALLERGEN_MAP[a]).filter(Boolean))] as Allergen[];
@@ -66,7 +68,7 @@ export function offToIngredient(code: string, p: OffProduct, price?: number): In
   return {
     id: `p_${code}`, name, aisle: guessAisle(cats), kcal: Math.round(kcal), p: v('proteins_100g'), c: v('carbohydrates_100g'),
     f: v('fat_100g'), fib: v('fiber_100g'), sug: v('sugars_100g'), salt: v('salt_100g'), allergens, animal: guessAnimal(cats, allergens),
-    unit: /\b(ml|l|cl)\b/i.test(p.quantity ?? '') ? 'ml' : 'g', pkg, price: price ?? 0, shelfDays: 30, barcode: code,
+    unit: /(^|[\d\s])(ml|l|cl)\b/i.test(p.quantity ?? '') ? 'ml' : 'g', pkg, price: price ?? 0, shelfDays: 30, barcode: code,
   };
 }
 
@@ -78,7 +80,8 @@ export function suggestIngredient(p: OffProduct): string | undefined {
 export async function fetchProduct(code: string): Promise<OffProduct | null> {
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_ro,brands,quantity,nutriments,categories_tags,allergens_tags`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Nutritie/1.0 (aplicatie personala)' } });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`server ${res.status}`);
   const j = await res.json();
   return j?.status === 1 ? (j.product as OffProduct) : null;
 }

@@ -35,9 +35,11 @@ export default function Choose() {
   const [idx, setIdx] = useState(0);
   const [wanted, setWanted] = useState<string[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
-  const [hist, setHist] = useState<('w' | 's')[]>([]);
+  const [hist, setHist] = useState<{ k: 'w' | 's'; idx: number }[]>([]);
   const [done, setDone] = useState(false);
   const pos = useRef(new Animated.ValueXY()).current;
+  /** cartea zboară de pe ecran: până ajunge, altă apăsare nu mai hotărăște nimic (altfel un fel intra de două ori) */
+  const flying = useRef(false);
   const budget = s.settings.budgetRon;
 
   // cât ar costa săptămâna cu ce ai ales până acum (planul complet: mic dejun, gustări, tot)
@@ -55,6 +57,7 @@ export default function Choose() {
     const r = deck[idx];
     if (!r || done) return;
     const h = setTimeout(() => {
+      if (flying.current) return; // verifică decide()
       const c = estimate([...wanted, r.id]);
       if (c > budget + BUDGET_SLACK * 0.3) { setNoFit((n) => n + 1); setIdx((i) => i + 1); }
       else setWithCur(c);
@@ -80,27 +83,30 @@ export default function Choose() {
       setWanted(w);
       if (w.length >= need) { success(); setDone(true); }
     } else setSkipped((x) => [...x, r.id]);
-    setHist((h) => [...h, like ? 'w' : 's']);
+    setHist((h) => [...h, { k: like ? 'w' : 's', idx }]);
     setIdx((i) => i + 1);
     setWithCur(null);
     pos.setValue({ x: 0, y: 0 });
   };
   const fling = (like: boolean) => {
-    Animated.timing(pos, { toValue: { x: (like ? 1 : -1) * width * 1.3, y: 0 }, duration: 220, useNativeDriver: false }).start(() => decide(like));
+    if (flying.current) return;
+    flying.current = true;
+    Animated.timing(pos, { toValue: { x: (like ? 1 : -1) * width * 1.3, y: 0 }, duration: 220, useNativeDriver: false }).start(() => { flying.current = false; decide(like); });
   };
   const undo = () => {
     const last = hist[hist.length - 1];
-    if (!last) return;
+    if (!last || flying.current) return;
     tap();
     setHist((h) => h.slice(0, -1));
-    setIdx((i) => i - 1);
+    setIdx(last.idx); // între ele pot fi cărți sărite singure, peste buget
+    setWithCur(null);
     setDone(false);
-    if (last === 'w') setWanted((w) => w.slice(0, -1));
+    if (last.k === 'w') setWanted((w) => w.slice(0, -1));
     else setSkipped((x) => x.slice(0, -1));
   };
 
   const responder = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 8,
+    onMoveShouldSetPanResponder: (_, g) => !flying.current && Math.abs(g.dx) > 8,
     onPanResponderMove: Animated.event([null, { dx: pos.x, dy: pos.y }], { useNativeDriver: false }),
     onPanResponderRelease: (_, g) => {
       if (g.dx > 110 || g.vx > 0.8) fling(true);
@@ -201,7 +207,7 @@ function SwipeCard({ r, w, h, delta, onInfo }: { r: Recipe; w: number; h: number
         </Row>
       </View>
       {onInfo && (
-        <Pressable onPress={onInfo} hitSlop={10} style={{ position: 'absolute', top: 16, right: 16, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={onInfo} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr('Vezi rețeta')} style={{ position: 'absolute', top: 16, right: 16, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="information" color="#fff" size={22} />
         </Pressable>
       )}

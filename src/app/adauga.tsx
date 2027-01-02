@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RECIPE } from '../data/recipes';
-import { todayISO } from '../logic/dates';
+import { daysBetween, DAY_NAMES, fromISO, todayISO, weekdayMon } from '../logic/dates';
 import { computeTargets } from '../logic/energy';
 import { amountLabel, foodFromRef, macrosFor, recentFoods, recipeOfEntry, searchFoods, type FoodItem } from '../logic/foods';
 import { parseMealText } from '../logic/freeText';
@@ -34,6 +34,8 @@ export default function AddFood() {
   const mainMemberId = members.find((m) => m.isMain)?.id;
   const dateISO = params.date ?? todayISO();
   const isToday = dateISO === todayISO();
+  const dayName = isToday ? 'Azi' : daysBetween(dateISO, todayISO()) === 1 ? 'Ieri' : DAY_NAMES[weekdayMon(fromISO(dateISO))];
+  const scan = (mode: 'farfurie' | 'cod') => router.replace({ pathname: '/scanare', params: { mode, ...(isToday ? {} : { date: dateISO }) } });
   const myLog = useMemo(() => foodLog.filter((f) => ownedBy(main?.id, mainMemberId, f.memberId)), [foodLog, main?.id, mainMemberId]);
   const recents = useMemo(() => recentFoods(myLog, 8), [myLog]);
   const favs = useMemo(() => favFoods.map((r) => foodFromRef(r)).filter(Boolean) as FoodItem[], [favFoods]);
@@ -45,7 +47,7 @@ export default function AddFood() {
 
   const found = main ? planForDate(plans, dateISO) : undefined;
   const planMeals = found && main ? found.plan.meals
-    .filter((m) => m.day === found.day && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
+    .filter((m) => m.day === found.day && m.shares.some((x) => x.memberId === main.id) && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
     .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)) : [];
   const [mode, setMode] = useState<Mode>(planMeals.length && !params.date ? 'plan' : 'cauta');
   const [selSlot, setSelSlot] = useState<Slot | undefined>(planMeals[0]?.slot);
@@ -83,7 +85,7 @@ export default function AddFood() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30, gap: 16 }} keyboardShouldPersistTaps="handled">
           <Row style={{ justifyContent: 'space-between' }}>
-            <T v="h1">{isToday ? 'Ce ai mâncat?' : 'Ce ai mâncat ieri?'}</T>
+            <T v="h1">{isToday ? 'Ce ai mâncat?' : `Ce ai mâncat ${dayName.toLowerCase()}?`}</T>
             <IconBtn icon="close" label="Închide" onPress={() => router.back()} />
           </Row>
 
@@ -91,7 +93,7 @@ export default function AddFood() {
           <Row gap={14} style={{ backgroundColor: t.bg, borderRadius: 18, padding: 12 }}>
             <MealArc target={tg.kcal} pieces={pieces} preview={preview} size={132} stroke={14} center={false} />
             <View style={{ flex: 1, gap: 2 }}>
-              <T v="small">{preview > 0 ? 'După masa asta' : isToday ? 'Azi' : 'Ieri'}</T>
+              <T v="small">{preview > 0 ? 'După masa asta' : dayName}</T>
               <Count value={Math.abs(left)} size={30} color={left < 0 ? t.warn : t.text} />
               <T v="small">{left < 0 ? 'kcal peste țintă' : preview > 0 ? `kcal îți mai rămân${isToday ? ' azi' : ''}` : 'kcal rămase'}</T>
             </View>
@@ -99,8 +101,8 @@ export default function AddFood() {
 
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {planMeals.length > 0 && <ModeTile icon="calendar-outline" label="Din plan" on={mode === 'plan'} onPress={() => setMode('plan')} />}
-            <ModeTile icon="camera-outline" label="Fă o poză" on={false} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'farfurie' } })} />
-            <ModeTile icon="barcode-outline" label="Cod" on={false} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'cod' } })} />
+            <ModeTile icon="camera-outline" label="Fă o poză" on={false} onPress={() => scan('farfurie')} />
+            <ModeTile icon="barcode-outline" label="Cod" on={false} onPress={() => scan('cod')} />
             <ModeTile icon="search" label="Scrie" on={mode === 'cauta'} onPress={() => setMode('cauta')} />
           </View>
 
@@ -171,7 +173,7 @@ export default function AddFood() {
               )}
 
               <Row>
-                <Btn title="Cod de bare" icon="barcode" variant="secondary" small style={{ flex: 1 }} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'cod' } })} />
+                <Btn title="Cod de bare" icon="barcode" variant="secondary" small style={{ flex: 1 }} onPress={() => scan('cod')} />
                 <Btn title="Doar calorii" icon="create" variant="secondary" small style={{ flex: 1 }} onPress={() => setQuick(true)} />
               </Row>
             </View>

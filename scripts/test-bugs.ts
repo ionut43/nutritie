@@ -329,6 +329,16 @@ t('familie: poza unei rețete rămâne pe telefonul unde a fost făcută și nu 
   assert.equal(here.name, 'Tocăniță bună'); assert.equal(here.photo, 'file:///telefonul-meu/poza.jpg');
 });
 
+t('produs scanat: băutura cu 0 kcal se acceptă, iar „500ml” e în ml', () => {
+  const { offToIngredient, parseQuantity } = require('../src/logic/products') as typeof import('../src/logic/products');
+  const apa = offToIngredient('123', { product_name: 'Apă', quantity: '500ml', nutriments: { 'energy-kcal_100g': 0, energy_100g: 0 } });
+  assert.ok(apa, 'produsul cu 0 kcal a fost respins');
+  assert.equal(apa.kcal, 0); assert.equal(apa.unit, 'ml'); assert.equal(apa.pkg, 500);
+  assert.equal(parseQuantity('400 gr'), 400); assert.equal(parseQuantity('1,5 l'), 1500);
+  assert.equal(offToIngredient('1', { product_name: 'X', nutriments: {} }), null);
+  assert.equal(offToIngredient('1', { product_name: 'X', quantity: '400 g', nutriments: { energy_100g: 418.4 } })!.kcal, 100);
+});
+
 (async () => {
   allowWrites();
   let bad = 0;

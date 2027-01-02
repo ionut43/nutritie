@@ -35,7 +35,8 @@ type Mode = 'farfurie' | 'cod' | 'eticheta' | 'bon';
 export default function Scan() {
   const t = useTheme();
   const router = useRouter();
-  const { mode: m0, pending } = useLocalSearchParams<{ mode?: Mode; pending?: string }>();
+  const { mode: m0, pending, date } = useLocalSearchParams<{ mode?: Mode; pending?: string; date?: string }>();
+  const dateISO = date ?? todayISO();
   const [mode, setMode] = useState<Mode>(m0 ?? 'farfurie');
   const tabs: { v: Mode; e: IconName; l: string; title: string }[] = [
     { v: 'farfurie', e: 'camera', l: 'Farfurie', title: 'Poză la farfurie' }, { v: 'cod', e: 'barcode', l: 'Cod de bare', title: 'Cod de bare' },
@@ -44,12 +45,12 @@ export default function Scan() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: m0 ? 8 : 0 }}>
-        <T v="h1">{m0 ? tabs.find((x) => x.v === m0)?.title : 'Scanează'}</T>
-        <Pressable hitSlop={10} onPress={() => router.back()}><Icon name="close" size={28} /></Pressable>
+        <T v="h1">{m0 ? tabs.find((x) => x.v === mode)?.title : 'Scanează'}</T>
+        <Pressable hitSlop={10} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr('Închide')}><Icon name="close" size={28} /></Pressable>
       </Row>
       {!m0 && <Row style={{ paddingHorizontal: 16, paddingVertical: 10 }} gap={8}>
         {tabs.map((x) => (
-          <Pressable key={x.v} onPress={() => setMode(x.v)} style={{
+          <Pressable key={x.v} onPress={() => setMode(x.v)} accessibilityRole="tab" accessibilityState={{ selected: mode === x.v }} style={{
             flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, gap: 4,
             backgroundColor: mode === x.v ? t.primary : t.card,
           }}>
@@ -59,9 +60,9 @@ export default function Scan() {
         ))}
       </Row>}
       <View style={{ flex: 1 }}>
-        {mode === 'farfurie' && <PlateMode pending={pending} />}
-        {mode === 'cod' && <BarcodeMode />}
-        {mode === 'eticheta' && <LabelMode />}
+        {mode === 'farfurie' && <PlateMode pending={pending} dateISO={dateISO} />}
+        {mode === 'cod' && <BarcodeMode dateISO={dateISO} onLabel={() => setMode('eticheta')} />}
+        {mode === 'eticheta' && <LabelMode dateISO={dateISO} />}
         {mode === 'bon' && <ReceiptMode />}
       </View>
     </SafeAreaView>
@@ -127,13 +128,15 @@ function CandImage({ id, size, width, height }: { id: string; size?: number; wid
   );
 }
 
-function PlateMode({ pending }: { pending?: string }) {
+function PlateMode({ pending, dateISO }: { pending?: string; dateISO: string }) {
   const t = useTheme();
   const dark = useIsDark();
   const router = useRouter();
   const { addFood, plans, toggleEaten } = useStore();
   const main = useMain();
-  const [askSlot, slotSheet] = useSlotAsk(todayISO());
+  const isToday = dateISO === todayISO();
+  const lastShot = useRef('');
+  const [askSlot, slotSheet] = useSlotAsk(dateISO);
   const [ready, setReady] = useState(modelReady());
   const [crashed, setCrashed] = useState(visionCrashedBefore());
   const [dl, setDl] = useState<number | null>(null);
@@ -149,9 +152,9 @@ function PlateMode({ pending }: { pending?: string }) {
   const strong = (results[0]?.p ?? 0) >= 0.5;
 
   // ce era de mâncat azi: de cele mai multe ori poza e chiar masa din plan
-  const found = planForDate(plans, todayISO());
+  const found = planForDate(plans, dateISO);
   const planned = found && main ? found.plan.meals
-    .filter((m) => m.day === found.day && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
+    .filter((m) => m.day === found.day && m.shares.some((x) => x.memberId === main.id) && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
     .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)) : [];
 
   const analyze = (a: Photo) => {
@@ -163,19 +166,22 @@ function PlateMode({ pending }: { pending?: string }) {
   const recognize = async (given?: Photo) => {
     const a = given ?? photo;
     if (!a || !auto) return;
+    lastShot.current = a.uri;
     setBusy(true);
     try {
       const r = await recognizePlate(a.uri);
       crumb(`farfurie: recunoaștere gata (${r.length})`);
+      if (lastShot.current !== a.uri) return; // între timp ai făcut altă poză
       const rest = r.filter((x) => !planned.some((m) => m.recipeId === x.id));
       setResults(rest);
       // dacă e aproape sigur, îl aleg deja: rămâne doar porția și „Adaugă”
       if (rest[0] && rest[0].p >= 0.6) { setChosen(rest[0].id); setPortion(1); }
     } catch (e) {
       crumb(`farfurie: eroare ${e instanceof Error ? e.message : String(e)}`);
+      if (lastShot.current !== a.uri) return;
       setErr(e instanceof Error ? e.message : 'Nu am recunoscut poza. Alege din plan sau caută.');
     } finally {
-      setBusy(false);
+      if (lastShot.current === a.uri) setBusy(false);
     }
   };
 
@@ -194,7 +200,7 @@ function PlateMode({ pending }: { pending?: string }) {
   return (
     <Scroll>
       {pending && !photo ? <T v="small">Telefonul a închis aplicația cât erai în galerie. Am păstrat poza aleasă.</T> : null}
-      {!photo && <T color={t.muted}>Fă o poză la ce mănânci. Îți arăt întâi ce aveai în plan azi, apoi ce seamănă cu poza.</T>}
+      {!photo && <T color={t.muted}>Fă o poză la ce mănânci. {isToday ? 'Îți arăt întâi ce aveai în plan azi, apoi ce seamănă cu poza.' : 'Îți arăt întâi ce aveai în plan în ziua aia, apoi ce seamănă cu poza.'}</T>}
       <PhotoButtons label={photo ? 'Altă poză' : 'Fă poza'} hint="Farfuria, de sus, cu lumină bună" onPhoto={analyze} />
       {photo && <Image source={{ uri: photo.uri }} style={{ width: '100%', height: 220, borderRadius: 18 }} />}
 
@@ -224,7 +230,7 @@ function PlateMode({ pending }: { pending?: string }) {
 
       {photo && planned.length > 0 && (
         <View style={{ gap: 8 }}>
-          <T v="h3">{strong ? 'Sau e din planul de azi?' : 'E din planul de azi?'}</T>
+          <T v="h3">{isToday ? (strong ? 'Sau e din planul de azi?' : 'E din planul de azi?') : strong ? 'Sau e din planul zilei?' : 'E din planul zilei?'}</T>
           {planned.map((m) => {
             const r = RECIPE[m.recipeId];
             return (
@@ -291,7 +297,7 @@ function PlateMode({ pending }: { pending?: string }) {
           <T v="h2">{Math.round(c.kcal * portion)} kcal</T>
           <Btn title="Adaugă" icon="checkmark" onPress={() => askSlot((at) => {
             addFood({
-              memberId: main?.id, dateISO: todayISO(), label: `${c.name}${portion !== 1 ? ` (${String(portion).replace('.', ',')}×)` : ''}`,
+              memberId: main?.id, dateISO, label: `${c.name}${portion !== 1 ? ` (${String(portion).replace('.', ',')}×)` : ''}`,
               kcal: c.kcal * portion, p: c.p * portion, c: c.c * portion, f: c.f * portion, fib: c.fib * portion, sug: c.sug * portion, salt: c.salt * portion,
               ref: c.ref, g: portion, approx: true, ...at,
             });
@@ -326,7 +332,7 @@ function PlateMode({ pending }: { pending?: string }) {
 
 // ───────── COD DE BARE ─────────
 
-function BarcodeMode() {
+function BarcodeMode({ dateISO, onLabel }: { dateISO: string; onLabel: () => void }) {
   const t = useTheme();
   const [perm, requestPerm] = useCameraPermissions();
   const [code, setCode] = useState<string | null>(null);
@@ -334,35 +340,45 @@ function BarcodeMode() {
   const [loading, setLoading] = useState(false);
   const [product, setProduct] = useState<OffProduct | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [offline, setOffline] = useState(false);
   const lock = useRef(false);
 
   const lookup = async (c: string) => {
     if (lock.current) return;
     lock.current = true;
-    setCode(c); setLoading(true); setNotFound(false); setProduct(null);
+    setCode(c); setLoading(true); setNotFound(false); setOffline(false); setProduct(null);
     try {
       const p = await fetchProduct(c);
       if (p) setProduct(p); else setNotFound(true);
     } catch {
-      setNotFound(true);
+      setOffline(true); // fără net sau serverul nu răspunde: produsul poate exista
     } finally {
       setLoading(false);
     }
   };
-  const reset = () => { lock.current = false; setCode(null); setProduct(null); setNotFound(false); };
+  const reset = () => { lock.current = false; setCode(null); setProduct(null); setNotFound(false); setOffline(false); };
 
   if (code) {
     return (
       <Scroll>
         {loading && <Row style={{ justifyContent: 'center', padding: 20 }}><ActivityIndicator color={t.primary} /><T v="small">  Caut produsul {code}…</T></Row>}
-        {notFound && (
+        {offline && (
           <Card style={{ gap: 10 }}>
-            <T v="h3">Produsul {code} nu e în baza Open Food Facts</T>
-            <T v="small">Fotografiază eticheta cu valorile nutriționale din tabul „Etichetă” și îl salvez eu.</T>
+            <T v="h3">Nu am putut căuta produsul</T>
+            <T v="small">Verifică internetul și încearcă din nou.</T>
+            <Btn title="Încearcă din nou" icon="refresh" onPress={() => { lock.current = false; lookup(code); }} />
             <Btn title="Scanează alt produs" variant="secondary" onPress={reset} />
           </Card>
         )}
-        {product && <ProductActions code={code} product={product} onDone={reset} />}
+        {notFound && (
+          <Card style={{ gap: 10 }}>
+            <T v="h3">Produsul {code} nu e în baza Open Food Facts</T>
+            <T v="small">Fotografiază eticheta cu valorile nutriționale și îl salvez eu.</T>
+            <Btn title="Fotografiază eticheta" icon="camera" onPress={onLabel} />
+            <Btn title="Scanează alt produs" variant="secondary" onPress={reset} />
+          </Card>
+        )}
+        {product && <ProductActions code={code} product={product} onDone={reset} dateISO={dateISO} onLabel={onLabel} />}
       </Scroll>
     );
   }
@@ -389,28 +405,31 @@ function BarcodeMode() {
   );
 }
 
-function ProductActions({ code, product, onDone }: { code: string; product: OffProduct; onDone: () => void }) {
+function ProductActions({ code, product, onDone, dateISO, onLabel }: { code: string; product: OffProduct; onDone: () => void; dateISO: string; onLabel: () => void }) {
   const ing = useMemo(() => offToIngredient(code, product), [code, product]);
   const suggestion = useMemo(() => suggestIngredient(product), [product]);
   if (!ing) {
     return (
       <Card style={{ gap: 10 }}>
         <T v="h3">{product.product_name ?? code}</T>
-        <T v="small">Produsul nu are valori nutriționale în baza de date. Fotografiază eticheta din tabul „Etichetă”.</T>
+        <T v="small">Produsul nu are valori nutriționale în baza de date. Le pot citi de pe etichetă.</T>
+        <Btn title="Fotografiază eticheta" icon="camera" onPress={onLabel} />
         <Btn title="Scanează alt produs" variant="secondary" onPress={onDone} />
       </Card>
     );
   }
-  return <SaveProduct ing={ing} suggestion={suggestion} onDone={onDone} />;
+  return <SaveProduct ing={ing} suggestion={suggestion} onDone={onDone} dateISO={dateISO} />;
 }
 
 /** Comun pentru cod de bare și etichetă: produs → jurnal și/sau cămară */
-function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; suggestion?: string; onDone: () => void }) {
+function SaveProduct({ ing: ing0, suggestion, onDone, dateISO }: { ing: Ingredient; suggestion?: string; onDone: () => void; dateISO: string }) {
   const router = useRouter();
   const { saveIngredient, addFood, addPantry, setPrice } = useStore();
   const main = useMain();
-  const [askSlot, slotSheet] = useSlotAsk(todayISO());
-  const [ing, setIng] = useState(ing0);
+  const [askSlot, slotSheet] = useSlotAsk(dateISO);
+  // numele se poate schimba aici; valorile vin mereu din ce e pe ecran acum (le poți corecta după ce a apărut cardul)
+  const [name, setName] = useState<string | null>(null);
+  const ing: Ingredient = { ...ing0, name: name ?? ing0.name };
   const [grams, setGrams] = useState(Math.min(ing0.pkg || 100, 100));
   const [asIng, setAsIng] = useState<string | undefined>(suggestion);
   const [price, setPriceTxt] = useState('');
@@ -422,7 +441,7 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
   return (
     <View style={{ gap: 12 }}>
       <Card style={{ gap: 8 }}>
-        <Field label="Nume" value={ing.name} onChangeText={(name) => setIng({ ...ing, name })} />
+        <Field label="Nume" value={ing.name} onChangeText={setName} />
         <T v="label">La 100 g</T>
         <Row wrap gap={6}>
           <Chip label={`${ing.kcal} kcal`} /><Chip label={`P ${ing.p} g`} /><Chip label={`C ${ing.c} g`} /><Chip label={`G ${ing.f} g`} />
@@ -435,9 +454,9 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
         <T v="h3">🍴 Am mâncat</T>
         <NumberField value={grams} step={10} min={1} max={5000} suffix="g" onChange={setGrams} />
         <T v="small">{Math.round(ing.kcal * k)} kcal · P {Math.round(ing.p * k)} g · C {Math.round(ing.c * k)} g · G {Math.round(ing.f * k)} g</T>
-        <Btn title="Adaugă în jurnalul de azi" icon="add-circle" onPress={() => askSlot((at) => {
+        <Btn title={dateISO === todayISO() ? 'Adaugă în jurnalul de azi' : 'Adaugă în jurnal'} icon="add-circle" onPress={() => askSlot((at) => {
           persist();
-          addFood({ memberId: main?.id, dateISO: todayISO(), label: `${ing.name} (${grams} g)`, kcal: ing.kcal * k, p: ing.p * k, c: ing.c * k, f: ing.f * k, fib: ing.fib * k, sug: ing.sug * k, salt: ing.salt * k, ...at });
+          addFood({ memberId: main?.id, dateISO, label: `${ing.name} (${grams} g)`, kcal: ing.kcal * k, p: ing.p * k, c: ing.c * k, f: ing.f * k, fib: ing.fib * k, sug: ing.sug * k, salt: ing.salt * k, ...at });
           setSaved('Adăugat în jurnal.');
         })} />
         {slotSheet}
@@ -472,8 +491,10 @@ function SaveProduct({ ing: ing0, suggestion, onDone }: { ing: Ingredient; sugge
 
 // ───────── ETICHETĂ ─────────
 
-function LabelMode() {
-  const [lid] = useState(`l_${Date.now().toString(36)}`);
+function LabelMode({ dateISO }: { dateISO: string }) {
+  // fiecare etichetă e alt produs: cu același id, a doua ar scrie peste prima
+  const newId = () => `l_${Date.now().toString(36)}`;
+  const [lid, setLid] = useState(newId);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [vals, setVals] = useState<LabelValues | null>(null);
@@ -481,7 +502,7 @@ function LabelMode() {
   const [photo, setPhoto] = useState<string | null>(null);
 
   const run = async (a: Photo) => {
-    setPhoto(a.uri); setErr(''); setBusy(true); setVals(null);
+    setPhoto(a.uri); setErr(''); setBusy(true); setVals(null); setLid(newId());
     try {
       const rows = await recognizeRows(a.uri);
       const v = parseNutritionLabel(rows);
@@ -518,7 +539,7 @@ function LabelMode() {
           ))}
         </Card>
       )}
-      {ing && name.trim().length > 1 && <SaveProduct ing={ing} onDone={() => { setVals(null); setPhoto(null); setName(''); }} />}
+      {ing && name.trim().length > 1 && <SaveProduct key={lid} ing={ing} dateISO={dateISO} onDone={() => { setVals(null); setPhoto(null); setName(''); }} />}
     </Scroll>
   );
 }
@@ -547,7 +568,8 @@ function ReceiptMode() {
       const tot = receiptTotal(rows);
       if (tot) setPaid(tot);
       const parsed = fillMissingPrice(parseReceipt(rows), tot).map((it) => {
-        const alias = receiptAliases[it.name];
+        // corectura ținută minte poate arăta spre un ingredient pe care l-ai șters
+        const alias = ING[receiptAliases[it.name]] ? receiptAliases[it.name] : undefined;
         const ingId = it.kind === 'nealimentar' ? undefined : alias ?? it.ingId;
         const grams = it.grams ?? (ingId ? ING[ingId].pkg * (it.qty ?? 1) : undefined);
         return { ...it, ingId, grams, kind: itemKind(it.name, ingId), on: !!ingId };
@@ -596,7 +618,8 @@ function ReceiptMode() {
                 {i > 0 && <Divider />}
                 <View style={{ paddingVertical: 10, gap: 6, opacity: it.on ? 1 : 0.5 }}>
                   <Row>
-                    <Pressable hitSlop={8} onPress={() => setItems(items.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))}>
+                    <Pressable hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: it.on }} accessibilityLabel={it.name}
+                      onPress={() => setItems(items.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))}>
                       <Icon name={it.on ? 'checkbox' : 'square-outline'} size={24} color={it.on ? t.primary : t.muted} />
                     </Pressable>
                     <View style={{ flex: 1 }}>
@@ -621,7 +644,7 @@ function ReceiptMode() {
               </View>
             ))}
           </Card>
-          <Pressable onPress={() => setUpdatePrices(!updatePrices)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <Pressable onPress={() => setUpdatePrices(!updatePrices)} accessibilityRole="checkbox" accessibilityState={{ checked: updatePrices }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
             <Icon name={updatePrices ? 'checkbox' : 'square-outline'} size={22} color={t.primary} />
             <T v="small" color={t.text}>Salvează prețurile ca prețuri reale{store ? ` la ${STORE[store].name}` : ''}</T>
           </Pressable>
@@ -632,6 +655,7 @@ function ReceiptMode() {
             })), store ?? settings.mainStore, paid ?? total, split.nonFood);
             setDone(true);
             setItems([]);
+            setPaid(undefined); setStore(undefined); // bonul următor își are totalul și magazinul lui
           }} />
         </>
       )}
