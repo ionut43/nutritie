@@ -6,7 +6,7 @@ import { setLang, type Lang } from '../i18n/tr';
 import { currentId, RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
 import { clearNutritionCache , perServing } from '../logic/nutrition';
 import { buildTaste, rejected, type Ratings } from '../logic/taste';
-import { addDays, fromISO, todayISO, toISO } from '../logic/dates';
+import { addDays, daysBetween, fromISO, todayISO, toISO } from '../logic/dates';
 import { addToPantry, consumeRecipe, uid } from '../logic/pantry';
 import {
   generatePlan, replaceSessionRecipe, replaceSingleMeal, SLOT_ORDER, setLabelSlots, withShopping, type PlanInput,
@@ -510,7 +510,7 @@ export const useStore = create<State>()(
             // un singur plan activ pe zi: planurile care se suprapun cu noul plan sunt înlocuite
             const plans: Record<string, WeekPlan> = {};
             for (const [k, p] of Object.entries(s.plans)) {
-              const overlap = Math.abs(fromISO(p.startISO).getTime() - fromISO(startISO).getTime()) < 7 * 86400000;
+              const overlap = Math.abs(daysBetween(p.startISO, startISO)) < 7; // pe zile, nu pe ore: la ora de vară săptămâna are 167 de ore
               if (!overlap || p.startISO < startISO && p.shoppingDone) plans[k] = p;
             }
             // păstrează doar planurile ultimelor 8 săptămâni
