@@ -1,7 +1,7 @@
 import { Text } from '../i18n/Text';
 import { tr } from '../i18n/tr';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, useColorScheme, View, type StyleProp, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
@@ -220,14 +220,15 @@ export function Btn({ title, onPress, variant = 'primary', icon, small, disabled
   );
 }
 
-export function IconBtn({ icon, onPress, tone = 'chip', size = 40, color }: {
-  icon: IconName; onPress?: () => void; tone?: 'chip' | 'primary' | 'card' | 'clear'; size?: number; color?: string;
+/** `label`: ce citește cititorul de ecran (butonul nu are text) */
+export function IconBtn({ icon, label, onPress, tone = 'chip', size = 40, color }: {
+  icon: IconName; label: string; onPress?: () => void; tone?: 'chip' | 'primary' | 'card' | 'clear'; size?: number; color?: string;
 }) {
   const t = useTheme();
   const bg = tone === 'primary' ? t.primary : tone === 'card' ? t.card : tone === 'clear' ? 'transparent' : t.chip;
   const fg = color ?? (tone === 'primary' ? t.onPrimary : t.text);
   return (
-    <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button"
+    <Pressable onPress={onPress} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr(label)}
       style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }] }, tone === 'card' ? shadow(t) : null]}>
       <Ionicons name={icon} size={size * 0.5} color={fg} />
     </Pressable>
@@ -244,6 +245,7 @@ export function Chip({ label, selected, onPress, icon, tone, color }: {
   const fg = selected ? (color ? '#fff' : t.bg) : toneFg;
   return (
     <Pressable onPress={onPress ? () => { tick(); onPress(); } : undefined} disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined} accessibilityState={selected === undefined ? undefined : { selected }}
       style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.8 : 1 })}>
       {icon && <Ionicons name={icon} size={15} color={fg} />}
       <Text style={{ color: fg, fontSize: 14, fontWeight: selected ? '700' : '600' }}>{label}</Text>
@@ -271,7 +273,7 @@ export function Segmented<V extends string | number>({ options, value, onChange 
       {options.map((o) => {
         const sel = o.value === value;
         return (
-          <Pressable key={String(o.value)} onPress={() => onChange(o.value)}
+          <Pressable key={String(o.value)} onPress={() => onChange(o.value)} accessibilityRole="button" accessibilityState={{ selected: sel }}
             style={[{ flex: 1, paddingVertical: 10, borderRadius: 11, backgroundColor: sel ? t.card : 'transparent', alignItems: 'center' }, sel ? shadow(t, 0.6) : null]}>
             <Text style={{ color: sel ? t.text : t.muted, fontWeight: sel ? '800' : '600', fontSize: 14 }}>{o.label}</Text>
           </Pressable>
@@ -287,7 +289,7 @@ export function Option({ title, desc, selected, onPress, icon, right }: {
 }) {
   const t = useTheme();
   return (
-    <Pressable onPress={() => { tick(); onPress(); }} style={({ pressed }) => [{
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected }} style={({ pressed }) => [{
       flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 16,
       backgroundColor: selected ? t.primarySoft : t.card, borderWidth: selected ? 2 : StyleSheet.hairlineWidth, borderColor: selected ? t.primary : t.border,
       transform: [{ scale: pressed ? 0.985 : 1 }],
@@ -305,33 +307,57 @@ export function Option({ title, desc, selected, onPress, icon, right }: {
 }
 
 /** câmp numeric: scrii direct sau folosești + / − ; limitele sunt largi, nu blochează */
-export function NumberField({ label, value, onChange, step = 1, min = 0, max = 99999, suffix, decimals = 0, hint }: {
+export function NumberField({ label, value, onChange, step = 1, min = 0, max = 99999, suffix, decimals = 0, hint, zeroAtEnd }: {
   label?: string; value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; suffix?: string; decimals?: number; hint?: string;
+  /** zero contează abia când ieși din câmp (la cămară, zero scoate produsul) */
+  zeroAtEnd?: boolean;
 }) {
   const t = useTheme();
   const [txt, setTxt] = useState(String(value));
-  useEffect(() => { setTxt(String(value)); }, [value]);
+  const typing = useRef(false);
+  const sent = useRef(value);
+  useEffect(() => { if (!typing.current) setTxt(String(value)); }, [value]);
   const clamp = (v: number) => Math.min(max, Math.max(min, Number(v.toFixed(decimals))));
+  const parse = (s: string) => parseFloat(s.replace(',', '.'));
+  // numărul pleacă pe măsură ce îl scrii: „Salvează” apăsat cu tastatura deschisă nu te mai scoate întâi din câmp
+  const type = (s: string) => {
+    typing.current = true;
+    setTxt(s);
+    const v = parse(s);
+    if (v === clamp(v) && (v !== 0 || !zeroAtEnd)) { sent.current = v; onChange(v); }
+  };
   const commit = (s: string) => {
-    const v = parseFloat(s.replace(',', '.'));
-    if (!Number.isNaN(v)) onChange(clamp(v)); else setTxt(String(value));
+    typing.current = false;
+    const v = parse(s);
+    const n = Number.isNaN(v) ? value : clamp(v);
+    if (Number.isNaN(v) || n === sent.current) { setTxt(String(value)); return; }
+    sent.current = n;
+    setTxt(String(n));
+    onChange(n);
+  };
+  const bump = (d: number) => {
+    typing.current = false;
+    const n = clamp(value + d);
+    sent.current = n;
+    setTxt(String(n));
+    onChange(n);
   };
   return (
     <View style={{ gap: 6 }}>
       {label ? <T v="small" style={{ fontWeight: '600' }}>{label}</T> : null}
       <Row>
-        <Pressable onPress={() => onChange(clamp(value - step))} style={({ pressed }) => [sx.stepBtn, { backgroundColor: t.chip, opacity: pressed ? 0.6 : 1 }]}>
+        <Pressable onPress={() => bump(-step)} accessibilityRole="button" accessibilityLabel={tr(label ? `${label}: mai puțin` : 'Mai puțin')} style={({ pressed }) => [sx.stepBtn, { backgroundColor: t.chip, opacity: pressed ? 0.6 : 1 }]}>
           <Ionicons name="remove" size={22} color={t.text} />
         </Pressable>
         <View style={[sx.numBox, { backgroundColor: t.card, borderColor: t.border }]}>
           <TextInput
-            value={txt} onChangeText={setTxt} onEndEditing={(e) => commit(e.nativeEvent.text)} onBlur={() => commit(txt)}
+            value={txt} onChangeText={type} onEndEditing={(e) => commit(e.nativeEvent.text)} onBlur={() => commit(txt)} accessibilityLabel={label ? tr(label) : undefined}
             keyboardType="decimal-pad" style={{ color: t.text, fontSize: 22, fontFamily: 'Bricolage-700', flex: 1, minWidth: 0, textAlign: 'center', padding: 0 }}
             selectTextOnFocus
           />
           {suffix ? <Text style={{ color: t.muted, fontSize: 15, fontWeight: '600' }}>{suffix}</Text> : null}
         </View>
-        <Pressable onPress={() => onChange(clamp(value + step))} style={({ pressed }) => [sx.stepBtn, { backgroundColor: t.chip, opacity: pressed ? 0.6 : 1 }]}>
+        <Pressable onPress={() => bump(step)} accessibilityRole="button" accessibilityLabel={tr(label ? `${label}: mai mult` : 'Mai mult')} style={({ pressed }) => [sx.stepBtn, { backgroundColor: t.chip, opacity: pressed ? 0.6 : 1 }]}>
           <Ionicons name="add" size={22} color={t.text} />
         </Pressable>
       </Row>
@@ -351,11 +377,12 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, i
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: t.card, borderColor: t.border, borderWidth: 1, borderRadius: 16, paddingHorizontal: 14 }}>
         {icon && <Ionicons name={icon} size={18} color={t.muted} style={{ marginRight: 8 }} />}
         <TextInput
+          accessibilityLabel={label ? tr(label) : undefined}
           value={value} onChangeText={onChangeText} placeholder={tr(placeholder)} placeholderTextColor={t.muted} keyboardType={keyboardType} autoFocus={autoFocus}
           style={{ flex: 1, paddingVertical: 13, fontSize: 16, color: t.text }}
         />
         {value.length > 0 && icon === 'search' && (
-          <Pressable hitSlop={8} onPress={() => onChangeText('')}><Ionicons name="close-circle" size={18} color={t.muted} /></Pressable>
+          <Pressable hitSlop={8} onPress={() => onChangeText('')} accessibilityRole="button" accessibilityLabel={tr('Șterge căutarea')}><Ionicons name="close-circle" size={18} color={t.muted} /></Pressable>
         )}
       </View>
     </View>
@@ -392,7 +419,7 @@ export function Section({ title, right, children, sub }: { title: string; right?
 export function Header({ title, sub, right, onBack }: { title: string; sub?: string; right?: React.ReactNode; onBack?: () => void }) {
   return (
     <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 2 }}>
-      {onBack ? <IconBtn icon="chevron-back" tone="card" onPress={onBack} /> : null}
+      {onBack ? <IconBtn icon="chevron-back" label="Înapoi" tone="card" onPress={onBack} /> : null}
       <View style={{ flex: 1, gap: 2 }}>
         {sub ? <T v="label">{sub}</T> : null}
         <T v="h1">{title}</T>

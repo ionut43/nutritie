@@ -59,10 +59,10 @@ export default function RecipeDetail() {
         <View style={{ zIndex: 1 }}>
           <Cloth style={{ paddingTop: Math.max(insets.top, 14) + 6, paddingBottom: 30 }}>
             <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16 }}>
-              <IconBtn icon="chevron-back" tone="card" onPress={() => router.back()} />
+              <IconBtn icon="chevron-back" label="Înapoi" tone="card" onPress={() => router.back()} />
               <Row>
-                {r.custom && <IconBtn icon="create" tone="card" onPress={() => router.push({ pathname: '/reteta-noua', params: { id: r.id } })} />}
-                <IconBtn icon={isLiked ? 'heart' : 'heart-outline'} tone="card" color={isLiked ? t.primary : undefined} onPress={() => toggleLike(r.id)} />
+                {r.custom && <IconBtn icon="create" label="Schimbă rețeta" tone="card" onPress={() => router.push({ pathname: '/reteta-noua', params: { id: r.id } })} />}
+                <IconBtn icon={isLiked ? 'heart' : 'heart-outline'} label={isLiked ? 'Nu mai e preferată' : 'Îmi place'} tone="card" color={isLiked ? t.primary : undefined} onPress={() => toggleLike(r.id)} />
               </Row>
             </Row>
             <View style={{ alignSelf: 'center' }}><Dish recipe={r} size={dish} /></View>

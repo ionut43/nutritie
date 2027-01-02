@@ -93,7 +93,7 @@ export function MealCard({ plan, meal, mainId, onSwap, showEaten, onToggleEaten,
           {eaten && onRate ? <RateButtons rating={rating} onRate={onRate} /> : null}
         </Row>
       </View>
-      {onSwap && <View style={{ justifyContent: 'center' }}><IconBtn icon="shuffle" size={36} onPress={onSwap} /></View>}
+      {onSwap && <View style={{ justifyContent: 'center' }}><IconBtn icon="shuffle" label="Schimbă masa" size={36} onPress={onSwap} /></View>}
     </Pressable>
   );
 }

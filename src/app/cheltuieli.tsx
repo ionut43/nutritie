@@ -32,7 +32,7 @@ export default function Spending() {
 
   return (
     <Screen edges={['bottom']}>
-      <Stack.Screen options={{ title: tr('Cheltuieli'), headerRight: () => <IconBtn icon="add" tone="primary" size={34} onPress={() => setAdding(true)} /> }} />
+      <Stack.Screen options={{ title: tr('Cheltuieli'), headerRight: () => <IconBtn icon="add" label="Adaugă o cheltuială" tone="primary" size={34} onPress={() => setAdding(true)} /> }} />
       <Card style={{ gap: 12 }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <View>

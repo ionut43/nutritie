@@ -121,7 +121,7 @@ export function PantryView() {
             <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 14, paddingBottom: 34 }}>
               <Row gap={12}><IngImage id={editing.ingId} size={52} /><T v="h2" style={{ flex: 1 }}>{ING[editing.ingId]?.name}</T></Row>
               <T v="small">{expiryText(daysLeft(editing, today))}</T>
-              <NumberField label="Cât mai ai" value={toShown(editing.ingId, editing.g)} step={ING[editing.ingId]?.gPerPiece ?? 50} min={0} max={50000} suffix={unitOf(editing.ingId)} onChange={(v) => setPantryQty(editing.id, fromShown(editing.ingId, v))} />
+              <NumberField zeroAtEnd label="Cât mai ai" value={toShown(editing.ingId, editing.g)} step={ING[editing.ingId]?.gPerPiece ?? 50} min={0} max={50000} suffix={unitOf(editing.ingId)} onChange={(v) => setPantryQty(editing.id, fromShown(editing.ingId, v))} />
               <Row>
                 <Btn title="S-a terminat" icon="trash" variant="secondary" onPress={() => { removePantry(editing.id); setOpen(null); }} style={{ flex: 1 }} />
                 <Btn title="Gata" onPress={() => setOpen(null)} style={{ flex: 1 }} />

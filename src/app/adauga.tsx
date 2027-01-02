@@ -84,7 +84,7 @@ export default function AddFood() {
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30, gap: 16 }} keyboardShouldPersistTaps="handled">
           <Row style={{ justifyContent: 'space-between' }}>
             <T v="h1">{isToday ? 'Ce ai mâncat?' : 'Ce ai mâncat ieri?'}</T>
-            <IconBtn icon="close" onPress={() => router.back()} />
+            <IconBtn icon="close" label="Închide" onPress={() => router.back()} />
           </Row>
 
           {/* arcul în mic: bucata transparentă e masa pe care o adaugi acum */}
@@ -236,7 +236,7 @@ function List({ title, items, onPick, onQuickAdd }: {
                   <T v="small">{amountLabel(x.item, x.amount)} · {Math.round(m.kcal)} kcal · {Math.round(m.p)} g prot.</T>
                 </View>
                 {onQuickAdd
-                  ? <IconBtn icon="add" size={34} tone="primary" onPress={() => onQuickAdd(x)} />
+                  ? <IconBtn icon="add" label={`Adaugă ${x.item.name}`} size={34} tone="primary" onPress={() => onQuickAdd(x)} />
                   : <Icon name="chevron-forward" color={t.muted} size={18} />}
               </Pressable>
             </View>
@@ -268,7 +268,7 @@ function AmountSheet({ value, onClose, onAdd, fav, onFav }: {
               <T v="h2" numberOfLines={2}>{item.name}</T>
               <T v="small">{portion ? (item.portionG ? `1 porție ≈ ${item.portionG} g` : 'porția din rețetă') : 'valori la 100 g'}</T>
             </View>
-            <IconBtn icon={fav ? 'star' : 'star-outline'} color={fav ? t.warn : t.muted} onPress={onFav} />
+            <IconBtn icon={fav ? 'star' : 'star-outline'} label={fav ? 'Scoate de la favorite' : 'Pune la favorite'} color={fav ? t.warn : t.muted} onPress={onFav} />
           </Row>
           <Row style={{ justifyContent: 'space-between' }}>
             {([['kcal', m.kcal, t.primary], ['proteine', m.p, t.protein], ['carbo', m.c, t.carbs], ['grăsimi', m.f, t.fat]] as const).map(([l, v, c]) => (

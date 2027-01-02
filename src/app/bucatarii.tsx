@@ -57,7 +57,7 @@ export default function WeekCuisines() {
           <T v="h1">Ce ai chef săptămâna asta?</T>
           <T v="small">De {start === todayISO() ? 'azi' : DAY_NAMES[weekdayMon(startDate)].toLowerCase()} până {DAY_NAMES[weekdayMon(addDays(startDate, 6))].toLowerCase()}. Alege una sau mai multe.</T>
         </View>
-        <IconBtn icon="close" onPress={() => router.back()} />
+        <IconBtn icon="close" label="Închide" onPress={() => router.back()} />
       </Row>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12, flexDirection: 'row', flexWrap: 'wrap' }}>
         {ORDER.map((c) => {

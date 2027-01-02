@@ -129,12 +129,12 @@ export default function Choose() {
     <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 6, gap: 10 }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <IconBtn icon="close" onPress={() => router.back()} />
+          <IconBtn icon="close" label="Închide" onPress={() => router.back()} />
           <View style={{ alignItems: 'center' }}>
             <T v="h3">{finished ? 'Săptămâna ta' : 'Ce-ți face poftă?'}</T>
             <T v="small">{wanted.length === 0 ? `Alege ${need} feluri, bugetul e ${fmtRon(budget)}` : `${wanted.length} din ${need} alese, săptămâna ar costa ${fmtRon(base)} din ${fmtRon(budget)}`}</T>
           </View>
-          <IconBtn icon="arrow-undo" onPress={undo} color={hist.length ? t.text : t.muted} />
+          <IconBtn icon="arrow-undo" label="Înapoi la felul dinainte" onPress={undo} color={hist.length ? t.text : t.muted} />
         </Row>
         <Progress value={wanted.length ? base : 0} max={budget} height={5} color={base > budget ? t.warn : t.accent} />
       </View>
