@@ -4,7 +4,7 @@ import { type SyncShadow, forgetPrivate, renameMemberId } from '../sync/docs';
 import { ING, setCustomIngredients } from '../data/ingredients';
 import { setLang, type Lang } from '../i18n/tr';
 import { currentId, RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
-import { clearNutritionCache , perServing } from '../logic/nutrition';
+import { clearNutritionCache, mergeRestrictions, recipeFits } from '../logic/nutrition';
 import { buildTaste, rejected, type Ratings } from '../logic/taste';
 import { addDays, daysBetween, fromISO, todayISO, toISO } from '../logic/dates';
 import { addToPantry, consumeRecipe, uid } from '../logic/pantry';
@@ -12,7 +12,7 @@ import {
   generatePlan, replaceSessionRecipe, replaceSingleMeal, SLOT_ORDER, setLabelSlots, withShopping, type PlanInput,
   trimPlanSlots,
   mealMacros, mealParts, sessionMeals, sidesLabel,
-  refitPlan, alternativesFor, dishFamily,
+  refitPlan, alternativesFor, dishFamily, presentMembers,
 } from '../logic/planner';
 import type {
   Cuisine,
@@ -292,12 +292,16 @@ export const useStore = create<State>()(
         return out;
       };
 
-      /** o masă debifată: dacă între timp cineva a plecat din casă, porțiile ei se socotesc din nou */
+      /** o masă debifată: dacă între timp cineva a plecat din casă sau a trecut o alergie, se potrivește din nou ca restul planului */
       const reopened = (planId: string, keys: string[]) => {
         const s = get();
         const ids = new Set(s.members.map((m) => m.id));
         const open = new Set(keys.map((k) => k.split('|').slice(-2).join('|')));
-        const stale = s.plans[planId]?.meals.some((m) => open.has(`${m.day}|${m.slot}`) && m.shares.some((x) => !x.memberId.startsWith('guest') && !ids.has(x.memberId)));
+        const plan = s.plans[planId];
+        if (!plan) return;
+        const rs = mergeRestrictions(presentMembers(s.members, plan.household));
+        const stale = plan.meals.some((m) => open.has(`${m.day}|${m.slot}`) && (m.shares.some((x) => !x.memberId.startsWith('guest') && !ids.has(x.memberId))
+          || mealParts(m).some((x) => RECIPE[x.recipeId] && !recipeFits(RECIPE[x.recipeId], rs))));
         if (stale) s.refitPlans();
       };
 

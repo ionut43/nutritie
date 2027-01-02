@@ -379,6 +379,38 @@ t('cronometru de 90 de secunde: scrie „1 min 30 s”, nu „2 min”', () => {
   assert.deepEqual(timersInStep('Rumenește 90 de secunde, apoi 2 minute.'), [{ label: '1 min 30 s', seconds: 90 }, { label: '2 min', seconds: 120 }]);
 });
 
+t('masă debifată după ce ai trecut o alergie nouă: nu se întoarce în plan cu alergenul', () => {
+  const { mergeRestrictions, recipeFits } = require('../src/logic/nutrition') as typeof import('../src/logic/nutrition');
+  const { mealParts } = require('../src/logic/planner') as typeof import('../src/logic/planner');
+  let tried = 0;
+  for (let seed = 1; seed < 12; seed++) {
+    fresh();
+    const p = S().generate(today, household(['me']), seed);
+    S().toggleEaten(p.id, 0, 'mic_dejun');
+    S().upsertMember({ ...S().members[0], allergies: ['gluten'] });
+    const rs = mergeRestrictions(S().members);
+    const now = () => mealParts(S().plans[p.id].meals.find((m) => m.day === 0 && m.slot === 'mic_dejun')!).map((x) => RECIPE[x.recipeId]);
+    if (now().every((r) => recipeFits(r, rs))) continue;
+    tried++;
+    S().toggleEaten(p.id, 0, 'mic_dejun', true);
+    assert.ok(now().every((r) => recipeFits(r, rs)), `${now().map((r) => r.name)} a rămas în plan`);
+  }
+  assert.ok(tried > 2);
+});
+
+t('alergie fără nicio rețetă potrivită: mesajul apare o dată și dispare când scoți alergia', () => {
+  fresh();
+  const p = S().generate(today, household(['me']), 1);
+  const msgs = () => S().plans[p.id].warnings.filter((w) => w.startsWith('Nu am găsit altă rețetă'));
+  const me = S().members[0];
+  S().upsertMember({ ...me, allergies: ['lapte', 'oua', 'gluten'] });
+  assert.equal(msgs().length, 1);
+  S().upsertMember({ ...me, allergies: ['lapte', 'oua', 'gluten', 'telina'] });
+  assert.equal(msgs().length, 1);
+  S().upsertMember({ ...me, allergies: [] });
+  assert.equal(msgs().length, 0, 'mesajul a rămas după ce alergia a fost scoasă');
+});
+
 (async () => {
   allowWrites();
   let bad = 0;

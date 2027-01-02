@@ -1417,9 +1417,9 @@ export function refitPlan(plan0: WeekPlan, input: PlanInput, fromDay: number): {
     if (m) p = replaceSessionRecipe(p, m.sessionId, m.recipeId, input);
   }
   // n-am găsit nicio rețetă potrivită (dietă foarte strictă): îți spun, nu ascund
-  if (noAlt.size) {
-    const w = `Nu am găsit altă rețetă potrivită pentru: ${[...noAlt].join(', ')}. Schimb-o de mână sau adaugă o rețetă a ta.`;
-    if (!p.warnings.includes(w)) p = { ...p, warnings: [...p.warnings, w] };
-  }
+  const none = 'Nu am găsit altă rețetă potrivită';
+  const w = noAlt.size ? `${none} pentru: ${[...noAlt].join(', ')}. Schimb-o de mână sau adaugă o rețetă a ta.` : '';
+  // mesajul vechi dispare: altfel rămânea și după ce ai scos alergia, sau apărea de două ori
+  if (w ? !p.warnings.includes(w) : p.warnings.some((x) => x.startsWith(none))) p = { ...p, warnings: [...p.warnings.filter((x) => !x.startsWith(none)), ...(w ? [w] : [])] };
   return { plan: p, changed };
 }
