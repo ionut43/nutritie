@@ -111,8 +111,8 @@ interface State {
   setSyncBase: (b: Record<string, string>) => void;
   setSyncShadow: (s: SyncShadow) => void;
   setSyncStatus: (s: SyncStatus) => void;
-  /** aplică ce a venit de pe celelalte telefoane (fără să pornească refacerea planului) */
-  applyRemote: (patch: Partial<Pick<State, 'members' | 'plans' | 'pantry' | 'settings' | 'customRecipes' | 'customIngredients'>>) => void;
+  /** aplică ce a venit de pe celelalte telefoane (fără să pornească refacerea planului); la planurile combinate (`merged`) se reface lista */
+  applyRemote: (patch: Partial<Pick<State, 'members' | 'plans' | 'pantry' | 'settings' | 'customRecipes' | 'customIngredients'>>, merged?: string[]) => void;
   /** un membru primește alt id peste tot (profilul tău la intrarea în familie; un membru adăugat de mână care
    *  e de fapt cineva din familie cu telefonul lui); dacă există deja cineva cu id-ul nou, rămâne acela */
   renameMember: (from: string, to: string) => void;
@@ -382,7 +382,15 @@ export const useStore = create<State>()(
         setSyncBase: (syncBase) => set(Object.keys(syncBase).length ? { syncBase } : { syncBase, syncShadow: {} }),
         setSyncShadow: (syncShadow) => set({ syncShadow }),
         setSyncStatus: (syncStatus) => set({ syncStatus }),
-        applyRemote: (patch) => {
+        applyRemote: (patch0, merged = []) => {
+          const patch: Partial<State> = { ...patch0 };
+          if (patch.plans) {
+            const s = get(), now = patch.plans;
+            Object.assign(patch, detachPlans(Object.values(s.plans).filter((p) => now[p.id]?.createdAt !== p.createdAt), s));
+            // doar planurile combinate aici: pe celelalte le-a socotit deja telefonul care le-a trimis (prețurile diferă de la unul la altul)
+            const mix = Object.fromEntries(merged.filter((id) => now[id]).map((id) => [id, now[id]]));
+            if (merged.length) patch.plans = { ...now, ...refreshPlans(mix, patch.pantry ?? s.pantry, s.prices) };
+          }
           set(patch);
           if (patch.customRecipes || patch.customIngredients) { const s = get(); syncRegistry(s.customRecipes, s.customIngredients); }
         },
@@ -391,7 +399,24 @@ export const useStore = create<State>()(
           if (!from || from === to || !s.members.some((m) => m.id === from)) return;
           const exists = s.members.some((m) => m.id === to);
           const slice = { members: exists ? s.members.filter((m) => m.id !== from) : s.members, plans: s.plans, foodLog: s.foodLog, weightLog: s.weightLog, mealRatings: s.mealRatings, activeMemberId: s.activeMemberId };
-          set(renameMemberId(slice, from, to));
+          const next = renameMemberId(slice, from, to);
+          // amândoi erau deja în plan: rămâne unul singur, cu o singură porție
+          const today = todayISO();
+          let twice = false;
+          next.plans = Object.fromEntries(Object.entries(next.plans).map(([k, p]) => {
+            const ids = p.household.memberIds;
+            if (new Set(ids).size === ids.length) return [k, p];
+            twice = true;
+            const day = daysBetween(p.startISO, today);
+            const one = <X extends { memberId: string }>(sh: X[], m: { day: number; slot: Slot }) => (
+              m.day >= day && !p.eaten.some((e) => e.endsWith(`|${m.day}|${m.slot}`))
+                ? sh.filter((x) => x.memberId !== to) // porția se socotește din nou mai jos, la refacere
+                : sh.filter((x, i) => sh.findIndex((y) => y.memberId === x.memberId) === i));
+            return [k, { ...p, household: { ...p.household, memberIds: [...new Set(ids)] },
+              meals: p.meals.map((m) => ({ ...m, shares: one(m.shares, m), sides: m.sides?.map((x) => ({ ...x, shares: one(x.shares, m) })) })) }];
+          }));
+          set(next);
+          if (twice) get().refitPlans();
         },
         markBackup: () => set({ lastBackupISO: new Date().toISOString() }),
         importData: (data) => {

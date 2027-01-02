@@ -14,7 +14,7 @@ const mem: Record<string, string> = {};
 
 // ── serverul de jucărie ───────────────────────────────────────────────────
 type Row = { household_id: string; kind: string; key: string; data: unknown; deleted: boolean; updated_at: string };
-const server = { rows: new Map<string, Row>(), fail: false, upserts: 0, clock: Date.parse('2030-01-01T00:00:00Z') };
+const server = { rows: new Map<string, Row>(), fail: false, failDocs: false, upserts: 0, clock: Date.parse('2030-01-01T00:00:00Z') };
 const put = (kind: string, key: string, data: unknown, deleted = false) => {
   server.clock += 1000;
   server.rows.set(`${kind}:${key}`, { household_id: 'fam', kind, key, data: data === null ? null : JSON.parse(JSON.stringify(data)), deleted, updated_at: new Date(server.clock).toISOString() });
@@ -23,7 +23,7 @@ const query = (table: string) => {
   const filters: ((r: Row) => boolean)[] = [];
   const res = async () => {
     await new Promise((r) => setTimeout(r, 5));
-    if (server.fail) return { data: null, error: new Error('Failed to fetch') };
+    if (server.fail || (server.failDocs && table === 'household_docs')) return { data: null, error: new Error('Failed to fetch') };
     if (table === 'households') return { data: { id: 'fam', name: 'Familia', invite_code: 'ABC234' }, error: null };
     if (table === 'household_members') return { data: [], error: null };
     return { data: JSON.parse(JSON.stringify([...server.rows.values()].filter((r) => filters.every((f) => f(r))))), error: null };
@@ -202,6 +202,131 @@ t('lacătul pe micul dejun nu trece peste o alergie', () => {
   S().upsertMember({ ...me, allergies: ['oua'] });
   const p = generatePlan({ ...S().planInput(today, household([me.id]), 3), locked: [{ day: 1, slot: 'mic_dejun', recipeId: r.id }] });
   assert.notEqual(p.meals.find((m) => m.day === 1 && m.slot === 'mic_dejun')!.recipeId, r.id);
+});
+
+// ── familia pe mai multe telefoane ────────────────────────────────────────
+type PlanRow = { data: WeekPlan };
+const onServer = (id: string) => (server.rows.get(`plan:${id}`) as unknown as PlanRow).data;
+
+t('familie: bifele celuilalt telefon nu se pierd când trimiți fără să fi primit', async () => {
+  const p = await synced();
+  const it = p.shopping.find((x) => x.packages > 0)!;
+  put('plan', p.id, { ...p, eaten: ['u_celalalt|0|pranz'], shopping: p.shopping.map((x) => (x.ingId === it.ingId ? { ...x, checked: true } : x)), shopAt: { [it.ingId]: Date.now() } });
+  S().toggleEaten(p.id, 0, 'cina'); // aici încă nu am aflat ce a bifat celălalt
+  await fam.push();
+  assert.ok(onServer(p.id).eaten.includes('u_celalalt|0|pranz'), 'masa bifată de celălalt s-a pierdut');
+  assert.ok(onServer(p.id).eaten.includes(`${SELF}|0|cina`));
+  assert.ok(onServer(p.id).shopping.find((x) => x.ingId === it.ingId)!.checked, 'produsul pus în coș de celălalt s-a pierdut');
+});
+
+t('familie: masa debifată nu revine singură', async () => {
+  const p = await synced();
+  S().toggleEaten(p.id, 0, 'pranz'); await fam.push();
+  S().toggleEaten(p.id, 0, 'pranz', true);
+  await fam.pull(true);
+  assert.ok(!S().plans[p.id].eaten.includes(`${SELF}|0|pranz`), 'debifată aici, dar a revenit de pe server');
+  await fam.push();
+  assert.ok(!onServer(p.id).eaten.includes(`${SELF}|0|pranz`));
+});
+
+t('familie: ce ai șters fără internet rămâne șters', async () => {
+  const p = await synced();
+  S().deletePlan(p.id);
+  await fam.pull(true); // aplicația pornește: întâi primește, apoi trimite
+  assert.ok(!S().plans[p.id], 'planul șters a revenit');
+  await fam.push();
+  assert.equal(server.rows.get(`plan:${p.id}`)!.deleted, true);
+});
+
+t('familie: la intrare câștigă cămara și setările familiei, chiar dacă sincronizarea pornește imediat', async () => {
+  fresh();
+  S().addPantry('orez', 777); S().updateSettings({ budgetRon: 111 });
+  const mine = S().generate(toISO(addDays(fromISO(today), 2)), household(['me']), 5);
+  S().toggleEaten(mine.id, 0, 'pranz');
+  const theirs = { ...clone(mine), id: today, startISO: today, household: household(['u_ana']), eaten: [] };
+  put('pantry', 'all', [{ id: 'x1', ingId: 'cartofi', g: 1000, addedISO: today, expiresISO: today }]);
+  put('settings', 'casa', { budgetRon: 650 });
+  put('plan', today, theirs);
+  // ca în aplicație: cum apare familia, pornește sincronizarea
+  let started = false;
+  const off = useStore.subscribe((s) => { if (s.family && !started) { started = true; void fam.startSync(); } });
+  await fam.joinFamily('ABC234'); await wait(80); off();
+  assert.equal((server.rows.get('settings:casa')!.data as { budgetRon: number }).budgetRon, 650, 'bugetul familiei a fost înlocuit');
+  assert.deepEqual((server.rows.get('pantry:all')!.data as { ingId: string }[]).map((x) => x.ingId), ['cartofi'], 'cămara familiei a fost înlocuită');
+  assert.equal(S().settings.budgetRon, 650);
+  assert.deepEqual(Object.keys(S().plans), [today], 'au rămas două planuri pentru aceleași zile');
+  assert.ok(S().foodLog.every((f) => !f.mealKey), 'jurnalul arată spre planul înlocuit');
+});
+
+t('familie: intrarea întreruptă de net nu te lasă pe jumătate înăuntru', async () => {
+  fresh();
+  put('settings', 'casa', { budgetRon: 650 });
+  server.failDocs = true;
+  await assert.rejects(fam.joinFamily('ABC234'));
+  server.failDocs = false;
+  assert.equal(S().family, undefined, 'ești în familie, dar fără datele ei (următoarea trimitere le-ar înlocui)');
+});
+
+t('familie: după o cădere a netului încearcă din nou singură', async () => {
+  const p = await synced();
+  await fam.startSync();
+  fam.RETRY.ms = 60;
+  server.fail = true;
+  S().toggleEaten(p.id, 0, 'pranz');
+  fam.schedulePush(1); await wait(40);
+  assert.equal(S().syncStatus.state, 'offline');
+  server.fail = false; await wait(200);
+  assert.ok(onServer(p.id).eaten.includes(`${SELF}|0|pranz`), 'nu a mai încercat');
+  fam.RETRY.ms = 30_000;
+});
+
+t('familie: dacă ieși cât vine ceva de pe server, nu se mai aplică', async () => {
+  const p = await synced();
+  put('plan', p.id, { ...p, eaten: ['u_celalalt|0|pranz'] });
+  const going = fam.pull(true);
+  S().setFamily(undefined);
+  await going.catch(() => {});
+  assert.deepEqual(S().plans[p.id].eaten, []);
+  assert.deepEqual(S().syncBase, {});
+});
+
+t('familie: planul refăcut de altcineva nu lasă jurnalul agățat de cel vechi', async () => {
+  const p = await synced();
+  S().toggleEaten(p.id, 0, 'mic_dejun'); await fam.push();
+  put('plan', p.id, { ...p, createdAt: new Date(Date.now() + 5000).toISOString(), eaten: [] });
+  await fam.pull(true);
+  assert.equal(S().foodLog[0].mealKey, undefined); assert.equal(S().foodLog[0].slot, 'mic_dejun');
+});
+
+t('familie: cel adăugat de mână care intră cu telefonul lui are o singură porție', async () => {
+  const alex: Member = { ...newMember(false, 'Alexia'), id: 'm_alexia' };
+  fresh(SELF, [alex]);
+  const p = S().generate(today, household([SELF, 'm_alexia']), 4);
+  S().setFamily(FAM); await fam.push();
+  // telefonul ei s-a adăugat în plan, lângă cea scrisă de mână
+  const both = (sh: { memberId: string; factor: number }[]) => [...sh, { memberId: 'u_alexia', factor: 1 }];
+  put('member', 'u_alexia', docs.publicMember({ ...alex, id: 'u_alexia' }));
+  put('plan', p.id, { ...p, household: household([SELF, 'm_alexia', 'u_alexia']), meals: p.meals.map((m) => ({ ...m, shares: both(m.shares), sides: m.sides?.map((x) => ({ ...x, shares: both(x.shares) })) })), sessions: p.sessions.map((x) => ({ ...x, portions: x.portions + 1 })) });
+  await fam.pull(true);
+  const q = S().plans[p.id];
+  assert.deepEqual(q.household.memberIds, [SELF, 'u_alexia']);
+  for (const m of q.meals) assert.deepEqual(m.shares.map((x) => x.memberId).sort(), [SELF, 'u_alexia'].sort(), 'porție numărată de două ori');
+  // se gătește exact cât mănâncă cei doi (farfuriile din oala aia), nu și pentru al treilea
+  for (const s of q.sessions.filter((x) => !x.done)) {
+    const eat = q.meals.flatMap((m) => [m, ...(m.sides ?? [])]).filter((m) => m.sessionId === s.id).flatMap((m) => m.shares).reduce((a, x) => a + x.factor, 0);
+    assert.ok(Math.abs((s.eat ?? s.portions) - eat) <= 0.05, `gătirea ${s.id}: ${s.eat} porții pentru ${eat}`);
+  }
+});
+
+t('familie: poza unei rețete rămâne pe telefonul unde a fost făcută și nu strică rețeta pe celelalte', async () => {
+  await synced();
+  const r = { id: 'u_r1', name: 'Tocăniță', meal: ['principal'], servings: 2, prep: 30, keepsDays: 2, equipment: [], ing: [['cartofi', 400]], steps: ['Fierbe.'], custom: true, photo: 'file:///telefonul-meu/poza.jpg' } as unknown as import('../src/logic/types').Recipe;
+  S().saveRecipe(r); await fam.push();
+  assert.equal((server.rows.get('recipe:u_r1')!.data as { photo?: string }).photo, undefined, 'adresa pozei de pe telefon a plecat la ceilalți');
+  put('recipe', 'u_r1', { ...r, name: 'Tocăniță bună', photo: 'file:///alt-telefon/x.jpg' });
+  await fam.pull(true);
+  const here = S().customRecipes.find((x) => x.id === 'u_r1')!;
+  assert.equal(here.name, 'Tocăniță bună'); assert.equal(here.photo, 'file:///telefonul-meu/poza.jpg');
 });
 
 (async () => {

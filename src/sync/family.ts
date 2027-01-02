@@ -1,5 +1,5 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { addDays, fromISO, todayISO, toISO } from '../logic/dates';
+import { addDays, daysBetween, fromISO, todayISO, toISO } from '../logic/dates';
 import type { WeekPlan } from '../logic/types';
 import { useStore, type FamilyInfo } from '../store/useStore';
 import { supabase } from './client';
@@ -18,6 +18,10 @@ const slice = (): SyncSlice => {
 const selfId = () => useStore.getState().members.find((m) => m.isMain)?.id ?? 'me';
 const status = (state: 'syncing' | 'ok' | 'offline' | 'error', msg?: string) =>
   useStore.getState().setSyncStatus({ state, msg, atISO: state === 'ok' ? new Date().toISOString() : useStore.getState().syncStatus.atISO });
+
+/** e doar lipsă de net? (atunci nu e o eroare de arătat cu roșu) */
+const noNet = (e: unknown) => /fetch|network|timeout/i.test(String((e as { message?: string })?.message ?? e));
+const fail = (e: unknown) => status(noNet(e) ? 'offline' : 'error', friendly(e));
 
 /** mesaj pe înțeles pentru erorile de rețea și de server */
 export function friendly(e: unknown): string {
@@ -55,34 +59,61 @@ async function loadInfo(householdId: string, userId: string): Promise<FamilyInfo
 // ── trimitere și primire ──────────────────────────────────────────────────
 
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
-let pulling = false;
 let lastPullISO: string | undefined;
+
+/** trimiterile și primirile merg pe rând: două deodată s-ar călca una pe alta */
+let queue: Promise<unknown> = Promise.resolve();
+function inTurn<X>(f: () => Promise<X>): Promise<X> {
+  const p = queue.then(f, f);
+  queue = p.catch(() => {});
+  return p;
+}
+/** o cerere rămasă agățată (ai ieșit din raza rețelei) nu are voie să țină coada pe loc */
+function net<X>(p: PromiseLike<X>): Promise<X> {
+  let h: ReturnType<typeof setTimeout>;
+  return Promise.race([Promise.resolve(p), new Promise<never>((_, no) => { h = setTimeout(() => no(new Error('timeout')), 30_000); })]).finally(() => clearTimeout(h));
+}
+/** mai ești în familia pentru care am pornit? (poți ieși cât așteptam serverul) */
+const still = (id: string) => useStore.getState().family?.id === id;
+
+/** după o cădere a netului încerc singur din nou, tot mai rar, până la 5 minute */
+export const RETRY = { ms: 30_000 };
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let tries = 0;
+function retryLater() {
+  clearTimeout(retryTimer);
+  if (!useStore.getState().family) return;
+  retryTimer = setTimeout(() => { syncNow().catch(() => {}); }, Math.min(300_000, RETRY.ms * 2 ** Math.min(tries++, 4)));
+}
+function synced() { tries = 0; clearTimeout(retryTimer); }
 
 /** ce s-a schimbat pe telefon de la ultima sincronizare */
 function pendingIds(): Set<string> {
   const base = useStore.getState().syncBase;
   const out = new Set<string>();
-  for (const [id, d] of docsFromState(slice())) if (base[id] !== hash(d.json)) out.add(id);
-  for (const id of Object.keys(base)) if (!docsFromState(slice()).has(id)) out.add(id);
+  const now = docsFromState(slice());
+  for (const [id, d] of now) if (base[id] !== hash(d.json)) out.add(id);
+  for (const id of Object.keys(base)) if (!now.has(id)) out.add(id);
   return out;
 }
 
-export async function push(): Promise<void> {
+export const push = (): Promise<void> => inTurn(doPush);
+
+async function doPush(): Promise<void> {
   const fam = useStore.getState().family;
   if (!fam) return;
   const base = { ...useStore.getState().syncBase };
   let now = docsFromState(slice());
-  // cămara și setările sunt câte un singur document: înainte să le trimit, combin ce a pus între timp altcineva
-  const shared = [['pantry', 'all'], ['settings', 'casa']].filter(([kind, key]) => {
-    const d = now.get(`${kind}:${key}`);
-    return d && base[`${kind}:${key}`] !== hash(d.json);
-  });
-  if (shared.length) {
-    const { data, error } = await supabase.from('household_docs').select('kind,key,data,deleted')
-      .eq('household_id', fam.id).in('kind', shared.map(([kind]) => kind));
+  // planul, cămara și setările le schimbă toți: înainte să le trimit, combin ce a pus între timp altcineva
+  const shared = new Map([...now].filter(([id, d]) => ['plan', 'pantry', 'settings'].includes(d.kind) && base[id] !== hash(d.json)));
+  if (shared.size) {
+    const list = [...shared.values()];
+    const { data, error } = await net(supabase.from('household_docs').select('kind,key,data,deleted')
+      .eq('household_id', fam.id).in('kind', [...new Set(list.map((d) => d.kind))]).in('key', list.map((d) => d.key)));
     if (error) throw error;
-    const merged = applyDocs(slice(), (data ?? []) as Doc[], selfId(), new Set(shared.map((x) => x.join(':'))), useStore.getState().syncShadow);
-    if (Object.keys(merged.patch).length) useStore.getState().applyRemote(merged.patch);
+    if (!still(fam.id)) return;
+    const merged = applyDocs(slice(), (data ?? []) as Doc[], selfId(), new Set(shared.keys()), useStore.getState().syncShadow);
+    if (Object.keys(merged.patch).length) useStore.getState().applyRemote(merged.patch, merged.merged);
     useStore.getState().setSyncShadow(merged.shadow);
     now = docsFromState(slice());
   }
@@ -94,7 +125,6 @@ export async function push(): Promise<void> {
     rows.push({ household_id: fam.id, kind: d.kind, key: d.key, data: JSON.parse(d.json), deleted: false });
     next[id] = h;
   }
-  // planurile foarte vechi nu le șterg de pe server când dispar de pe un telefon (ceilalți le pot păstra)
   for (const id of Object.keys(base)) {
     if (now.has(id)) continue;
     const [kind, ...k] = id.split(':');
@@ -104,8 +134,9 @@ export async function push(): Promise<void> {
   if (!rows.length) return;
   status('syncing');
   for (let i = 0; i < rows.length; i += 20) {
-    const { error } = await supabase.from('household_docs').upsert(rows.slice(i, i + 20), { onConflict: 'household_id,kind,key' });
+    const { error } = await net(supabase.from('household_docs').upsert(rows.slice(i, i + 20), { onConflict: 'household_id,kind,key' }));
     if (error) throw error;
+    if (!still(fam.id)) return;
   }
   // ce s-a schimbat cât trimiteam rămâne de trimis data viitoare (amprenta e cea trimisă, nu cea de acum)
   const after = { ...useStore.getState().syncBase };
@@ -121,35 +152,35 @@ export async function push(): Promise<void> {
     if (r.kind === 'settings') sent.settings = r.data as SyncShadow['settings'];
   }
   useStore.getState().setSyncShadow({ ...useStore.getState().syncShadow, ...sent });
+  synced();
   status('ok');
 }
 
-export async function pull(full = false): Promise<void> {
+export const pull = (full = false): Promise<void> => inTurn(() => doPull(full));
+
+async function doPull(full: boolean): Promise<void> {
   const fam = useStore.getState().family;
-  if (!fam || pulling) return;
-  pulling = true;
-  try {
-    status('syncing');
-    let q = supabase.from('household_docs').select('kind,key,data,deleted,updated_at').eq('household_id', fam.id);
-    // după prima dată: doar ce s-a schimbat (cu o marjă, pentru ceasuri și întârzieri)
-    if (!full && lastPullISO) q = q.gt('updated_at', new Date(Date.parse(lastPullISO) - 10_000).toISOString());
-    const { data, error } = await q;
-    if (error) throw error;
-    const docs = (data ?? []) as Doc[];
-    const startedISO = docs.reduce((a, d) => (d.updated_at && d.updated_at > a ? d.updated_at : a), lastPullISO ?? '');
-    if (docs.length) applyIncoming(docs);
-    lastPullISO = startedISO || lastPullISO;
-    status('ok');
-  } finally {
-    pulling = false;
-  }
+  if (!fam) return;
+  status('syncing');
+  let q = supabase.from('household_docs').select('kind,key,data,deleted,updated_at').eq('household_id', fam.id);
+  // după prima dată: doar ce s-a schimbat (cu o marjă, pentru ceasuri și întârzieri)
+  if (!full && lastPullISO) q = q.gt('updated_at', new Date(Date.parse(lastPullISO) - 10_000).toISOString());
+  const { data, error } = await net(q);
+  if (error) throw error;
+  if (!still(fam.id)) return;
+  const docs = (data ?? []) as Doc[];
+  const startedISO = docs.reduce((a, d) => (d.updated_at && d.updated_at > a ? d.updated_at : a), lastPullISO ?? '');
+  if (docs.length) applyIncoming(docs);
+  lastPullISO = startedISO || lastPullISO;
+  synced();
+  status('ok');
 }
 
 function applyIncoming(docs: Doc[]) {
   const pending = pendingIds();
   const st = useStore.getState();
-  const { patch, added, removed, shadow } = applyDocs(slice(), docs, selfId(), pending, st.syncShadow);
-  if (Object.keys(patch).length) st.applyRemote(patch);
+  const { patch, added, removed, shadow, merged } = applyDocs(slice(), docs, selfId(), pending, st.syncShadow);
+  if (Object.keys(patch).length) st.applyRemote(patch, merged);
   st.setSyncShadow(shadow);
   // ce a venit devine „sincronizat”; ce aveai netrimis rămâne de trimis
   const after = docsFromState(slice());
@@ -180,7 +211,7 @@ export function schedulePush(delay = 1200) {
   if (!useStore.getState().family) return;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
-    push().catch((e) => status(/fetch|network/i.test(String(e?.message ?? e)) ? 'offline' : 'error', friendly(e)));
+    push().catch((e) => { fail(e); retryLater(); });
   }, delay);
 }
 
@@ -188,11 +219,12 @@ export async function refreshInfo() {
   const fam = useStore.getState().family;
   if (!fam) return;
   try {
-    const info = await loadInfo(fam.id, fam.userId);
-    useStore.getState().setFamily(info);
+    const info = await net(loadInfo(fam.id, fam.userId));
+    if (still(fam.id)) useStore.getState().setFamily(info);
   } catch (e) {
-    // te-a scos cineva sau familia nu mai există: datele rămân pe telefon
-    if (/0 rows|JSON object requested|nu mai există/i.test(String((e as Error)?.message))) { stopSync(); useStore.getState().setFamily(undefined); }
+    // te-a scos cineva sau familia nu mai există (PGRST116 = niciun rând): datele rămân pe telefon
+    const gone = (e as { code?: string })?.code === 'PGRST116' || /0 rows|JSON object|nu mai există/i.test(String((e as Error)?.message));
+    if (gone && still(fam.id)) { stopSync(); useStore.getState().setFamily(undefined); }
   }
 }
 
@@ -212,7 +244,7 @@ export async function startSync() {
   channel = supabase.channel(`fam:${fam.id}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'household_docs', filter: `household_id=eq.${fam.id}` }, () => {
       clearTimeout(pullTimer);
-      pullTimer = setTimeout(() => { pull().catch((e) => status('offline', friendly(e))); }, 400);
+      pullTimer = setTimeout(() => { pull().catch((e) => { fail(e); retryLater(); }); }, 400);
     })
     .subscribe();
   try {
@@ -221,7 +253,9 @@ export async function startSync() {
     await push();
     void refreshInfo();
   } catch (e) {
-    status(/fetch|network/i.test(String((e as Error)?.message)) ? 'offline' : 'error', friendly(e));
+    if (!still(fam.id)) return;
+    fail(e);
+    retryLater();
   }
 }
 
@@ -230,6 +264,8 @@ export function stopSync() {
   if (channel) void supabase.removeChannel(channel);
   channel = undefined;
   clearTimeout(pushTimer);
+  clearTimeout(pullTimer);
+  clearTimeout(retryTimer);
   lastPullISO = undefined;
 }
 
@@ -240,7 +276,8 @@ export async function syncNow() {
     await push();
     await refreshInfo();
   } catch (e) {
-    status(/fetch|network/i.test(String((e as Error)?.message)) ? 'offline' : 'error', friendly(e));
+    fail(e);
+    retryLater();
     throw e;
   }
 }
@@ -287,19 +324,22 @@ export async function joinFamily(code: string): Promise<FamilyInfo> {
   const userId = await ensureUser();
   const { data, error } = await supabase.rpc('join_household', { p_code: code.trim().toUpperCase(), p_member_name: myName() });
   if (error) throw error;
-  adoptAccountId(userId);
-  const info = await loadInfo((data as { id: string }).id, userId);
-  useStore.getState().setFamily(info);
-  // ce are familia câștigă (plan, cămară, setări); membrii și rețetele tale se adaugă la ale lor
-  useStore.getState().setSyncBase({});
-  lastPullISO = undefined;
-  const { data: rows, error: e2 } = await supabase.from('household_docs').select('kind,key,data,deleted,updated_at').eq('household_id', info.id);
+  // întâi iau tot de pe server și abia apoi schimb ceva aici: dacă pică netul, rămâi cum erai și intri din nou
+  const info = await net(loadInfo((data as { id: string }).id, userId));
+  const { data: rows, error: e2 } = await net(supabase.from('household_docs').select('kind,key,data,deleted,updated_at').eq('household_id', info.id));
   if (e2) throw e2;
+  stopSync();
+  adoptAccountId(userId);
+  // ce are familia câștigă (plan, cămară, setări); membrii și rețetele tale se adaugă la ale lor
   const remote = (rows ?? []) as Doc[];
   const { patch, added, shadow } = applyDocs(slice(), remote, selfId(), new Set());
-  useStore.getState().setSyncShadow(shadow);
-  // planurile tale pentru săptămâni pe care familia nu le are rămân (și pleacă la ei)
-  if (patch.plans) patch.plans = { ...useStore.getState().plans, ...patch.plans };
+  // planurile tale pentru săptămâni pe care familia nu le are rămân (și pleacă la ei); cele care se suprapun cu ale lor, nu
+  if (patch.plans) {
+    const theirs = new Set(remote.filter((d) => d.kind === 'plan' && !d.deleted && d.data).map((d) => d.key));
+    const all = Object.values(patch.plans);
+    patch.plans = Object.fromEntries(all.filter((p) => theirs.has(p.id)
+      || !all.some((f) => theirs.has(f.id) && Math.abs(daysBetween(f.startISO, p.startISO)) < 7)).map((p) => [p.id, p]));
+  }
   useStore.getState().applyRemote(patch);
   mergeSameNames(added);
   const after = docsFromState(slice());
@@ -309,7 +349,10 @@ export async function joinFamily(code: string): Promise<FamilyInfo> {
     const cur = after.get(id);
     if (cur && !d.deleted) base[id] = hash(cur.json);
   }
+  // familia la urmă: din clipa asta pornește sincronizarea, care are nevoie de tot ce e mai sus
   useStore.getState().setSyncBase(base);
+  useStore.getState().setSyncShadow(shadow);
+  useStore.getState().setFamily(info);
   // tu mănânci de acum din planurile familiei (de azi încolo)
   const me = selfId();
   const today = todayISO();
