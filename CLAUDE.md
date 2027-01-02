@@ -22,10 +22,11 @@ Expo SDK 58, React Native 0.88, expo-router, TypeScript, zustand (persist `nutri
 - Push pe `main` construiește APK-ul și site-ul. Doar documente: pune `[skip ci]` în mesajul commitului.
 
 ## Starea de acum (2 ianuarie 2027)
-`main` are PR #1–#5 unite; release `build-36` e publicat. Totul recent e verificat doar în browser și teste, nu pe telefon (neverificat).
+`main` are PR #1–#5 unite; release `build-36` e publicat (codul neschimbat de atunci). Totul recent e verificat doar în browser și teste, nu pe telefon (neverificat).
 
 ## Ce urmează
 - Încercat pe telefon (lista e în JURNAL.md, „Probleme rămase”).
+- De întrebat: prioritatea; dacă versiunea cu poze merge pe telefon; dacă la design mai vrea întâi variante.
 - Fără răspuns încă: timpul de gătit („În ce zile ai mai mult timp?”).
 - Înainte de Google Play: vezi DECIZII.md, „Lansare”.
 

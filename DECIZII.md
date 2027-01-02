@@ -79,3 +79,8 @@ Planșa: https://claude.ai/artifact/BVBwuCse6mhweLBpqHjVa3 (privată).
 
 ## Idei fără decizie
 - Timpul de gătit: omul nu știe mereu cât gătește pe săptămână; aplicația să presupună că în unele zile mănâncă ce a gătit înainte și că în anumite zile are mai mult timp. Propunerea „În ce zile ai mai mult timp?” nu are răspuns.
+
+## 2 ianuarie 2027: sesiuni noi fără pierderi
+- Informația se ține în `CLAUDE.md` (maximum o pagină), `DECIZII.md` și `JURNAL.md`, în folderul principal. Motiv: sesiuni noi fără să se piardă informații și fără consum mare.
+- La „gata pe azi”: se completează cele trei fișiere, apoi commit și push. În `DECIZII.md` și `JURNAL.md` doar se adaugă. Fișierele se păstrează chiar dacă se șterge istoricul git.
+- Ce nu se știe sigur se marchează „neverificat”; fără parole, chei sau date personale.

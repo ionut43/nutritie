@@ -42,3 +42,8 @@ De încercat pe telefon (neverificat):
 - iPhone: poza rețetei rămâne; prețul scris de mână se salvează.
 - Două telefoane: bifat lista cu unul fără net; cămara.
 - OCR nativ pe Android; IPA pe iPhone (netestat).
+
+## 2 ianuarie 2027, închiderea zilei
+- Documentele pentru sesiuni noi sunt pe `main` (commit `1227902`, `[skip ci]`, fără construire nouă). Codul aplicației nu s-a schimbat după PR #5.
+- Rămas de lămurit: regula de design față de „execută singur”; dacă versiunea cu pozele e instalată pe telefon și ce merge pe ea; timpul de gătit; dacă testul de o săptămână cu familia a început; ce se face primul data viitoare.
+- `PREDARE.md` (în repo public) conține câteva detalii despre utilizator; scoaterea lor a fost propusă, fără răspuns.
