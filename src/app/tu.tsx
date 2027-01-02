@@ -13,7 +13,7 @@ import { fmtRon, nf } from '../logic/format';
 import { daysLeft } from '../logic/pantry';
 import { mealLabel, mealMacros, sessionMeals, sidesLabel, SLOT_ORDER } from '../logic/planner';
 import { Toast } from '../ui/Toast';
-import type { FoodLogEntry, Member, PlannedMeal, Slot, WeekPlan } from '../logic/types';
+import { foodSpent, type FoodLogEntry, type Member, type PlannedMeal, type Slot, type WeekPlan } from '../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../store/useStore';
 import { Btn, DISPLAY, DISPLAY_X, Divider, FoodImage, Icon, Row, T, useTheme } from '../ui/kit';
 import { MealSheet } from '../ui/MealSheet';
@@ -105,7 +105,7 @@ function You() {
   const cookToday = plan ? plan.sessions.filter((s) => s.day === day && !s.done && !s.nocook && sessionMeals(plan, s.id).length > 1) : [];
   const expiring = pantry.filter((p) => daysLeft(p, today) <= 2 && !ING[p.ingId]?.staple);
   const monday = toISO(addDays(fromISO(today), -weekdayMon(now)));
-  const spentWeek = spend.filter((x) => x.dateISO >= monday).reduce((a, x) => a + x.amount, 0);
+  const spentWeek = spend.filter((x) => x.dateISO >= monday).reduce((a, x) => a + foodSpent(x), 0);
 
   const check = (r: Extract<DayRow, { kind: 'plan' }>) => {
     if (!plan) return;

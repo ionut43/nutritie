@@ -24,7 +24,7 @@ export default function RecapScreen() {
     foodLog.filter((f) => ownedBy(main?.id, mainId, f.memberId)),
     Object.values(plans), spend,
     weightLog.filter((w) => ownedBy(main?.id, mainId, w.memberId)),
-    mealRatings,
+    mealRatings, main?.id,
   ), [start, foodLog, plans, spend, weightLog, mealRatings, main?.id, mainId]);
   useEffect(() => { markRecap(toISO(monday)); }, []);
   if (!main) return null;

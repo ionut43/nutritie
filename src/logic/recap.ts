@@ -1,5 +1,5 @@
 import { addDays, fromISO, toISO } from './dates';
-import type { FoodLogEntry, SpendEntry, WeekPlan, WeightEntry } from './types';
+import { foodSpent, type FoodLogEntry, type SpendEntry, type WeekPlan, type WeightEntry } from './types';
 import type { StoreId } from './stores';
 
 /** Rezumatul unei săptămâni (luni–duminică) din jurnal, planuri, cheltuieli și greutate */
@@ -19,7 +19,7 @@ export interface Recap {
 
 export function weekRecap(
   startISO: string, log: FoodLogEntry[], plans: WeekPlan[], spend: SpendEntry[], weights: WeightEntry[],
-  mealRatings: Record<string, 1 | -1>,
+  mealRatings: Record<string, 1 | -1>, memberId?: string,
 ): Recap {
   const endISO = toISO(addDays(fromISO(startISO), 6));
   const inWeek = (iso: string) => iso >= startISO && iso <= endISO;
@@ -47,6 +47,7 @@ export function weekRecap(
     }
     for (const key of p.eaten) {
       const parts = key.split('|');
+      if (memberId && parts.length === 3 && parts[0] !== memberId) continue; // ce a bifat altcineva din familie
       const day = Number(parts.length === 3 ? parts[1] : parts[0]);
       const slot = parts[parts.length - 1];
       const iso = toISO(addDays(fromISO(pStart), day));
@@ -61,7 +62,7 @@ export function weekRecap(
 
   const sp = spend.filter((s) => inWeek(s.dateISO));
   const byStoreMap: Partial<Record<StoreId, number>> = {};
-  for (const s of sp) byStoreMap[s.store] = (byStoreMap[s.store] ?? 0) + s.amount;
+  for (const s of sp) byStoreMap[s.store] = (byStoreMap[s.store] ?? 0) + foodSpent(s);
   const byStore = (Object.entries(byStoreMap) as [StoreId, number][]).map(([store, amount]) => ({ store, amount })).sort((a, b) => b.amount - a.amount);
 
   const ws = weights.filter((w) => inWeek(w.dateISO)).sort((a, b) => a.dateISO.localeCompare(b.dateISO));
@@ -84,6 +85,6 @@ export function weekRecap(
 
   return {
     startISO, daysLogged: days.size, avgKcal, avgProtein, mealsFromPlan, cooked, newRecipes,
-    spent: sp.reduce((a, s) => a + s.amount, 0), byStore, weightDelta, topRecipe,
+    spent: sp.reduce((a, s) => a + foodSpent(s), 0), byStore, weightDelta, topRecipe,
   };
 }
