@@ -223,7 +223,7 @@ export const WeekTable = React.memo(function WeekTable({ days, today, top, actio
         {days.map((d, i) => {
           const on = i === day, x = fromISO(d.id);
           return (
-            <Pressable key={d.id} onPress={() => { tick(); pick(i); }} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tr(`${DAY_NAMES[weekdayMon(x)]}, ${fmtDate(x)}`)}
+            <Pressable key={d.id} onPress={() => { tick(); pick(i); }} accessibilityRole="tab" aria-selected={on} accessibilityLabel={tr(`${DAY_NAMES[weekdayMon(x)]}, ${fmtDate(x)}`)}
               style={{ flex: 1, height: 52, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.primary : 'transparent' }}>
               <T style={{ fontFamily: DISPLAY, fontSize: 16, lineHeight: 20 }} color={on ? t.onPrimary : t.text}>{d.id === today ? 'Azi' : DAY_SHORT[weekdayMon(x)]}</T>
               <T v="small" style={{ fontSize: 13, lineHeight: 16 }} color={on ? t.onPrimary : t.muted}>{x.getDate()}</T>
@@ -295,7 +295,7 @@ const DayPlates = React.memo(function DayPlates({ d, on, side, moves, W, H, p, m
             </Animated.View>
             <Animated.View pointerEvents={isOpen && !me ? 'none' : 'auto'}
               style={{ position: 'absolute', left: W / 2 - big / 2, top: 0, width: big, height: big, zIndex: me ? 3 : 2, opacity, transform: [{ translateX: WEB ? (tx as number) + (slideX(i) as number) : Animated.add(tx as number, slideX(i)) }, { translateY: ty }, { scale }], ...glide(moves, 360, i * 18) }}>
-              <Pressable onPress={() => tap(m.meal.slot)} accessibilityRole="button" accessibilityState={{ expanded: me && isOpen }}
+              <Pressable onPress={() => tap(m.meal.slot)} accessibilityRole="button" aria-expanded={me && isOpen}
                 accessibilityLabel={tr(me && isOpen ? `${SLOT_SHORT[m.meal.slot]}, înapoi la toate farfuriile` : `${SLOT_SHORT[m.meal.slot]}: ${clean(r?.name)}`)}>
                 <Dish recipe={r} size={big} dim={m.state !== 'todo'} />
                 {m.state === 'done' && (

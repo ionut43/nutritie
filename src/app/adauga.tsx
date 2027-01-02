@@ -112,7 +112,7 @@ export default function AddFood() {
                 const r = RECIPE[m.recipeId];
                 const on = m.slot === sel.slot;
                 return (
-                  <Pressable key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} accessibilityState={{ selected: on }}
+                  <Pressable key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} aria-selected={on}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: on ? 7 : 8, borderRadius: 16, backgroundColor: t.card,
                       borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? t.primary : t.border }}>
                     <FoodImage recipe={r} size={56} radius={28} />
@@ -130,7 +130,7 @@ export default function AddFood() {
                 {portions.map((p) => {
                   const on = Math.abs(p - por) < 0.01;
                   return (
-                    <Pressable key={p} onPress={() => { setPortion(p); tick(); }} accessibilityState={{ selected: on }}
+                    <Pressable key={p} onPress={() => { setPortion(p); tick(); }} aria-selected={on}
                       style={{ flex: 1, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : t.card,
                         borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: t.border }}>
                       <T style={{ fontFamily: DISPLAY_X, fontSize: 17 }} color={on ? t.bg : t.text}>{fmtP(p)}</T>
@@ -196,7 +196,7 @@ export default function AddFood() {
 function ModeTile({ icon, label, on, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; label: string; on: boolean; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }}
+    <Pressable onPress={onPress} accessibilityRole="tab" aria-selected={on}
       style={({ pressed }) => ({ flex: 1, height: 74, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 6,
         backgroundColor: on ? t.primarySoft : t.card, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? t.primary : t.border,
         transform: [{ scale: pressed ? 0.96 : 1 }] })}>

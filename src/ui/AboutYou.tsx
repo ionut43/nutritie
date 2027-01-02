@@ -43,7 +43,7 @@ export function AboutYou({ me, onLater }: { me: Member; onLater: () => void }) {
           <GoalForm m={m} onChange={setM} />
           <T v="h2">O zi obișnuită</T>
           <ActivityForm m={m} onChange={setM} />
-          <Pressable onPress={() => setMore(!more)} accessibilityRole="button" accessibilityState={{ expanded: more }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pressable onPress={() => setMore(!more)} accessibilityRole="button" aria-expanded={more} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <T color={t.primary} style={{ fontWeight: '700', flex: 1 }}>Mai precis: % grăsime, proteine, probleme medicale</T>
             <Icon name={more ? 'chevron-up' : 'chevron-down'} color={t.primary} size={18} />
           </Pressable>

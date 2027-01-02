@@ -64,7 +64,7 @@ export default function WeekCuisines() {
           const on = sel.includes(c);
           return (
             <Pressable key={c} onPress={() => { tick(); setSel((x) => (on ? x.filter((y) => y !== c) : [...x, c])); }}
-              accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+              accessibilityRole="checkbox" aria-checked={on}
               style={({ pressed }) => ({ width: tile, gap: 6, opacity: pressed ? 0.85 : 1 })}>
               <View style={{ borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: on ? t.primary : 'transparent' }}>
                 <FoodImage recipe={RECIPE[CUISINE_SAMPLE[c] ?? ""]} width="100%" height={tile * 0.78} radius={0} style={{ opacity: on ? 1 : 0.55 }} />

@@ -259,7 +259,7 @@ function SwipeRow({ s, price, guess, big, onToggle, onDetail }: { s: ShoppingIte
         <T numberOfLines={2} color={s.checked ? t.muted : t.text} style={{ fontSize: big ? 23 : 19, lineHeight: big ? 28 : 24, fontWeight: '600', textDecorationLine: s.checked ? 'line-through' : 'none' }}>{i.name}</T>
         <T color={t.muted} numberOfLines={2} style={{ fontSize: big ? 19 : 16, lineHeight: big ? 24 : 21 }}>{fmtPackage(s.ingId, s.packages)}{s.fromPantryG > 0 ? `, ai deja ${fmtQty(s.ingId, s.fromPantryG)}` : ''}</T>
       </Pressable>
-      <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityLabel={tr(i.name)} accessibilityState={{ checked: s.checked }}
+      <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityLabel={tr(i.name)} aria-checked={s.checked}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 14 }}>
         <T style={{ fontFamily: DISPLAY, fontSize: big ? 20 : 18, fontVariant: ['tabular-nums'] }}>{guess ? '~' : ''}{fmtRon(price)}</T>
         <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2.5, borderColor: s.checked ? t.primary : t.muted, backgroundColor: s.checked ? t.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
@@ -319,7 +319,7 @@ function StorePicker({ visible, onClose, options, current, onPick, onManage }: {
         {options.map((o) => {
           const on = o.store === current;
           return (
-            <Pressable key={o.store} onPress={() => onPick(o.store)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+            <Pressable key={o.store} onPress={() => onPick(o.store)} accessibilityRole="radio" aria-checked={on}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: t.border }}>
               <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: on ? 7 : 2, borderColor: on ? t.primary : t.muted }} />
               <View style={{ flex: 1 }}>

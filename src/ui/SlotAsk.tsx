@@ -67,7 +67,7 @@ function SlotSheet({ dateISO, preset, onClose, onDone }: { dateISO: string; pres
               const on = opt === o.id;
               const c = o.color(t);
               return (
-                <Pressable key={o.id} onPress={() => { tick(); setOpt(o.id); }} accessibilityRole="radio" accessibilityState={{ selected: on }}
+                <Pressable key={o.id} onPress={() => { tick(); setOpt(o.id); }} accessibilityRole="radio" aria-checked={on}
                   style={({ pressed }) => [st.tile, { width: o.id === 'desert' ? '100%' : '48%', backgroundColor: on ? t.primarySoft : t.chip,
                     borderColor: on ? t.primary : 'transparent', transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
                   <View style={[st.ic, { backgroundColor: on ? c : t.bg }]}>

@@ -39,7 +39,7 @@ export function RateButtons({ rating, onRate }: { rating?: 1 | -1; onRate: (v: 1
         const on = rating === v;
         const c = v === 1 ? t.accent : t.danger;
         return (
-          <Pressable key={v} hitSlop={6} onPress={() => onRate(v)} accessibilityRole="button" accessibilityLabel={tr(v === 1 ? 'Mi-a plăcut' : 'Nu mi-a plăcut')} accessibilityState={{ selected: on }} style={{
+          <Pressable key={v} hitSlop={6} onPress={() => onRate(v)} accessibilityRole="button" accessibilityLabel={tr(v === 1 ? 'Mi-a plăcut' : 'Nu mi-a plăcut')} aria-selected={on} style={{
             width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
             backgroundColor: on ? c : t.chip, opacity: rating && !on ? 0.5 : 1,
           }}>
@@ -74,7 +74,7 @@ export function MealCard({ plan, meal, mainId, onSwap, showEaten, onToggleEaten,
       <View>
         <FoodImage recipe={r} size={84} radius={42} style={{ opacity: eaten ? 0.55 : 1 }} />
         {showEaten && (
-          <Pressable hitSlop={8} onPress={onToggleEaten} accessibilityRole="checkbox" accessibilityLabel={tr('Am mâncat-o')} accessibilityState={{ checked: !!eaten }} style={{ position: 'absolute', bottom: -6, right: -6 }}>
+          <Pressable hitSlop={8} onPress={onToggleEaten} accessibilityRole="checkbox" accessibilityLabel={tr('Am mâncat-o')} aria-checked={!!eaten} style={{ position: 'absolute', bottom: -6, right: -6 }}>
             <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: eaten ? t.accent : t.card, borderWidth: eaten ? 0 : 2, borderColor: t.border, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="checkmark" size={18} color={eaten ? '#fff' : t.muted} />
             </View>

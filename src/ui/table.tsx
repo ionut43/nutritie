@@ -94,7 +94,7 @@ export function ClothPicker({ value, onChange }: { value: ThemeId; onChange: (id
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {THEME_LIST.map((x) => (
-          <Pressable key={x.id} onPress={() => onChange(x.id)} accessibilityRole="radio" accessibilityLabel={tr(x.name)} accessibilityState={{ selected: x.id === value }}
+          <Pressable key={x.id} onPress={() => onChange(x.id)} accessibilityRole="radio" accessibilityLabel={tr(x.name)} aria-checked={x.id === value}
             style={{ width: 60, height: 60, borderRadius: 30, borderWidth: x.id === value ? 4 : 1, borderColor: x.id === value ? t.primary : t.border, overflow: 'hidden' }}>
             <Cloth theme={x.id} scale={0.55} style={{ flex: 1 }} />
           </Pressable>
@@ -151,7 +151,7 @@ export function LineTabs<V extends string>({ options, value, onChange }: { optio
   return (
     <View style={{ flexDirection: 'row', gap: 24 }}>
       {options.map((o) => (
-        <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" accessibilityState={{ selected: o.value === value }}
+        <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="tab" aria-selected={o.value === value}
           style={{ minHeight: 44, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: o.value === value ? t.primary : 'transparent' }}>
           <T style={{ fontSize: 18, fontWeight: '700' }} color={o.value === value ? t.text : t.muted}>{o.label}</T>
         </Pressable>

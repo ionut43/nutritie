@@ -100,7 +100,7 @@ export default function CookMode() {
               return (
                 <View key={iid}>
                   {i > 0 && <Divider />}
-                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => setChecked(on ? checked.filter((x) => x !== iid) : [...checked, iid])}
+                  <Pressable accessibilityRole="checkbox" aria-checked={on} onPress={() => setChecked(on ? checked.filter((x) => x !== iid) : [...checked, iid])}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
                     <Icon name={on ? 'checkbox' : 'square-outline'} size={26} color={on ? t.primary : t.muted} />
                     <T style={{ flex: 1, fontSize: 18, textDecorationLine: on ? 'line-through' : 'none', color: on ? t.muted : t.text }}>{ING[iid]?.name}</T>

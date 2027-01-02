@@ -312,7 +312,7 @@ function DayNumbers({ main, log, spent, budget, onBudget, expiring, onPantry }: 
           </Pressable>
         )}
         <Divider />
-        <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ gap: 8 }}>
+        <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" aria-expanded={open} style={{ gap: 8 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <T v="small">Ținta ta: <T v="small" color={t.text} style={{ fontWeight: '700' }}>{tg.kcal.toLocaleString('ro-RO')} kcal</T>, arzi {tg.tdee.toLocaleString('ro-RO')}</T>
             <Row gap={4}>
@@ -449,7 +449,7 @@ function NextChip({ label }: { label: string }) {
 function EatButton({ onPress }: { onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={tr("Am mâncat-o")}
+    <Pressable onPress={onPress} accessibilityRole="checkbox" aria-checked={false} accessibilityLabel={tr("Am mâncat-o")}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23,
         backgroundColor: t.primary, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       <Icon name="checkmark-circle" size={22} color={t.onPrimary} />
@@ -494,7 +494,7 @@ function CheckDot({ done, active, onPress, label }: { done: boolean; active: boo
     }
   }, [done]);
   return (
-    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={tr(label)}
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" aria-checked={done} accessibilityLabel={tr(label)}
       style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: t.accent,
         opacity: ring.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.7, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.9] }) }] }} />

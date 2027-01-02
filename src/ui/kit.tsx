@@ -246,7 +246,7 @@ export function Chip({ label, selected, onPress, icon, tone, color }: {
   const fg = selected ? (color ? '#fff' : t.bg) : toneFg;
   return (
     <Pressable onPress={onPress ? () => { tick(); onPress(); } : undefined} disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined} accessibilityState={selected === undefined ? undefined : { selected }}
+      accessibilityRole={onPress ? 'button' : undefined} aria-selected={selected}
       style={({ pressed }) => ({ backgroundColor: bg, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 5, opacity: pressed ? 0.8 : 1 })}>
       {icon && <Ionicons name={icon} size={15} color={fg} />}
       <Text style={{ color: fg, fontSize: 14, fontWeight: selected ? '700' : '600' }}>{label}</Text>
@@ -274,7 +274,7 @@ export function Segmented<V extends string | number>({ options, value, onChange 
       {options.map((o) => {
         const sel = o.value === value;
         return (
-          <Pressable key={String(o.value)} onPress={() => onChange(o.value)} accessibilityRole="button" accessibilityState={{ selected: sel }}
+          <Pressable key={String(o.value)} onPress={() => onChange(o.value)} accessibilityRole="button" aria-selected={sel}
             style={[{ flex: 1, paddingVertical: 10, borderRadius: 11, backgroundColor: sel ? t.card : 'transparent', alignItems: 'center' }, sel ? shadow(t, 0.6) : null]}>
             <Text style={{ color: sel ? t.text : t.muted, fontWeight: sel ? '800' : '600', fontSize: 14 }}>{o.label}</Text>
           </Pressable>
@@ -290,7 +290,7 @@ export function Option({ title, desc, selected, onPress, icon, right }: {
 }) {
   const t = useTheme();
   return (
-    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" accessibilityState={{ selected }} style={({ pressed }) => [{
+    <Pressable onPress={() => { tick(); onPress(); }} accessibilityRole="button" aria-selected={selected} style={({ pressed }) => [{
       flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 16,
       backgroundColor: selected ? t.primarySoft : t.card, borderWidth: selected ? 2 : StyleSheet.hairlineWidth, borderColor: selected ? t.primary : t.border,
       transform: [{ scale: pressed ? 0.985 : 1 }],
@@ -486,7 +486,7 @@ export function Tile({ illo, icon, image, label, sub, selected, onPress, width =
   const on = tone === 'danger' ? t.danger : t.primary;
   const onSoft = tone === 'danger' ? t.dangerSoft : t.primarySoft;
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: selected }}
+    <Pressable onPress={onPress} accessibilityRole="checkbox" aria-checked={selected}
       style={({ pressed }) => [{
         width, alignItems: 'center', paddingVertical: image ? 0 : 14, paddingHorizontal: image ? 0 : 6, gap: 6, borderRadius: 16, overflow: 'hidden',
         backgroundColor: selected ? onSoft : t.card, borderWidth: selected ? 2 : StyleSheet.hairlineWidth, borderColor: selected ? on : t.border,

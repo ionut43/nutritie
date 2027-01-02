@@ -50,7 +50,7 @@ export default function Scan() {
       </Row>
       {!m0 && <Row style={{ paddingHorizontal: 16, paddingVertical: 10 }} gap={8}>
         {tabs.map((x) => (
-          <Pressable key={x.v} onPress={() => setMode(x.v)} accessibilityRole="tab" accessibilityState={{ selected: mode === x.v }} style={{
+          <Pressable key={x.v} onPress={() => setMode(x.v)} accessibilityRole="tab" aria-selected={mode === x.v} style={{
             flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, gap: 4,
             backgroundColor: mode === x.v ? t.primary : t.card,
           }}>
@@ -618,7 +618,7 @@ function ReceiptMode() {
                 {i > 0 && <Divider />}
                 <View style={{ paddingVertical: 10, gap: 6, opacity: it.on ? 1 : 0.5 }}>
                   <Row>
-                    <Pressable hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: it.on }} accessibilityLabel={it.name}
+                    <Pressable hitSlop={8} accessibilityRole="checkbox" aria-checked={it.on} accessibilityLabel={it.name}
                       onPress={() => setItems(items.map((x, j) => (j === i ? { ...x, on: !x.on } : x)))}>
                       <Icon name={it.on ? 'checkbox' : 'square-outline'} size={24} color={it.on ? t.primary : t.muted} />
                     </Pressable>
@@ -644,7 +644,7 @@ function ReceiptMode() {
               </View>
             ))}
           </Card>
-          <Pressable onPress={() => setUpdatePrices(!updatePrices)} accessibilityRole="checkbox" accessibilityState={{ checked: updatePrices }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+          <Pressable onPress={() => setUpdatePrices(!updatePrices)} accessibilityRole="checkbox" aria-checked={updatePrices} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
             <Icon name={updatePrices ? 'checkbox' : 'square-outline'} size={22} color={t.primary} />
             <T v="small" color={t.text}>Salvează prețurile ca prețuri reale{store ? ` la ${STORE[store].name}` : ''}</T>
           </Pressable>

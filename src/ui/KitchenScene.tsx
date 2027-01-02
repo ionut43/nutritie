@@ -65,7 +65,7 @@ export function KitchenScene({ value, onToggle }: { value: Equipment[]; onToggle
         const [x, y, w, h] = HIT[e];
         return (
           <Pressable key={e} onPress={() => { tick(); onToggle(e); }}
-            accessibilityRole="checkbox" accessibilityLabel={tr(NAME[e])} accessibilityState={{ checked: value.includes(e) }}
+            accessibilityRole="checkbox" accessibilityLabel={tr(NAME[e])} aria-checked={value.includes(e)}
             style={({ pressed }) => ({ position: 'absolute', left: pct(x, W), top: pct(y - TOP, H), width: pct(w, W), height: pct(h, H), borderRadius: 14, backgroundColor: pressed ? 'rgba(255,255,255,0.08)' : 'transparent' })} />
         );
       })}
