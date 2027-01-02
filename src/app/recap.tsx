@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -38,7 +39,7 @@ export default function RecapScreen() {
           <T v="label">Săptămâna {fmtDate(fromISO(start))} – {fmtDate(addDays(fromISO(start), 6))}</T>
           <T v="h1">Rezumatul tău</T>
         </View>
-        <Pressable onPress={() => router.back()}><Icon name="close" size={26} /></Pressable>
+        <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr('Închide')}><Icon name="close" size={26} /></Pressable>
       </Row>
 
       <Card tone="ink" style={{ gap: 6, padding: 22 }}>

@@ -3,20 +3,20 @@ import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ING } from '../data/ingredients';
 import { RECIPES } from '../data/recipes';
-import { todayISO } from '../logic/dates';
 import { fmtQty, fromShown, toShown, unitOf } from '../logic/format';
 import { hasEquipment, mergeRestrictions, recipeFits } from '../logic/nutrition';
 import { daysLeft, recipesFromPantry } from '../logic/pantry';
 import type { PantryItem } from '../logic/types';
 import { useStore } from '../store/useStore';
 import { IngredientPicker } from './forms';
+import { useToday } from './useToday';
 import { Btn, Card, Chip, DISPLAY, Empty, FoodImage, IngImage, NumberField, Row, Section, T, useTheme } from './kit';
 
 export function PantryView() {
   const t = useTheme();
   const router = useRouter();
   const { pantry, members, settings, disliked, addPantry, setPantryQty, removePantry } = useStore();
-  const today = todayISO();
+  const today = useToday();
   const [picker, setPicker] = useState(false);
   const [adding, setAdding] = useState<{ ingId: string; g: number; days: number } | null>(null);
   const [open, setOpen] = useState<string | null>(null);

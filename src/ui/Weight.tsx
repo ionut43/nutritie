@@ -15,6 +15,9 @@ export function WeightSection({ main }: { main: Member }) {
   const owner = members.find((m) => m.isMain)?.id;
   const log = all.filter((e) => ownedBy(main.id, owner, e.memberId));
   const [w, setW] = useState(main.weightKg);
+  // greutatea s-a schimbat din altă parte (profil, cântărire ștearsă): câmpul pornește de la cea nouă
+  const [base, setBase] = useState(main.weightKg);
+  if (base !== main.weightKg) { setBase(main.weightKg); setW(main.weightKg); }
   const trend = weightTrend(log);
   const sug = adaptiveSuggestion(main, log);
   const eta = weeksToTarget(main);

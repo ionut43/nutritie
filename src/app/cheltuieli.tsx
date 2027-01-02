@@ -81,7 +81,7 @@ export default function Spending() {
                     {!!x.nonFood && <T v="small">Bon de {fmtRon(x.amount)}, din care {fmtRon(x.nonFood)} nu e mâncare (detergent, hârtie…)</T>}
                   </View>
                   <T style={{ fontFamily: DISPLAY }}>{fmtRon(foodSpent(x))}</T>
-                  <Pressable hitSlop={8} onPress={() => Alert.alert('Ștergi cheltuiala?', '', [{ text: 'Nu', style: 'cancel' }, { text: 'Șterge', style: 'destructive', onPress: () => removeSpend(x.id) }])}>
+                  <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Șterge cheltuiala')} onPress={() => Alert.alert('Ștergi cheltuiala?', '', [{ text: 'Nu', style: 'cancel' }, { text: 'Șterge', style: 'destructive', onPress: () => removeSpend(x.id) }])}>
                     <Icon name="close" size={18} color={t.muted} />
                   </Pressable>
                 </Row>

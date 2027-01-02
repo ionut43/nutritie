@@ -301,6 +301,17 @@ export const useStore = create<State>()(
         if (stale) s.refitPlans();
       };
 
+      /** ce s-a gătit singur la „am mâncat-o” (mic dejun, gustări), ca o apăsare greșită să se poată da înapoi cu tot cu cămara */
+      const autoCooked = new Map<string, { before: PantryItem[]; after: PantryItem[]; sessions: string[] }>();
+      const uncook = (planId: string, key: string) => {
+        const u = autoCooked.get(`${planId}#${key}`);
+        autoCooked.delete(`${planId}#${key}`);
+        const s = get(), p = s.plans[planId];
+        if (!u || !p || s.pantry !== u.after) return; // cămara s-a schimbat între timp: nu calc peste
+        const np = { ...p, sessions: p.sessions.map((x) => (u.sessions.includes(x.id) ? { ...x, done: false } : x)) };
+        set({ pantry: u.before, plans: refreshPlans({ ...s.plans, [planId]: np }, u.before, s.prices) });
+      };
+
       return {
         ...initial,
         hydrated: false,
@@ -713,6 +724,7 @@ export const useStore = create<State>()(
             plans: { ...s.plans, [planId]: { ...p, eaten: p.eaten.filter((k) => k !== key), skipped: [...new Set([...(p.skipped ?? []), key])] } },
             foodLog: s.foodLog.filter((f) => !(f.planId === planId && f.mealKey === key)),
           });
+          uncook(planId, key);
           reopened(planId, [key]);
         },
         toggleEaten: (planId, day, slot, asTodo, override) => {
@@ -729,16 +741,20 @@ export const useStore = create<State>()(
               plans: { ...s.plans, [planId]: { ...p, eaten: p.eaten.filter((k) => k !== key), skipped: asTodo ? p.skipped : [...new Set([...(p.skipped ?? []), key])] } },
               foodLog: s.foodLog.filter((f) => !(f.planId === planId && f.mealKey === key)),
             });
+            uncook(planId, key);
             reopened(planId, [key]);
             return;
           }
           // o masă care se pregătește pe loc (mic dejun, gustare) se consideră pregătită când e mâncată
           // ce se pregătește pe loc (mic dejun, gustare, salata de lângă) se consideră pregătit când e mâncat
+          const r = RECIPE[meal.recipeId];
+          if (!r) return; // rețeta cuiva din familie n-a ajuns încă pe telefonul ăsta
+          const auto: string[] = [];
           for (const part of mealParts(meal)) {
             const ses = p.sessions.find((x) => x.id === part.sessionId);
-            if (ses && !ses.done && sessionMeals(p, ses.id).length === 1) get().cookSession(planId, ses.id);
+            if (ses && !ses.done && sessionMeals(p, ses.id).length === 1) { get().cookSession(planId, ses.id); auto.push(ses.id); }
           }
-          const r = RECIPE[meal.recipeId];
+          if (auto.length) autoCooked.set(`${planId}#${key}`, { before: s.pantry, after: get().pantry, sessions: auto });
           const mm = mealMacros(meal, main.id, override);
           const extra = sidesLabel(meal);
           const cur = get().plans[planId];

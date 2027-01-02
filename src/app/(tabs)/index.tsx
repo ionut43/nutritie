@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
-import { addDays, DAY_NAMES, fromISO, todayISO, toISO, weekdayMon } from '../../logic/dates';
+import { addDays, DAY_NAMES, fromISO, toISO, weekdayMon } from '../../logic/dates';
 import { computeTargets } from '../../logic/energy';
 import { daysLeft } from '../../logic/pantry';
 import { cookNext, mealKey, mealMacros, missingFor, sidesLabel, SLOT_ORDER } from '../../logic/planner';
@@ -19,6 +19,7 @@ import { RefitBanner } from '../../ui/RefitBanner';
 import { LineRow } from '../../ui/table';
 import { Toast } from '../../ui/Toast';
 import { UpdateBanner } from '../../ui/UpdateBanner';
+import { useToday } from '../../ui/useToday';
 
 const stateIn = (plan: WeekPlan | undefined, who: string, m: PlannedMeal) => {
   const key = eatenKey(who, m.day, m.slot);
@@ -37,7 +38,7 @@ export default function Week() {
   const main = useActiveMember();
   const pantryOn = useFeature('camara');
   const owner = members.find((m) => m.isMain)?.id;
-  const today = todayISO();
+  const today = useToday();
   const [open, setOpen] = useState<{ plan: WeekPlan; meal: PlannedMeal } | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);

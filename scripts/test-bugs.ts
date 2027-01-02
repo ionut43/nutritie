@@ -339,6 +339,41 @@ t('produs scanat: băutura cu 0 kcal se acceptă, iar „500ml” e în ml', () 
   assert.equal(offToIngredient('1', { product_name: 'X', quantity: '400 g', nutriments: { energy_100g: 418.4 } })!.kcal, 100);
 });
 
+const { RECIPE } = require('../src/data/recipes') as typeof import('../src/data/recipes');
+const { ING } = require('../src/data/ingredients') as typeof import('../src/data/ingredients');
+
+t('„am mâncat-o” apăsat din greșeală: cămara și gătirea revin cum erau', () => {
+  fresh();
+  const p = S().generate(today, household(['me']), 7);
+  const m = p.meals.find((x) => x.day === 0 && x.slot === 'mic_dejun')!;
+  const s0 = p.sessions.find((x) => x.id === m.sessionId)!;
+  for (const [id] of RECIPE[m.recipeId].ing) S().addPantry(id, 2000);
+  const before = clone(S().pantry);
+  S().toggleEaten(p.id, 0, 'mic_dejun');
+  const cooked = !!S().plans[p.id].sessions.find((x) => x.id === s0.id)!.done;
+  if (cooked) assert.notDeepEqual(S().pantry, before);
+  S().toggleEaten(p.id, 0, 'mic_dejun', true);
+  assert.deepEqual(S().pantry, before, 'ingredientele au rămas scăzute din cămară');
+  assert.ok(!S().plans[p.id].sessions.find((x) => x.id === s0.id)!.done, 'masa a rămas „gătită”');
+  // dacă între timp ai umblat la cămară, nu o dau înapoi peste ce ai schimbat
+  S().toggleEaten(p.id, 0, 'mic_dejun'); S().addPantry('orez', 300);
+  const now = clone(S().pantry);
+  S().toggleEaten(p.id, 0, 'mic_dejun', true);
+  assert.deepEqual(S().pantry, now);
+});
+
+t('cantități mici: „2 linguri”, „2 lingurițe”', () => {
+  const { fmtQty } = require('../src/logic/format') as typeof import('../src/logic/format');
+  const oil = Object.values(ING).find((i) => i.unit === 'ml' && !i.staple)!;
+  const q = (ml: number) => fmtQty(oil.id, ml * (oil.density ?? 1));
+  assert.equal(q(15), '1 lingură'); assert.equal(q(19), '1,5 linguri'); assert.equal(q(10), '2 lingurițe'); assert.equal(q(5), '1 linguriță');
+});
+
+t('„acum 20 de zile”', () => {
+  const { agoDays } = require('../src/logic/dates') as typeof import('../src/logic/dates');
+  assert.deepEqual([0, 1, 5, 19, 20, 101, 120].map(agoDays), ['azi', 'ieri', 'acum 5 zile', 'acum 19 zile', 'acum 20 de zile', 'acum 101 zile', 'acum 120 de zile']);
+});
+
 (async () => {
   allowWrites();
   let bad = 0;

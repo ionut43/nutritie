@@ -200,7 +200,7 @@ function PlateMode({ pending, dateISO }: { pending?: string; dateISO: string }) 
   return (
     <Scroll>
       {pending && !photo ? <T v="small">Telefonul a închis aplicația cât erai în galerie. Am păstrat poza aleasă.</T> : null}
-      {!photo && <T color={t.muted}>Fă o poză la ce mănânci. {isToday ? 'Îți arăt întâi ce aveai în plan azi, apoi ce seamănă cu poza.' : 'Îți arăt întâi ce aveai în plan în ziua aia, apoi ce seamănă cu poza.'}</T>}
+      {!photo && <T color={t.muted}>{isToday ? 'Fă o poză la ce mănânci. Îți arăt întâi ce aveai în plan azi, apoi ce seamănă cu poza.' : 'Fă o poză la ce ai mâncat. Îți arăt întâi ce aveai în plan în ziua aia, apoi ce seamănă cu poza.'}</T>}
       <PhotoButtons label={photo ? 'Altă poză' : 'Fă poza'} hint="Farfuria, de sus, cu lumină bună" onPhoto={analyze} />
       {photo && <Image source={{ uri: photo.uri }} style={{ width: '100%', height: 220, borderRadius: 18 }} />}
 

@@ -364,10 +364,10 @@ export function TasteForm({ value, onChange }: { value: Record<string, 1 | -1>; 
               <View style={{ padding: 8, gap: 8 }}>
                 <Text numberOfLines={2} style={{ color: t.text, fontWeight: '700', fontSize: 13, minHeight: 34 }}>{RECIPE[id].name}</Text>
                 <Row gap={6}>
-                  <Pressable onPress={() => set(-1)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === -1 ? t.danger : t.chip }}>
+                  <Pressable onPress={() => set(-1)} accessibilityRole="button" accessibilityLabel={tr('Nu-mi place')} accessibilityState={{ selected: v === -1 }} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === -1 ? t.danger : t.chip }}>
                     <Ionicons name="thumbs-down" size={18} color={v === -1 ? '#fff' : t.muted} />
                   </Pressable>
-                  <Pressable onPress={() => set(1)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === 1 ? t.accent : t.chip }}>
+                  <Pressable onPress={() => set(1)} accessibilityRole="button" accessibilityLabel={tr('Îmi place')} accessibilityState={{ selected: v === 1 }} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === 1 ? t.accent : t.chip }}>
                     <Ionicons name="thumbs-up" size={18} color={v === 1 ? '#fff' : t.muted} />
                   </Pressable>
                 </Row>
@@ -540,7 +540,7 @@ export function CookingForm({ s, onChange }: { s: Settings; onChange: (p: Partia
 function DayDot({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} style={({ pressed }) => ({ alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
       <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? t.primary : t.chip }}>
         <Ionicons name="flame" size={20} color={selected ? '#fff' : t.border} />
       </View>
@@ -624,7 +624,7 @@ export function ToggleRow({ title, desc, value, onChange }: { title: string; des
         <T v="h3" style={{ fontSize: 15 }}>{title}</T>
         {desc ? <T v="small">{desc}</T> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.primary }} />
+      <Switch accessibilityLabel={tr(title)} value={value} onValueChange={onChange} trackColor={{ true: t.primary }} />
     </Card>
   );
 }

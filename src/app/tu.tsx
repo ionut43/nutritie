@@ -6,7 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { hasPicture } from '../logic/picture';
-import { addDays, DAY_NAMES, DAY_SHORT, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
+import { addDays, DAY_NAMES, DAY_SHORT, fromISO, toISO, weekdayMon } from '../logic/dates';
 import { computeTargets, exerciseKcal } from '../logic/energy';
 import { fastInfo } from '../logic/fasting';
 import { fmtRon, nf } from '../logic/format';
@@ -22,6 +22,7 @@ import { LineRow, PageTitle } from '../ui/table';
 import { AboutYou } from '../ui/AboutYou';
 import { WeightSection } from '../ui/Weight';
 import { success, tick } from '../ui/haptics';
+import { useToday } from '../ui/useToday';
 
 export function loggingStreak(dates: string[], today: string): number {
   const set = new Set(dates);
@@ -63,9 +64,12 @@ function You() {
     toastTimer.current = setTimeout(() => setToast(null), 4000);
   };
 
-  const today = todayISO();
+  const today = useToday();
   // ziua pe care o privești: azi, sau o zi trecută (săgețile de sus sau săptămâna de jos)
-  const [sel, setSel] = useState(today);
+  // „azi” nu se ține ca dată: după miezul nopții trece singur pe ziua nouă
+  const [other, setOther] = useState<string | null>(null);
+  const sel = other ?? today;
+  const setSel = (iso: string) => setOther(iso === today ? null : iso);
   const isToday = sel === today;
   const yesterdayISO = toISO(addDays(fromISO(today), -1));
   const myLog = useMemo(() => foodLog.filter((f) => ownedBy(main?.id, mainMemberId, f.memberId)), [foodLog, main?.id, mainMemberId]);
@@ -114,7 +118,7 @@ function You() {
     // „n-am mâncat-o” rămâne în fereastra mesei
     toggleEaten(plan.id, r.meal.day, r.meal.slot, was);
     const name = RECIPE[r.meal.recipeId]?.name ?? 'Masa';
-    if (was) { tick(); say(`Am scos ${name.toLowerCase()} din ce ai mâncat azi.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot)); }
+    if (was) { tick(); say(isToday ? `Am scos ${name.toLowerCase()} din ce ai mâncat azi.` : `Am scos ${name.toLowerCase()} din ziua asta.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot)); }
     else { success(); say(`Notat: ${name.toLowerCase()}.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot, r.state === 'todo')); }
   };
 

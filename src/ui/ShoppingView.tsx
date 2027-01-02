@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Animated, Modal, PanResponder, Pressable, ScrollView, Share, View } from 'react-native';
 import { AISLE_LABEL, AISLE_ORDER, ING } from '../data/ingredients';
-import { addDays, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
+import { addDays, fmtDate, fromISO, toISO, weekdayMon } from '../logic/dates';
 import { fmtPackage, fmtQty, fmtRon } from '../logic/format';
 import BUNDLED0 from '../data/prices_live.json';
 import { compareStores, priceAt, priceSource, splitCost, STORE, type StoreId, type StorePrices } from '../logic/stores';
@@ -15,6 +15,7 @@ import { Btn, Card, Chip, DISPLAY, Empty, Icon, NumberField, Pill, Row, Screen, 
 import { success, tick } from './haptics';
 import { LivePricesCard } from './LivePricesCard';
 import { LineRow } from './table';
+import { useToday } from './useToday';
 
 /** zona prețurilor venite cu aplicația */
 const BUNDLED = BUNDLED0 as { area?: { name: string } };
@@ -24,7 +25,7 @@ export function ShoppingView({ header }: { header: React.ReactNode }) {
   const router = useRouter();
   const { plans, toggleShopItem, buyItems, addPantry, settings, prices, storePrices, setPlanStore, spend, toggleBasic, livePrices } = useStore();
   const [detail, setDetail] = useState<ShoppingItem | null>(null);
-  const today = todayISO();
+  const today = useToday();
   const active = Object.values(plans)
     .filter((p) => toISO(addDays(fromISO(p.startISO), 6)) >= today)
     .sort((a, b) => a.startISO.localeCompare(b.startISO));
