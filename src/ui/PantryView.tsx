@@ -70,7 +70,7 @@ export function PantryView() {
             {suggestions.map((m) => {
               const miss = m.missing.filter((id) => !ING[id]?.staple && !ING[id]?.basic);
               return (
-                <Pressable key={m.recipe.id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id: m.recipe.id } })}
+                <Pressable accessibilityRole="button" key={m.recipe.id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id: m.recipe.id } })}
                   style={{ width: 168, borderRadius: 18, overflow: 'hidden', backgroundColor: t.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border }}>
                   <FoodImage recipe={m.recipe} width={168} height={110} radius={0} />
                   <View style={{ padding: 10, gap: 2 }}>
@@ -157,7 +157,7 @@ function Jar({ p, today, tint, onPress }: { p: PantryItem; today: string; tint: 
   const soon = left <= 3;
   const bg = tint === 'congelator' ? t.primarySoft : tint === 'camara' ? t.warnSoft : t.card;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ width: '31.6%', minHeight: 104, borderRadius: 14, padding: 10, gap: 5, backgroundColor: bg,
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ width: '31.6%', minHeight: 104, borderRadius: 14, padding: 10, gap: 5, backgroundColor: bg,
       borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
       <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 14 }}>{i?.name}</T>
       <T v="small" style={{ fontSize: 12 }}>{fmtQty(p.ingId, p.g)}</T>

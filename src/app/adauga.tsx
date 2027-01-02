@@ -112,7 +112,7 @@ export default function AddFood() {
                 const r = RECIPE[m.recipeId];
                 const on = m.slot === sel.slot;
                 return (
-                  <Pressable key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} aria-selected={on}
+                  <Pressable accessibilityRole="button" key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} aria-selected={on}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: on ? 7 : 8, borderRadius: 16, backgroundColor: t.card,
                       borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? t.primary : t.border }}>
                     <FoodImage recipe={r} size={56} radius={28} />
@@ -130,7 +130,7 @@ export default function AddFood() {
                 {portions.map((p) => {
                   const on = Math.abs(p - por) < 0.01;
                   return (
-                    <Pressable key={p} onPress={() => { setPortion(p); tick(); }} aria-selected={on}
+                    <Pressable accessibilityRole="button" key={p} onPress={() => { setPortion(p); tick(); }} aria-selected={on}
                       style={{ flex: 1, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : t.card,
                         borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: t.border }}>
                       <T style={{ fontFamily: DISPLAY_X, fontSize: 17 }} color={on ? t.bg : t.text}>{fmtP(p)}</T>
@@ -231,7 +231,7 @@ function List({ title, items, onPick, onQuickAdd }: {
           return (
             <View key={x.item.ref + i}>
               {i > 0 && <Divider />}
-              <Pressable onPress={() => onPick(x)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
+              <Pressable accessibilityRole="button" onPress={() => onPick(x)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
                 <FoodThumb item={x.item} />
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '700' }} numberOfLines={1}>{x.item.name}</T>

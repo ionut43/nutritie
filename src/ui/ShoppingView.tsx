@@ -122,7 +122,7 @@ export function ShoppingView({ header }: { header: React.ReactNode }) {
           </>
         )}
         {cheapest && cheapest.store !== store && cheapest.cost < total - 5 && checked.length === 0 && (
-          <Pressable onPress={() => setPlanStore(plan.id, cheapest.store)} hitSlop={6}>
+          <Pressable accessibilityRole="button" onPress={() => setPlanStore(plan.id, cheapest.store)} hitSlop={6}>
             <T v="small" color={t.text} style={{ fontSize: 15, lineHeight: 20 }}>La {STORE[cheapest.store].name} ar ieși {fmtRon(cheapest.cost)}. <T v="small" color={t.primary} style={{ fontSize: 15, fontWeight: '700' }}>Mută lista acolo</T></T>
           </Pressable>
         )}

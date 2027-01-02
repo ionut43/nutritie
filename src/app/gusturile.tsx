@@ -36,7 +36,7 @@ function TasteCard({ ratings }: { ratings: Record<string, { up: number; down: nu
             {fav.length > 0 && (
               <Row gap={10}>
                 {fav.map(([id]) => (
-                  <Pressable key={id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id } })} style={{ width: 70, gap: 4 }}>
+                  <Pressable accessibilityRole="button" key={id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id } })} style={{ width: 70, gap: 4 }}>
                     <FoodImage recipe={RECIPE[id]} size={70} radius={35} />
                     <T v="small" numberOfLines={2} style={{ fontSize: 11 }}>{RECIPE[id].name}</T>
                   </Pressable>

@@ -213,7 +213,7 @@ function PlateMode({ pending, dateISO }: { pending?: string; dateISO: string }) 
               if (!x) return null;
               const sel = chosen === r.id;
               return (
-                <Pressable key={r.id} onPress={() => setChosen(r.id)} style={{
+                <Pressable accessibilityRole="button" key={r.id} onPress={() => setChosen(r.id)} style={{
                   width: '48%', borderRadius: 16, overflow: 'hidden', backgroundColor: t.card, borderWidth: 2, borderColor: sel ? t.primary : t.border,
                 }}>
                   <CandImage id={r.id} width="100%" height={110} />
@@ -234,7 +234,7 @@ function PlateMode({ pending, dateISO }: { pending?: string; dateISO: string }) 
           {planned.map((m) => {
             const r = RECIPE[m.recipeId];
             return (
-              <Pressable key={m.slot} onPress={() => { if (found) { toggleEaten(found.plan.id, m.day, m.slot); router.back(); } }}
+              <Pressable accessibilityRole="button" key={m.slot} onPress={() => { if (found) { toggleEaten(found.plan.id, m.day, m.slot); router.back(); } }}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
                 <FoodImage recipe={r} size={56} radius={28} />
                 <View style={{ flex: 1 }}>
@@ -260,7 +260,7 @@ function PlateMode({ pending, dateISO }: { pending?: string; dateISO: string }) 
               if (!x) return null;
               const sel = chosen === r.id;
               return (
-                <Pressable key={r.id} onPress={() => setChosen(r.id)} style={{
+                <Pressable accessibilityRole="button" key={r.id} onPress={() => setChosen(r.id)} style={{
                   width: '48%', borderRadius: 16, overflow: 'hidden', backgroundColor: t.card, borderWidth: 2, borderColor: sel ? t.primary : t.border,
                 }}>
                   <CandImage id={r.id} width="100%" height={110} />
@@ -282,7 +282,7 @@ function PlateMode({ pending, dateISO }: { pending?: string; dateISO: string }) 
         <View style={{ gap: 8 }}>
           <Field value={q} onChangeText={setQ} placeholder={tr("Nu e aici? Scrie ce e (ex. sarmale)")} icon="search" />
           {search.map((x) => (
-            <Pressable key={x.id} onPress={() => { setChosen(x.id); setQ(''); }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 6 }}>
+            <Pressable accessibilityRole="button" key={x.id} onPress={() => { setChosen(x.id); setQ(''); }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 6 }}>
               <CandImage id={x.id} size={40} /><T style={{ flex: 1 }}>{x.name}</T><T v="small">{Math.round(x.kcal)} kcal</T>
             </Pressable>
           ))}
@@ -625,11 +625,11 @@ function ReceiptMode() {
                     <View style={{ flex: 1 }}>
                       <T v="small">{it.name}</T>
                       {it.kind === 'nealimentar' ? (
-                        <Pressable onPress={() => setItems(items.map((x, j) => (j === i ? { ...x, kind: 'altele' } : x)))}>
+                        <Pressable accessibilityRole="button" onPress={() => setItems(items.map((x, j) => (j === i ? { ...x, kind: 'altele' } : x)))}>
                           <T v="small" color={t.muted}>Nu e mâncare: nu intră în cămară și nici la cheltuielile pe mâncare. E mâncare? Atinge aici.</T>
                         </Pressable>
                       ) : (
-                        <Pressable onPress={() => setPick(i)}>
+                        <Pressable accessibilityRole="button" onPress={() => setPick(i)}>
                           <T style={{ fontWeight: '700' }} color={it.ingId ? t.text : t.accent}>{it.ingId ? ING[it.ingId].name : 'Alege ingredientul (sau lasă, dacă e dulce, suc etc.)'} ›</T>
                         </Pressable>
                       )}

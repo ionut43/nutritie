@@ -57,7 +57,7 @@ export function AppVersionRow() {
     <View style={{ gap: 6 }}>
       <T v="small">Versiunea aplicației: {currentVersion() || '?'}</T>
       {pct !== null ? <Progress value={pct} max={1} height={5} /> : null}
-      <Pressable onPress={async () => {
+      <Pressable accessibilityRole="button" onPress={async () => {
         if (u) { setPct(0); try { await installUpdate(u, setPct); } catch (e) { setMsg(e instanceof Error ? e.message : 'Nu s-a putut descărca.'); } setPct(null); } else check();
       }} hitSlop={8}>
         <T v="small" color={t.primary} style={{ fontWeight: '700' }}>{u ? 'Instalează actualizarea' : 'Caută actualizări'}</T>

@@ -314,7 +314,7 @@ export function CuisineForm({ s, onChange }: { s: Settings; onChange: (p: Partia
         {(Object.keys(CUISINE_LABEL) as Cuisine[]).map((c) => {
           const v = cur[c];
           return (
-            <Pressable key={c} onPress={() => cycle(c)} style={({ pressed }) => ({ width: '31%', borderRadius: 20, overflow: 'hidden', backgroundColor: t.card, borderWidth: 2.5,
+            <Pressable accessibilityRole="button" key={c} onPress={() => cycle(c)} style={({ pressed }) => ({ width: '31%', borderRadius: 20, overflow: 'hidden', backgroundColor: t.card, borderWidth: 2.5,
               borderColor: v === 1 ? t.accent : v === -1 ? t.danger : 'transparent', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
               <View>
                 <Image2 src={RECIPE_PHOTO[CUISINE_SAMPLE[c] ?? ""]} dim={v === -1} />
@@ -586,7 +586,7 @@ export function StoresForm({ s, onChange }: { s: Settings; onChange: (p: Partial
         {STORES.map((st) => {
           const on = stores.includes(st.id);
           return (
-            <Pressable key={st.id} onPress={() => {
+            <Pressable accessibilityRole="button" key={st.id} onPress={() => {
               const n = toggle(stores, st.id);
               onChange({ stores: n, mainStore: n.includes(main as StoreId) ? main : n[0] });
             }} style={({ pressed }) => ({ width: '48%', padding: 14, borderRadius: 20, backgroundColor: on ? t.card : t.chip, borderWidth: 2.5,
@@ -662,7 +662,7 @@ export function IngredientPicker({ visible, onClose, onPick, exclude = [], inclu
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
           renderItem={({ item }) => (
-            <Pressable onPress={() => { onPick(item.id); setQ(''); }}
+            <Pressable accessibilityRole="button" onPress={() => { onPick(item.id); setQ(''); }}
               style={({ pressed }) => ({ paddingVertical: 10, borderBottomWidth: 0.5, borderColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.6 : 1 })}>
               <IngImage id={item.id} size={40} />
               <T style={{ flex: 1 }}>{item.name}</T>

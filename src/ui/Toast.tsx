@@ -18,7 +18,7 @@ export function Toast({ text, onUndo }: { text: string; onUndo?: () => void }) {
     <Animated.View style={{ opacity: o, transform: [{ translateY: y }], marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12,
       backgroundColor: t.text, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16 }}>
       <T color={t.bg} style={{ flex: 1 }} numberOfLines={2}>{text}</T>
-      {onUndo && <Pressable onPress={onUndo} hitSlop={10}><T color={t.bg} style={{ fontFamily: DISPLAY, textDecorationLine: 'underline' }}>Anulează</T></Pressable>}
+      {onUndo && <Pressable accessibilityRole="button" onPress={onUndo} hitSlop={10}><T color={t.bg} style={{ fontFamily: DISPLAY, textDecorationLine: 'underline' }}>Anulează</T></Pressable>}
     </Animated.View>
   );
 }

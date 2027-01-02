@@ -171,7 +171,7 @@ export default function Choose() {
           </Row>
           <View style={{ paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' }}>
             {wanted.length > 0 ? (
-              <Pressable onPress={() => setDone(true)} hitSlop={8}>
+              <Pressable accessibilityRole="button" onPress={() => setDone(true)} hitSlop={8}>
                 <T v="small" color={t.primary} style={{ fontFamily: DISPLAY }}>Ajunge, completează tu restul</T>
               </Pressable>
             ) : <T v="small">Trage la dreapta ce vrei, la stânga ce nu.</T>}

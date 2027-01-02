@@ -129,9 +129,9 @@ function You() {
         <PageTitle title="Doar pentru tine" sub="Familia nu vede nimic din pagina asta." onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ gap: 10 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={10} accessibilityLabel={tr("Ziua de dinainte")} style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="chevron-back" size={20} /></Pressable>
-            <Pressable onPress={() => setSel(today)}><T v="h3">{isToday ? 'Azi' : sel === yesterdayISO ? 'Ieri' : `${DAY_NAMES[weekdayMon(selDate)]}, ${selDate.getDate()} ${MONTHS[selDate.getMonth()]}`}</T></Pressable>
-            <Pressable disabled={isToday} onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={10} accessibilityLabel={tr("Ziua următoare")} style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end', opacity: isToday ? 0.2 : 1 }}><Icon name="chevron-forward" size={20} /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={10} accessibilityLabel={tr("Ziua de dinainte")} style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="chevron-back" size={20} /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setSel(today)}><T v="h3">{isToday ? 'Azi' : sel === yesterdayISO ? 'Ieri' : `${DAY_NAMES[weekdayMon(selDate)]}, ${selDate.getDate()} ${MONTHS[selDate.getMonth()]}`}</T></Pressable>
+            <Pressable accessibilityRole="button" disabled={isToday} onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={10} accessibilityLabel={tr("Ziua următoare")} style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end', opacity: isToday ? 0.2 : 1 }}><Icon name="chevron-forward" size={20} /></Pressable>
           </Row>
           <Row style={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
             <T v="hero">{eatenKcal.toLocaleString('ro-RO')} <T v="h2">kcal</T></T>
@@ -470,7 +470,7 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
         <T numberOfLines={1} style={{ fontFamily: DISPLAY, fontSize: 16 }}>{entry.label}</T>
         <T v="small">{entry.approx ? '≈ ' : ''}{Math.round(entry.kcal).toLocaleString('ro-RO')} kcal, {entry.extra ? 'pe lângă masa din plan' : 'adăugată de tine'}</T>
       </View>
-      <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel={tr("Șterge")} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={10} accessibilityLabel={tr("Șterge")} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="close" color={t.muted} size={20} />
       </Pressable>
     </View>

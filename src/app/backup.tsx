@@ -21,7 +21,7 @@ export default function Backup() {
     <Screen edges={['bottom']}>
         <Card style={{ gap: 10 }}>
           <T v="h3">Backup</T>
-          <T v="small">{lastBackupISO ? `Ultimul backup: ${agoDays(Math.max(0, daysBetween(toISO(new Date(lastBackupISO)), todayISO())))}` : 'Nu ai făcut încă niciun backup.'} Salvează-l în iCloud Drive, Google Drive sau pe e-mail.</T>
+          <T v="small">{lastBackupISO ? `Ultimul backup: ${agoDays(Math.max(0, daysBetween(toISO(new Date(lastBackupISO)), todayISO())))}.` : 'Nu ai făcut încă niciun backup.'} Salvează-l în iCloud Drive, Google Drive sau pe e-mail.</T>
           {copies.length > 0 && (
             <Pressable onPress={() => Alert.alert('Restaurezi copia automată?', `Datele de acum se înlocuiesc cu cele din ${fmtDate(fromISO(copies[0].dateISO))}.`, [
               { text: 'Nu', style: 'cancel' },
