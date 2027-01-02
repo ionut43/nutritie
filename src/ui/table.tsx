@@ -72,15 +72,15 @@ const Threads = React.memo(function Threads({ w, width, height, scale }: { w: We
 });
 
 /** farfuria: mereu rotundă, cu mâncarea până aproape de margine */
-export function Dish({ recipe, size = 252, dim, children }: { recipe?: Recipe; size?: number; dim?: boolean; children?: React.ReactNode }) {
+export function Dish({ recipe, food, size = 252, dim, children }: { recipe?: Recipe; food?: string; size?: number; dim?: boolean; children?: React.ReactNode }) {
   const rim = Math.max(3, Math.round(size * 0.055));
   const inner = size - rim * 2;
   return (
     <View style={{ width: size, height: size + size * 0.035 }}>
       <View style={{ position: 'absolute', left: 0, top: size * 0.035, width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(20,20,40,0.24)' }} />
       <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(20,20,40,0.10)', alignItems: 'center', justifyContent: 'center' }}>
-        {recipe
-          ? <FoodImage recipe={recipe} width={inner} height={inner} radius={inner / 2} style={dim ? { opacity: 0.45 } : undefined} />
+        {recipe || food
+          ? <FoodImage recipe={recipe} food={food} width={inner} height={inner} radius={inner / 2} style={dim ? { opacity: 0.45 } : undefined} />
           : children ?? <View style={{ width: size * 0.72, height: size * 0.72, borderRadius: size, borderWidth: 2, borderColor: '#E3E6EB' }} />}
       </View>
     </View>

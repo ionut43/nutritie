@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../data/ingredients';
+import { genericId } from '../data/generic_photos';
 import { RECIPE } from '../data/recipes';
 import { hasPicture } from '../logic/picture';
 import { addDays, DAY_NAMES, DAY_SHORT, fromISO, toISO, weekdayMon } from '../logic/dates';
@@ -463,7 +464,7 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
   const r = entry.ref?.startsWith('r:') ? RECIPE[entry.ref.slice(2)] : undefined;
   return (
     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: t.card, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border, padding: 10 }}>
-      {r ? <FoodImage recipe={r} size={52} radius={26} /> : (
+      {r || genericId(entry.ref) ? <FoodImage recipe={r} food={genericId(entry.ref)} size={52} radius={26} /> : (
         <View style={{ width: 52, height: 52, borderRadius: 12, backgroundColor: t.arcMid, alignItems: 'center', justifyContent: 'center' }}><Icon name="restaurant" color="#fff" /></View>
       )}
       <View style={{ flex: 1 }}>

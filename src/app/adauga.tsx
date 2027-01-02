@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { genericId } from '../data/generic_photos';
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { daysBetween, DAY_NAMES, fromISO, todayISO, weekdayMon } from '../logic/dates';
@@ -234,6 +235,7 @@ function FoodThumb({ item, size = 46 }: { item: FoodItem; size?: number }) {
   const t = useTheme();
   if (item.recipeId) return <FoodImage recipe={RECIPE[item.recipeId]} size={size} radius={14} />;
   if (item.ingId) return <IngImage id={item.ingId} size={size} />;
+  if (genericId(item.ref)) return <FoodImage food={genericId(item.ref)} size={size} radius={14} />;
   return (
     <View style={{ width: size, height: size, borderRadius: 14, backgroundColor: t.warnSoft, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="fast-food" color={t.warn} size={size * 0.45} />

@@ -120,7 +120,7 @@ function candidateOf(id: string, _dark?: boolean): Candidate | null {
 function CandImage({ id, size, width, height }: { id: string; size?: number; width?: number | `${number}%`; height?: number }) {
   const t = useTheme();
   const r = RECIPE[id];
-  if (r) return <FoodImage recipe={r} size={size} width={width} height={height} radius={16} />;
+  if (r || GENERIC[id]) return <FoodImage recipe={r} food={r ? undefined : id} size={size} width={width} height={height} radius={16} />;
   return (
     <View style={{ width: width ?? size, height: height ?? size, borderRadius: 16, backgroundColor: t.warnSoft, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="fast-food" size={30} color={t.warn} />
