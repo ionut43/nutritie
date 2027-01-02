@@ -23,6 +23,10 @@ import { startSync, stopSync, syncNow } from '../sync/family';
 
 installWebShims();
 
+// o pagină deschisă direct (reîncărcare pe iPhone, notificare, rețetă primită) are dedesubt paginile principale,
+// altfel „Închide” și „Înapoi” nu aveau unde să ducă
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const hydrated = useStore((s) => s.hydrated);
   const loadError = useStore((s) => s.loadError);
