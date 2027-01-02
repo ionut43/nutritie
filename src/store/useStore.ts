@@ -292,6 +292,15 @@ export const useStore = create<State>()(
         return out;
       };
 
+      /** o masă debifată: dacă între timp cineva a plecat din casă, porțiile ei se socotesc din nou */
+      const reopened = (planId: string, keys: string[]) => {
+        const s = get();
+        const ids = new Set(s.members.map((m) => m.id));
+        const open = new Set(keys.map((k) => k.split('|').slice(-2).join('|')));
+        const stale = s.plans[planId]?.meals.some((m) => open.has(`${m.day}|${m.slot}`) && m.shares.some((x) => !x.memberId.startsWith('guest') && !ids.has(x.memberId)));
+        if (stale) s.refitPlans();
+      };
+
       return {
         ...initial,
         hydrated: false,
@@ -704,6 +713,7 @@ export const useStore = create<State>()(
             plans: { ...s.plans, [planId]: { ...p, eaten: p.eaten.filter((k) => k !== key), skipped: [...new Set([...(p.skipped ?? []), key])] } },
             foodLog: s.foodLog.filter((f) => !(f.planId === planId && f.mealKey === key)),
           });
+          reopened(planId, [key]);
         },
         toggleEaten: (planId, day, slot, asTodo, override) => {
           const s = get();
@@ -719,6 +729,7 @@ export const useStore = create<State>()(
               plans: { ...s.plans, [planId]: { ...p, eaten: p.eaten.filter((k) => k !== key), skipped: asTodo ? p.skipped : [...new Set([...(p.skipped ?? []), key])] } },
               foodLog: s.foodLog.filter((f) => !(f.planId === planId && f.mealKey === key)),
             });
+            reopened(planId, [key]);
             return;
           }
           // o masă care se pregătește pe loc (mic dejun, gustare) se consideră pregătită când e mâncată
@@ -766,15 +777,18 @@ export const useStore = create<State>()(
         },
 
         addFood: (e) => set((s) => ({ foodLog: [...s.foodLog, { ...e, id: uid('f') }] })),
-        removeFood: (id) => set((s) => {
-          const f = s.foodLog.find((x) => x.id === id);
-          let plans = s.plans;
-          if (f?.planId && f.mealKey && plans[f.planId]) {
-            const p = plans[f.planId];
-            plans = { ...plans, [f.planId]: { ...p, eaten: p.eaten.filter((k) => k !== f.mealKey) } };
-          }
-          return { foodLog: s.foodLog.filter((x) => x.id !== id), plans };
-        }),
+        removeFood: (id) => {
+          const f = get().foodLog.find((x) => x.id === id);
+          set((s) => {
+            let plans = s.plans;
+            if (f?.planId && f.mealKey && plans[f.planId]) {
+              const p = plans[f.planId];
+              plans = { ...plans, [f.planId]: { ...p, eaten: p.eaten.filter((k) => k !== f.mealKey) } };
+            }
+            return { foodLog: s.foodLog.filter((x) => x.id !== id), plans };
+          });
+          if (f?.planId && f.mealKey) reopened(f.planId, [f.mealKey]);
+        },
         addWeight: (kg, dateISO = todayISO()) => set((s) => {
           const mid = activeId(s);
           const weightLog = [...s.weightLog.filter((w) => !(w.dateISO === dateISO && (w.memberId ?? mainId(s)) === mid)), { dateISO, kg, memberId: mid }]
