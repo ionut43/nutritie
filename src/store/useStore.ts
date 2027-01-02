@@ -261,7 +261,7 @@ const bumpSkip = (ratings: Ratings, id: string): Ratings => {
 };
 
 /** prețurile cele mai noi: cele luate de tine sau cele venite cu aplicația */
-function usePrices(own?: LivePrices) {
+function applyPrices(own?: LivePrices) {
   const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt);
   setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices);
 }
@@ -460,7 +460,7 @@ export const useStore = create<State>()(
           next.plans = Object.fromEntries(Object.entries(next.plans ?? {}).filter(([, p]) =>
             p.meals.every((m) => RECIPE[m.recipeId] || (next.customRecipes ?? []).some((c) => c.id === m.recipeId))));
           syncRegistry(next.customRecipes ?? [], next.customIngredients ?? []);
-          usePrices(next.livePrices);
+          applyPrices(next.livePrices);
           set(next);
           return true;
           } catch { return false; }
@@ -868,7 +868,7 @@ export const useStore = create<State>()(
           return;
         }
         syncRegistry(state.customRecipes ?? [], state.customIngredients ?? []);
-        usePrices(state.livePrices);
+        applyPrices(state.livePrices);
         allowWrites();
         useStore.setState({ hydrated: true, loadError: undefined });
       },
