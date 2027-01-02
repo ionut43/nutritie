@@ -19,9 +19,7 @@ import type {
   Aisle,
   Allergen, AvoidKind, BreakfastPref, Cuisine, Diet, Equipment, FastPref, Goal, JobActivity, MealStyle, Member, SlotPref, Pregnancy, Settings, Slot, TrainType,
 } from '../logic/types';
-import { tick } from './haptics';
 import type { IlloName } from './illustrations';
-import { ToolArt } from './ToolArt';
 import { Btn, Card, Chip, DISPLAY, Field, Icon, type IconName, IngImage, NumberField, Option, Row, Segmented, T, Tile, TileGrid, useTheme } from './kit';
 import { StoreBadge } from './shared';
 import { CUISINE_LABEL, CUISINE_SAMPLE } from './visual';
@@ -316,7 +314,7 @@ export function CuisineForm({ s, onChange }: { s: Settings; onChange: (p: Partia
         {(Object.keys(CUISINE_LABEL) as Cuisine[]).map((c) => {
           const v = cur[c];
           return (
-            <Pressable key={c} onPress={() => cycle(c)} style={({ pressed }) => ({ width: '31%', borderRadius: 20, overflow: 'hidden', backgroundColor: t.card, borderWidth: 2.5,
+            <Pressable accessibilityRole="button" key={c} onPress={() => cycle(c)} style={({ pressed }) => ({ width: '31%', borderRadius: 20, overflow: 'hidden', backgroundColor: t.card, borderWidth: 2.5,
               borderColor: v === 1 ? t.accent : v === -1 ? t.danger : 'transparent', transform: [{ scale: pressed ? 0.96 : 1 }] })}>
               <View>
                 <Image2 src={RECIPE_PHOTO[CUISINE_SAMPLE[c] ?? ""]} dim={v === -1} />
@@ -366,10 +364,10 @@ export function TasteForm({ value, onChange }: { value: Record<string, 1 | -1>; 
               <View style={{ padding: 8, gap: 8 }}>
                 <Text numberOfLines={2} style={{ color: t.text, fontWeight: '700', fontSize: 13, minHeight: 34 }}>{RECIPE[id].name}</Text>
                 <Row gap={6}>
-                  <Pressable onPress={() => set(-1)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === -1 ? t.danger : t.chip }}>
+                  <Pressable onPress={() => set(-1)} accessibilityRole="button" accessibilityLabel={tr('Nu-mi place')} aria-selected={v === -1} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === -1 ? t.danger : t.chip }}>
                     <Ionicons name="thumbs-down" size={18} color={v === -1 ? '#fff' : t.muted} />
                   </Pressable>
-                  <Pressable onPress={() => set(1)} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === 1 ? t.accent : t.chip }}>
+                  <Pressable onPress={() => set(1)} accessibilityRole="button" accessibilityLabel={tr('Îmi place')} aria-selected={v === 1} style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12, backgroundColor: v === 1 ? t.accent : t.chip }}>
                     <Ionicons name="thumbs-up" size={18} color={v === 1 ? '#fff' : t.muted} />
                   </Pressable>
                 </Row>
@@ -420,32 +418,16 @@ function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
-const EQUIPMENT_SHORT: Record<Equipment, string> = {
-  plita: 'Aragaz / plită', cuptor: 'Cuptor', microunde: 'Microunde', airfryer: 'Air fryer', blender: 'Blender',
-  mixer: 'Mixer', robot: 'Robot bucătărie', multicooker: 'Multicooker', grill: 'Grill', toaster: 'Toaster',
-};
-
-/** uneltele pe raft: ce ai stă colorat, ce n-ai rămâne gri */
+/** de ce ai nevoie ca să gătești rețeta */
 export function EquipmentForm({ value, onChange }: { value: Equipment[]; onChange: (v: Equipment[]) => void }) {
-  const t = useTheme();
-  const all = Object.keys(EQUIPMENT_LABEL) as Equipment[];
   return (
-    <View style={{ gap: 14 }}>
-      <T>Atinge ce ai și îl pun pe raft. Planul alege doar rețete pe care le poți găti.</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
-        {all.map((e) => {
-          const on = value.includes(e);
-          return (
-            <Pressable key={e} onPress={() => { tick(); onChange(toggle(value, e)); }} accessibilityRole="checkbox" accessibilityLabel={tr(EQUIPMENT_SHORT[e])} accessibilityState={{ checked: on }}
-              style={({ pressed }) => ({ width: '50%', alignItems: 'center', opacity: pressed ? 0.7 : 1 })}>
-              <View style={{ transform: [{ scale: on ? 1 : 0.84 }], transformOrigin: 'bottom' }}><ToolArt name={e} on={on} /></View>
-              <View style={{ width: '100%', height: 10, backgroundColor: on ? '#B5713A' : t.border }} />
-              <T style={{ fontFamily: DISPLAY, marginTop: 6 }} color={on ? t.text : t.muted}>{EQUIPMENT_SHORT[e]}</T>
-              <T v="small">{on ? 'pe raft' : 'nu am'}</T>
-            </Pressable>
-          );
-        })}
-      </View>
+    <View style={{ gap: 10 }}>
+      <T v="small">Alege doar ce trebuie neapărat. Rețeta intră în plan numai la cine are uneltele astea.</T>
+      <Row wrap gap={8}>
+        {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((e) => (
+          <Chip key={e} label={EQUIPMENT_LABEL[e]} selected={value.includes(e)} onPress={() => onChange(toggle(value, e))} />
+        ))}
+      </Row>
     </View>
   );
 }
@@ -558,7 +540,7 @@ export function CookingForm({ s, onChange }: { s: Settings; onChange: (p: Partia
 function DayDot({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" aria-checked={selected} style={({ pressed }) => ({ alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
       <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? t.primary : t.chip }}>
         <Ionicons name="flame" size={20} color={selected ? '#fff' : t.border} />
       </View>
@@ -604,7 +586,7 @@ export function StoresForm({ s, onChange }: { s: Settings; onChange: (p: Partial
         {STORES.map((st) => {
           const on = stores.includes(st.id);
           return (
-            <Pressable key={st.id} onPress={() => {
+            <Pressable accessibilityRole="button" key={st.id} onPress={() => {
               const n = toggle(stores, st.id);
               onChange({ stores: n, mainStore: n.includes(main as StoreId) ? main : n[0] });
             }} style={({ pressed }) => ({ width: '48%', padding: 14, borderRadius: 20, backgroundColor: on ? t.card : t.chip, borderWidth: 2.5,
@@ -642,7 +624,7 @@ export function ToggleRow({ title, desc, value, onChange }: { title: string; des
         <T v="h3" style={{ fontSize: 15 }}>{title}</T>
         {desc ? <T v="small">{desc}</T> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: t.primary }} />
+      <Switch accessibilityLabel={tr(title)} value={value} onValueChange={onChange} trackColor={{ true: t.primary }} />
     </Card>
   );
 }
@@ -680,7 +662,7 @@ export function IngredientPicker({ visible, onClose, onPick, exclude = [], inclu
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40 }}
           renderItem={({ item }) => (
-            <Pressable onPress={() => { onPick(item.id); setQ(''); }}
+            <Pressable accessibilityRole="button" onPress={() => { onPick(item.id); setQ(''); }}
               style={({ pressed }) => ({ paddingVertical: 10, borderBottomWidth: 0.5, borderColor: t.border, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.6 : 1 })}>
               <IngImage id={item.id} size={40} />
               <T style={{ flex: 1 }}>{item.name}</T>

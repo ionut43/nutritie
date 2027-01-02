@@ -71,7 +71,8 @@ export function docsFromState(s: SyncSlice): Map<string, { kind: DocKind; key: s
   put('pantry', 'all', s.pantry);
   for (const m of s.members) put('member', m.id, publicMember(m));
   put('settings', 'casa', Object.fromEntries(SHARED_SETTINGS.filter((k) => s.settings[k] !== undefined).map((k) => [k, s.settings[k]])));
-  for (const r of s.customRecipes) put('recipe', r.id, r);
+  // poza e un fișier de pe telefonul ăsta: adresa ei nu înseamnă nimic pe altul
+  for (const { photo: _photo, ...r } of s.customRecipes) put('recipe', r.id, r);
   for (const i of s.customIngredients) put('ingredient', i.id, i);
   return out;
 }
@@ -79,10 +80,16 @@ export function docsFromState(s: SyncSlice): Map<string, { kind: DocKind; key: s
 /**
  * Același plan schimbat pe două telefoane deodată: păstrez ce s-a bifat pe amândouă
  * (mese mâncate, gătiri făcute, produse cumpărate). Un plan refăcut („Alt plan”) îl înlocuiește pe cel vechi.
+ * `selfId`: bifele tale de mese sunt cele de aici, ale celorlalți cele de pe server (altfel o masă debifată revine).
  */
-export function mergePlan(local: WeekPlan, remote: WeekPlan): WeekPlan {
+export function mergePlan(local: WeekPlan, remote: WeekPlan, selfId?: string): WeekPlan {
   if (local.createdAt !== remote.createdAt) return local.createdAt > remote.createdAt ? local : remote;
   const union = (a?: string[], b?: string[]) => (a || b ? [...new Set([...(b ?? []), ...(a ?? [])])] : undefined);
+  const meals = (a?: string[], b?: string[]) => {
+    if (!selfId || (!a && !b)) return union(a, b);
+    const mine = (k: string) => k.startsWith(`${selfId}|`);
+    return [...new Set([...(b ?? []).filter((k) => !mine(k)), ...(a ?? []).filter(mine)])];
+  };
   const doneL = new Set(local.sessions.filter((x) => x.done).map((x) => x.id));
   const checkedL = new Map(local.shopping.map((x) => [x.ingId, !!x.checked]));
   const atL = local.shopAt ?? {}, atR = remote.shopAt ?? {};
@@ -97,8 +104,8 @@ export function mergePlan(local: WeekPlan, remote: WeekPlan): WeekPlan {
   for (const [k, v] of Object.entries(atL)) if (v > (shopAt[k] ?? 0)) shopAt[k] = v;
   return {
     ...remote,
-    eaten: union(local.eaten, remote.eaten) ?? [],
-    skipped: union(local.skipped, remote.skipped),
+    eaten: meals(local.eaten, remote.eaten) ?? [],
+    skipped: meals(local.skipped, remote.skipped),
     locked: union(local.locked, remote.locked),
     shoppingDone: remote.shoppingDone || local.shoppingDone || undefined,
     sessions: remote.sessions.map((x) => (doneL.has(x.id) && !x.done ? { ...x, done: true } : x)),
@@ -148,11 +155,12 @@ export function mergeSettings(base: Partial<Settings>, local: Settings, remote: 
  * iar la planuri se combină bifele de pe ambele telefoane.
  * `selfId`: membrul care ești tu pe telefonul ăsta (profilul tău îl ții tu).
  */
-export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Set<string>, shadow: SyncShadow = {}): { patch: Partial<SyncSlice>; added: string[]; removed: string[]; shadow: SyncShadow } {
+export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Set<string>, shadow: SyncShadow = {}): { patch: Partial<SyncSlice>; added: string[]; removed: string[]; shadow: SyncShadow; merged: string[] } {
   const patch: Partial<SyncSlice> = {};
   const seen: SyncShadow = { ...shadow };
   const added: string[] = [];
   const removed: string[] = [];
+  const merged: string[] = [];
   let plans = s.plans, members = s.members, recipes = s.customRecipes, ings = s.customIngredients;
   for (const d of docs) {
     const id = docId(d.kind, d.key);
@@ -160,8 +168,10 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
     if (d.kind === 'plan') {
       const local = plans[d.key];
       if (d.deleted || !d.data) { if (local && !mine) { plans = { ...plans }; delete plans[d.key]; } continue; }
+      if (!local && mine) continue; // l-ai șters aici și încă n-a plecat: nu revine
       const remote = d.data as WeekPlan;
-      plans = { ...plans, [d.key]: local && mine ? mergePlan(local, remote) : remote };
+      plans = { ...plans, [d.key]: local && mine ? mergePlan(local, remote, selfId) : remote };
+      if (local && mine) merged.push(d.key);
     } else if (d.kind === 'pantry') {
       if (d.deleted || !Array.isArray(d.data)) continue;
       const remote = d.data as PantryItem[];
@@ -183,6 +193,7 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
         if (has) { members = members.filter((m) => m.id !== d.key); removed.push(d.key); }
         continue;
       }
+      if (!has && mine && !hasOwnPhone(d.key)) continue; // șters aici; cine are telefonul lui vine mereu de la el
       const m = { ...sharedMember(d.data as Member), id: d.key };
       // profilul cuiva cu telefonul lui vine mereu de la el; pe cei adăugați de mână (copii, bunici) îi păstrez cu datele scrise aici
       if (has) {
@@ -192,11 +203,14 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
       else { members = [...members, m]; added.push(d.key); }
     } else if (d.kind === 'recipe') {
       if (d.deleted || !d.data) { if (!mine) recipes = recipes.filter((r) => r.id !== d.key); continue; }
-      if (mine && recipes.some((r) => r.id === d.key)) continue;
-      recipes = [...recipes.filter((r) => r.id !== d.key), { ...(d.data as Recipe), id: d.key }];
+      if (mine) continue; // schimbată sau ștearsă aici: pleacă a ta
+      // poza făcută pe telefonul ăsta rămâne; cea de pe alt telefon nu se poate deschide aici
+      const { photo: _theirs, ...got } = d.data as Recipe;
+      const photo = recipes.find((r) => r.id === d.key)?.photo;
+      recipes = [...recipes.filter((r) => r.id !== d.key), { ...got, id: d.key, ...(photo ? { photo } : {}) }];
     } else if (d.kind === 'ingredient') {
       if (d.deleted || !d.data) { if (!mine) ings = ings.filter((r) => r.id !== d.key); continue; }
-      if (mine && ings.some((r) => r.id === d.key)) continue;
+      if (mine) continue;
       ings = [...ings.filter((r) => r.id !== d.key), { ...(d.data as Ingredient), id: d.key }];
     }
   }
@@ -204,7 +218,7 @@ export function applyDocs(s: SyncSlice, docs: Doc[], selfId: string, pending: Se
   if (members !== s.members) patch.members = members;
   if (recipes !== s.customRecipes) patch.customRecipes = recipes;
   if (ings !== s.customIngredients) patch.customIngredients = ings;
-  return { patch, added, removed, shadow: seen };
+  return { patch, added, removed, shadow: seen, merged };
 }
 
 /**

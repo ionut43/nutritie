@@ -6,6 +6,9 @@ import { ensureUser } from './family';
 /** o rețetă publicată de cineva (pentru „Rețete de la alții”) */
 export interface PublicRecipe { id: string; author_id: string; author_name: string; name: string; moments: Moment[]; recipe: Payload; created_at: string }
 
+/** serverul n-a schimbat nimic: fără verificare, aplicația spunea că a reușit */
+const NOT_MINE = 'Nu o pot schimba de aici: a fost publicată de pe alt telefon sau nu mai e afișată.';
+
 export async function listPublic(search?: string, moment?: Moment): Promise<PublicRecipe[]> {
   let q = supabase.from('public_recipes').select('id,author_id,author_name,name,moments,recipe,created_at').order('created_at', { ascending: false }).limit(60);
   if (search?.trim()) q = q.ilike('name', `%${search.trim().replace(/[%_]/g, '')}%`);
@@ -20,8 +23,9 @@ export async function publishRecipe(r: Recipe, customIngredients: Ingredient[], 
   await ensureUser();
   const row = { author_name: authorName.trim().slice(0, 60) || 'Anonim', name: r.name.trim().slice(0, 120), moments: momentsOf(r), recipe: recipePayload({ ...r, author: authorName.trim() || r.author }, customIngredients), updated_at: new Date().toISOString() };
   if (existingId) {
-    const { error } = await supabase.from('public_recipes').update(row).eq('id', existingId);
+    const { data, error } = await supabase.from('public_recipes').update(row).eq('id', existingId).select('id');
     if (error) throw error;
+    if (!data?.length) throw new Error(NOT_MINE);
     return existingId;
   }
   const { data, error } = await supabase.from('public_recipes').insert(row).select('id').single();
@@ -30,8 +34,9 @@ export async function publishRecipe(r: Recipe, customIngredients: Ingredient[], 
 }
 
 export async function unpublishRecipe(id: string): Promise<void> {
-  const { error } = await supabase.from('public_recipes').delete().eq('id', id);
+  const { data, error } = await supabase.from('public_recipes').delete().eq('id', id).select('id');
   if (error) throw error;
+  if (!data?.length) throw new Error(NOT_MINE);
 }
 
 export async function reportRecipe(id: string): Promise<void> {

@@ -3,9 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
-import { todayISO } from '../logic/dates';
+import { daysBetween, DAY_NAMES, fromISO, todayISO, weekdayMon } from '../logic/dates';
 import { computeTargets } from '../logic/energy';
+import { fmtQty } from '../logic/format';
 import { amountLabel, foodFromRef, macrosFor, recentFoods, recipeOfEntry, searchFoods, type FoodItem } from '../logic/foods';
 import { parseMealText } from '../logic/freeText';
 import { perServing } from '../logic/nutrition';
@@ -34,6 +36,8 @@ export default function AddFood() {
   const mainMemberId = members.find((m) => m.isMain)?.id;
   const dateISO = params.date ?? todayISO();
   const isToday = dateISO === todayISO();
+  const dayName = isToday ? 'Azi' : daysBetween(dateISO, todayISO()) === 1 ? 'Ieri' : DAY_NAMES[weekdayMon(fromISO(dateISO))];
+  const scan = (mode: 'farfurie' | 'cod') => router.replace({ pathname: '/scanare', params: { mode, ...(isToday ? {} : { date: dateISO }) } });
   const myLog = useMemo(() => foodLog.filter((f) => ownedBy(main?.id, mainMemberId, f.memberId)), [foodLog, main?.id, mainMemberId]);
   const recents = useMemo(() => recentFoods(myLog, 8), [myLog]);
   const favs = useMemo(() => favFoods.map((r) => foodFromRef(r)).filter(Boolean) as FoodItem[], [favFoods]);
@@ -45,9 +49,9 @@ export default function AddFood() {
 
   const found = main ? planForDate(plans, dateISO) : undefined;
   const planMeals = found && main ? found.plan.meals
-    .filter((m) => m.day === found.day && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
+    .filter((m) => m.day === found.day && m.shares.some((x) => x.memberId === main.id) && !found.plan.eaten.includes(eatenKey(main.id, m.day, m.slot)))
     .sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)) : [];
-  const [mode, setMode] = useState<Mode>(planMeals.length && !params.date ? 'plan' : 'cauta');
+  const [mode, setMode] = useState<Mode>(planMeals.length && !params.date && !params.slot ? 'plan' : 'cauta');
   const [selSlot, setSelSlot] = useState<Slot | undefined>(planMeals[0]?.slot);
   const sel = planMeals.find((m) => m.slot === selSlot) ?? planMeals[0];
   const planFactor = sel && main ? sel.shares.find((x) => x.memberId === main.id)?.factor ?? 1 : 1;
@@ -83,15 +87,15 @@ export default function AddFood() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30, gap: 16 }} keyboardShouldPersistTaps="handled">
           <Row style={{ justifyContent: 'space-between' }}>
-            <T v="h1">{isToday ? 'Ce ai mâncat?' : 'Ce ai mâncat ieri?'}</T>
-            <IconBtn icon="close" onPress={() => router.back()} />
+            <T v="h1">{isToday ? 'Ce ai mâncat?' : `Ce ai mâncat ${dayName.toLowerCase()}?`}</T>
+            <IconBtn icon="close" label="Închide" onPress={() => router.back()} />
           </Row>
 
           {/* arcul în mic: bucata transparentă e masa pe care o adaugi acum */}
           <Row gap={14} style={{ backgroundColor: t.bg, borderRadius: 18, padding: 12 }}>
             <MealArc target={tg.kcal} pieces={pieces} preview={preview} size={132} stroke={14} center={false} />
             <View style={{ flex: 1, gap: 2 }}>
-              <T v="small">{preview > 0 ? 'După masa asta' : isToday ? 'Azi' : 'Ieri'}</T>
+              <T v="small">{preview > 0 ? 'După masa asta' : dayName}</T>
               <Count value={Math.abs(left)} size={30} color={left < 0 ? t.warn : t.text} />
               <T v="small">{left < 0 ? 'kcal peste țintă' : preview > 0 ? `kcal îți mai rămân${isToday ? ' azi' : ''}` : 'kcal rămase'}</T>
             </View>
@@ -99,8 +103,8 @@ export default function AddFood() {
 
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {planMeals.length > 0 && <ModeTile icon="calendar-outline" label="Din plan" on={mode === 'plan'} onPress={() => setMode('plan')} />}
-            <ModeTile icon="camera-outline" label="Fă o poză" on={false} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'farfurie' } })} />
-            <ModeTile icon="barcode-outline" label="Cod" on={false} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'cod' } })} />
+            <ModeTile icon="camera-outline" label="Fă o poză" on={false} onPress={() => scan('farfurie')} />
+            <ModeTile icon="barcode-outline" label="Cod" on={false} onPress={() => scan('cod')} />
             <ModeTile icon="search" label="Scrie" on={mode === 'cauta'} onPress={() => setMode('cauta')} />
           </View>
 
@@ -110,7 +114,7 @@ export default function AddFood() {
                 const r = RECIPE[m.recipeId];
                 const on = m.slot === sel.slot;
                 return (
-                  <Pressable key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} accessibilityState={{ selected: on }}
+                  <Pressable accessibilityRole="button" key={m.slot} onPress={() => { setSelSlot(m.slot); setPortion(null); tick(); }} aria-selected={on}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: on ? 7 : 8, borderRadius: 16, backgroundColor: t.card,
                       borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? t.primary : t.border }}>
                     <FoodImage recipe={r} size={56} radius={28} />
@@ -128,7 +132,7 @@ export default function AddFood() {
                 {portions.map((p) => {
                   const on = Math.abs(p - por) < 0.01;
                   return (
-                    <Pressable key={p} onPress={() => { setPortion(p); tick(); }} accessibilityState={{ selected: on }}
+                    <Pressable accessibilityRole="button" key={p} onPress={() => { setPortion(p); tick(); }} aria-selected={on}
                       style={{ flex: 1, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : t.card,
                         borderWidth: on ? 0 : StyleSheet.hairlineWidth * 2, borderColor: t.border }}>
                       <T style={{ fontFamily: DISPLAY_X, fontSize: 17 }} color={on ? t.bg : t.text}>{fmtP(p)}</T>
@@ -137,12 +141,13 @@ export default function AddFood() {
                   );
                 })}
               </View>
+              {RECIPE[sel.recipeId] && <PortionWhat recipeId={sel.recipeId} factor={por} />}
               <Btn title={`Adaugă masa, ${Math.round(selKcal).toLocaleString('ro-RO')} kcal`} icon="add"
                 onPress={() => { toggleEaten(found!.plan.id, sel.day, sel.slot, false, por); done(); }} />
             </View>
           ) : (
             <View style={{ gap: 12 }}>
-              <Field value={q} onChangeText={setQ} placeholder={tr("ex. o shaorma mare și un ayran")} icon="create-outline" autoFocus={!planMeals.length} />
+              <Field value={q} onChangeText={setQ} placeholder={tr("ex. o shaorma mare și un ayran")} icon="create-outline" autoFocus={!planMeals.length || !!params.slot} />
 
               {parsed.length > 0 && (
                 <Card style={{ gap: 8 }}>
@@ -171,7 +176,7 @@ export default function AddFood() {
               )}
 
               <Row>
-                <Btn title="Cod de bare" icon="barcode" variant="secondary" small style={{ flex: 1 }} onPress={() => router.replace({ pathname: '/scanare', params: { mode: 'cod' } })} />
+                <Btn title="Cod de bare" icon="barcode" variant="secondary" small style={{ flex: 1 }} onPress={() => scan('cod')} />
                 <Btn title="Doar calorii" icon="create" variant="secondary" small style={{ flex: 1 }} onPress={() => setQuick(true)} />
               </Row>
             </View>
@@ -191,10 +196,31 @@ export default function AddFood() {
   );
 }
 
+/** porția pe înțeles: cât din fiecare ingredient înseamnă ce ai ales */
+function PortionWhat({ recipeId, factor }: { recipeId: string; factor: number }) {
+  const t = useTheme();
+  const r = RECIPE[recipeId];
+  const k = factor / r.servings;
+  const main = r.ing.filter(([id, g]) => ING[id] && !ING[id].staple && g * k >= 5).sort((a, b) => b[1] - a[1]);
+  if (!main.length) return null;
+  return (
+    <View style={{ gap: 4, padding: 12, borderRadius: 16, backgroundColor: t.bg }}>
+      <T v="small" style={{ fontWeight: '700' }}>Asta înseamnă cam (cântărit înainte de gătit):</T>
+      {main.slice(0, 5).map(([id, g]) => (
+        <Row key={id} style={{ justifyContent: 'space-between' }}>
+          <T style={{ flex: 1 }} numberOfLines={1}>{ING[id].name}</T>
+          <T style={{ fontFamily: DISPLAY }}>{fmtQty(id, g * k)}</T>
+        </Row>
+      ))}
+      {main.length > 5 && <T v="small">și câteva în cantități mai mici</T>}
+    </View>
+  );
+}
+
 function ModeTile({ icon, label, on, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; label: string; on: boolean; onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }}
+    <Pressable onPress={onPress} accessibilityRole="tab" aria-selected={on}
       style={({ pressed }) => ({ flex: 1, height: 74, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 6,
         backgroundColor: on ? t.primarySoft : t.card, borderWidth: on ? 2 : StyleSheet.hairlineWidth * 2, borderColor: on ? t.primary : t.border,
         transform: [{ scale: pressed ? 0.96 : 1 }] })}>
@@ -229,14 +255,14 @@ function List({ title, items, onPick, onQuickAdd }: {
           return (
             <View key={x.item.ref + i}>
               {i > 0 && <Divider />}
-              <Pressable onPress={() => onPick(x)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
+              <Pressable accessibilityRole={onQuickAdd ? undefined : 'button'} onPress={() => onPick(x)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, opacity: pressed ? 0.6 : 1 })}>
                 <FoodThumb item={x.item} />
                 <View style={{ flex: 1 }}>
                   <T style={{ fontWeight: '700' }} numberOfLines={1}>{x.item.name}</T>
                   <T v="small">{amountLabel(x.item, x.amount)} · {Math.round(m.kcal)} kcal · {Math.round(m.p)} g prot.</T>
                 </View>
                 {onQuickAdd
-                  ? <IconBtn icon="add" size={34} tone="primary" onPress={() => onQuickAdd(x)} />
+                  ? <IconBtn icon="add" label={`Adaugă ${x.item.name}`} size={34} tone="primary" onPress={() => onQuickAdd(x)} />
                   : <Icon name="chevron-forward" color={t.muted} size={18} />}
               </Pressable>
             </View>
@@ -268,7 +294,7 @@ function AmountSheet({ value, onClose, onAdd, fav, onFav }: {
               <T v="h2" numberOfLines={2}>{item.name}</T>
               <T v="small">{portion ? (item.portionG ? `1 porție ≈ ${item.portionG} g` : 'porția din rețetă') : 'valori la 100 g'}</T>
             </View>
-            <IconBtn icon={fav ? 'star' : 'star-outline'} color={fav ? t.warn : t.muted} onPress={onFav} />
+            <IconBtn icon={fav ? 'star' : 'star-outline'} label={fav ? 'Scoate de la favorite' : 'Pune la favorite'} color={fav ? t.warn : t.muted} onPress={onFav} />
           </Row>
           <Row style={{ justifyContent: 'space-between' }}>
             {([['kcal', m.kcal, t.primary], ['proteine', m.p, t.protein], ['carbo', m.c, t.carbs], ['grăsimi', m.f, t.fat]] as const).map(([l, v, c]) => (

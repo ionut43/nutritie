@@ -3,20 +3,20 @@ import React, { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ING } from '../data/ingredients';
 import { RECIPES } from '../data/recipes';
-import { todayISO } from '../logic/dates';
 import { fmtQty, fromShown, toShown, unitOf } from '../logic/format';
 import { hasEquipment, mergeRestrictions, recipeFits } from '../logic/nutrition';
 import { daysLeft, recipesFromPantry } from '../logic/pantry';
 import type { PantryItem } from '../logic/types';
 import { useStore } from '../store/useStore';
 import { IngredientPicker } from './forms';
+import { useToday } from './useToday';
 import { Btn, Card, Chip, DISPLAY, Empty, FoodImage, IngImage, NumberField, Row, Section, T, useTheme } from './kit';
 
 export function PantryView() {
   const t = useTheme();
   const router = useRouter();
   const { pantry, members, settings, disliked, addPantry, setPantryQty, removePantry } = useStore();
-  const today = todayISO();
+  const today = useToday();
   const [picker, setPicker] = useState(false);
   const [adding, setAdding] = useState<{ ingId: string; g: number; days: number } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export function PantryView() {
             {suggestions.map((m) => {
               const miss = m.missing.filter((id) => !ING[id]?.staple && !ING[id]?.basic);
               return (
-                <Pressable key={m.recipe.id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id: m.recipe.id } })}
+                <Pressable accessibilityRole="button" key={m.recipe.id} onPress={() => router.push({ pathname: '/reteta/[id]', params: { id: m.recipe.id } })}
                   style={{ width: 168, borderRadius: 18, overflow: 'hidden', backgroundColor: t.card, borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border }}>
                   <FoodImage recipe={m.recipe} width={168} height={110} radius={0} />
                   <View style={{ padding: 10, gap: 2 }}>
@@ -121,7 +121,7 @@ export function PantryView() {
             <Pressable style={{ backgroundColor: t.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, gap: 14, paddingBottom: 34 }}>
               <Row gap={12}><IngImage id={editing.ingId} size={52} /><T v="h2" style={{ flex: 1 }}>{ING[editing.ingId]?.name}</T></Row>
               <T v="small">{expiryText(daysLeft(editing, today))}</T>
-              <NumberField label="Cât mai ai" value={toShown(editing.ingId, editing.g)} step={ING[editing.ingId]?.gPerPiece ?? 50} min={0} max={50000} suffix={unitOf(editing.ingId)} onChange={(v) => setPantryQty(editing.id, fromShown(editing.ingId, v))} />
+              <NumberField zeroAtEnd label="Cât mai ai" value={toShown(editing.ingId, editing.g)} step={ING[editing.ingId]?.gPerPiece ?? 50} min={0} max={50000} suffix={unitOf(editing.ingId)} onChange={(v) => setPantryQty(editing.id, fromShown(editing.ingId, v))} />
               <Row>
                 <Btn title="S-a terminat" icon="trash" variant="secondary" onPress={() => { removePantry(editing.id); setOpen(null); }} style={{ flex: 1 }} />
                 <Btn title="Gata" onPress={() => setOpen(null)} style={{ flex: 1 }} />
@@ -157,7 +157,7 @@ function Jar({ p, today, tint, onPress }: { p: PantryItem; today: string; tint: 
   const soon = left <= 3;
   const bg = tint === 'congelator' ? t.primarySoft : tint === 'camara' ? t.warnSoft : t.card;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ width: '31.6%', minHeight: 104, borderRadius: 14, padding: 10, gap: 5, backgroundColor: bg,
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ width: '31.6%', minHeight: 104, borderRadius: 14, padding: 10, gap: 5, backgroundColor: bg,
       borderWidth: StyleSheet.hairlineWidth * 2, borderColor: t.border, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
       <T numberOfLines={2} style={{ fontFamily: DISPLAY, fontSize: 14 }}>{i?.name}</T>
       <T v="small" style={{ fontSize: 12 }}>{fmtQty(p.ingId, p.g)}</T>

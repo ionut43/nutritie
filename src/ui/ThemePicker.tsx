@@ -14,7 +14,7 @@ export function ThemePicker({ value, onChange }: { value: ThemeId; onChange: (id
         const p = themePreview(th.id, darkMode && th.id !== 'piata' && th.id !== 'alexia');
         const on = value === th.id;
         return (
-          <Pressable key={th.id} onPress={() => onChange(th.id)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+          <Pressable key={th.id} onPress={() => onChange(th.id)} accessibilityRole="radio" aria-checked={on}
             style={({ pressed }) => ({ width: '48%', borderRadius: 18, overflow: 'hidden', borderWidth: on ? 3 : StyleSheet.hairlineWidth * 2,
               borderColor: on ? t.primary : t.border, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
             <View style={{ backgroundColor: p.bg, padding: 12, gap: 6, minHeight: 128 }}>

@@ -4,8 +4,9 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ING } from '../../data/ingredients';
 import { RECIPE } from '../../data/recipes';
-import { addDays, DAY_NAMES, fromISO, todayISO, toISO, weekdayMon } from '../../logic/dates';
+import { addDays, DAY_NAMES, fromISO, toISO, weekdayMon } from '../../logic/dates';
 import { computeTargets } from '../../logic/energy';
+import { foodFromRef, recipeOfEntry } from '../../logic/foods';
 import { daysLeft } from '../../logic/pantry';
 import { cookNext, mealKey, mealMacros, missingFor, sidesLabel, SLOT_ORDER } from '../../logic/planner';
 import { fmtRon } from '../../logic/format';
@@ -19,6 +20,7 @@ import { RefitBanner } from '../../ui/RefitBanner';
 import { LineRow } from '../../ui/table';
 import { Toast } from '../../ui/Toast';
 import { UpdateBanner } from '../../ui/UpdateBanner';
+import { useToday } from '../../ui/useToday';
 
 const stateIn = (plan: WeekPlan | undefined, who: string, m: PlannedMeal) => {
   const key = eatenKey(who, m.day, m.slot);
@@ -37,7 +39,7 @@ export default function Week() {
   const main = useActiveMember();
   const pantryOn = useFeature('camara');
   const owner = members.find((m) => m.isMain)?.id;
-  const today = todayISO();
+  const today = useToday();
   const [open, setOpen] = useState<{ plan: WeekPlan; meal: PlannedMeal } | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,11 +58,19 @@ export default function Week() {
   // masa primește doar ce se vede pe ea; ziua aleasă o ține ea, ca pagina asta să nu se refacă la fiecare zi
   const table = useMemo<TableDay[]>(() => days.map((d) => ({
     id: d.iso, hasPlan: !!d.plan,
-    meals: main ? d.meals.map((m) => ({
-      meal: m, state: stateIn(d.plan, main.id, m),
-      sub: [SLOT_SHORT[m.slot], `${RECIPE[m.recipeId]?.prep ?? 0} min`, `${Math.round(mealMacros(m, main.id).kcal)} kcal`, sidesLabel(m)].filter(Boolean).join(', '),
-    })) : [],
-  })), [days, main]);
+    meals: main ? d.meals.map((m) => {
+      const state = stateIn(d.plan, main.id, m);
+      // ce ai scris că ai mâncat la masa asta, în locul ei (nu pe lângă ea și nu desert)
+      const ate = state === 'done' ? [] : foodLog
+        .filter((f) => f.dateISO === d.iso && f.slot === m.slot && !f.mealKey && !f.extra && !f.desert && ownedBy(main.id, owner, f.memberId))
+        .map((f) => ({ id: f.id, label: f.label, recipe: recipeOfEntry(f, plans), ingId: f.ref ? foodFromRef(f.ref)?.ingId : undefined }));
+      return {
+        meal: m, state, ate: ate.length ? ate : undefined,
+        sub: ate.length ? 'Ai mâncat altceva. În plan era:'
+          : [SLOT_SHORT[m.slot], `${RECIPE[m.recipeId]?.prep ?? 0} min`, `${Math.round(mealMacros(m, main.id).kcal)} kcal`, sidesLabel(m)].filter(Boolean).join(', '),
+      };
+    }) : [],
+  })), [days, main, foodLog, plans, owner]);
   const ref = useRef<{ actions: (id: string, m: PlannedMeal) => TableAction[]; more: (id: string, m: PlannedMeal) => void }>({ actions: () => [], more: () => {} });
   const getActions = useCallback((id: string, m: PlannedMeal) => ref.current.actions(id, m), []);
   const more = useCallback((id: string, m: PlannedMeal) => ref.current.more(id, m), []);

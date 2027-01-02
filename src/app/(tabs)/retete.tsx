@@ -83,7 +83,7 @@ export default function Recipes() {
             <Field value={q} onChangeText={setQ} placeholder={tr("Caută un fel sau un ingredient")} icon="search" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 20 }}>
               {FILTERS.map(([v, l]) => (
-                <Pressable key={v} onPress={() => setF(v)} accessibilityRole="button" accessibilityState={{ selected: f === v }} style={{ minHeight: 44, justifyContent: 'center' }}>
+                <Pressable key={v} onPress={() => setF(v)} accessibilityRole="button" aria-selected={f === v} style={{ minHeight: 44, justifyContent: 'center' }}>
                   <T style={{ fontSize: 16, fontWeight: '700' }} color={f === v ? t.primary : t.muted}>{l}</T>
                 </Pressable>
               ))}

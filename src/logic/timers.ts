@@ -19,7 +19,7 @@ export function timersInStep(step: string): StepTimer[] {
     if (seconds < 20 || seconds > 6 * 3600) continue;
     const label = seconds >= 3600
       ? `${Math.floor(seconds / 3600)} h${seconds % 3600 ? ` ${Math.round((seconds % 3600) / 60)} min` : ''}`
-      : seconds >= 60 ? `${Math.round(seconds / 60)} min` : `${seconds} s`;
+      : seconds >= 60 ? `${Math.floor(seconds / 60)} min${Math.round(seconds % 60) ? ` ${Math.round(seconds % 60)} s` : ''}` : `${seconds} s`;
     if (!out.some((x) => x.seconds === seconds)) out.push({ label, seconds });
   }
   return out;

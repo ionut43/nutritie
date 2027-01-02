@@ -58,7 +58,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "tsx scripts/test-logic.ts && tsx scripts/test-save.ts && tsx scripts/test-deep.ts 200 && tsx scripts/test-parsers.ts 800 && tsx scripts/test-fuzz.ts 25 100",
+    "test": "tsx scripts/test-logic.ts && tsx scripts/test-save.ts && tsx scripts/test-bugs.ts && tsx scripts/test-deep.ts 200 && tsx scripts/test-parsers.ts 800 && tsx scripts/test-fuzz.ts 25 100",
     "fuzz": "tsx scripts/test-fuzz.ts 150 150",
     "typecheck": "tsc --noEmit",
     "postinstall": "patch-package",

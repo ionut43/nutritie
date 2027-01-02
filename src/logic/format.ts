@@ -33,7 +33,8 @@ export function fmtQty(ingId: string, g: number): string {
     const ml = g / (i.density ?? 1);
     if (ml < 20) {
       const lg = ml / 15;
-      return lg >= 0.75 ? `${nf(Math.round(lg * 2) / 2)} lingură${lg >= 1.5 ? 'i' : ''}` : `${Math.max(1, Math.round(ml / 5))} linguriță`;
+      const big = Math.round(lg * 2) / 2, small = Math.max(1, Math.round(ml / 5));
+      return lg >= 0.75 ? `${nf(big)} ${big > 1 ? 'linguri' : 'lingură'}` : `${small} ${small > 1 ? 'lingurițe' : 'linguriță'}`;
     }
     const r = roundG(ml);
     return r >= 1000 ? `${nf(r / 1000, 2)} l` : `${r} ml`;

@@ -38,7 +38,8 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
   const f = m.shares.find((x) => x.memberId === mainId)?.factor ?? 1;
   const ses = plan.sessions.find((s) => s.id === m.sessionId);
   const go = (fn: () => void) => { onClose(); setTimeout(fn, 60); };
-  const past = toISO(addDays(fromISO(plan.startISO), m.day)) <= todayISO();
+  const dateISO = toISO(addDays(fromISO(plan.startISO), m.day));
+  const past = dateISO <= todayISO();
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(14,20,32,0.45)' }} onPress={onClose} />
@@ -107,7 +108,7 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
           <Btn title="Am mâncat-o" icon="checkmark" variant={ses && !ses.done && !ses.nocook ? 'secondary' : 'primary'} onPress={() => { success(); toggleEaten(plan.id, m.day, m.slot); onClose(); }} />
         )}
         {past && <Btn title="Am mâncat altceva" variant="secondary" icon="swap-horizontal"
-          onPress={() => go(() => { skipMeal(plan.id, m.day, m.slot); router.push({ pathname: '/adauga', params: { slot: m.slot } }); })} />}
+          onPress={() => go(() => { skipMeal(plan.id, m.day, m.slot); router.push({ pathname: '/adauga', params: { slot: m.slot, ...(dateISO === todayISO() ? {} : { date: dateISO }) } }); })} />}
         {!past && (
           <Btn title={plan.locked?.includes(`${m.day}|${m.slot}`) ? 'Scoate lacătul' : 'Fixează cu lacătul'} variant="secondary" small
             icon={plan.locked?.includes(`${m.day}|${m.slot}`) ? 'lock-open' : 'lock-closed'}
@@ -133,11 +134,25 @@ export function MealSheet({ open, mainId, onClose, onSay }: { open: { plan: Week
 }
 
 
+type Why = 'fel' | 'ingredient' | 'greu' | 'azi';
+function WhyRow({ icon, title, hint, onPress }: { icon: React.ComponentProps<typeof Icon>['name']; title: string; hint: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button"
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
+      <Icon name={icon} size={22} color={t.primary} />
+      <View style={{ flex: 1 }}>
+        <T style={{ fontWeight: '600' }}>{title}</T>
+        <T v="small">{hint}</T>
+      </View>
+    </Pressable>
+  );
+}
+
 /** de ce nu-ți place: fiecare răspuns schimbă altceva (felul, un ingredient, cât de greu e, sau doar acum) */
 function DislikeWhy({ step, recipeIng, onBack, onPick }: {
-  step: 'menu' | 'ing'; recipeIng: string[]; onBack: () => void; onPick: (why: 'fel' | 'ingredient' | 'greu' | 'azi', ingId?: string) => void;
+  step: 'menu' | 'ing'; recipeIng: string[]; onBack: () => void; onPick: (why: Why, ingId?: string) => void;
 }) {
-  const t = useTheme();
   if (step === 'ing') {
     return (
       <View style={{ gap: 12 }}>
@@ -150,23 +165,13 @@ function DislikeWhy({ step, recipeIng, onBack, onPick }: {
       </View>
     );
   }
-  const Opt = ({ icon, title, hint, why }: { icon: React.ComponentProps<typeof Icon>['name']; title: string; hint: string; why: 'fel' | 'ingredient' | 'greu' | 'azi' }) => (
-    <Pressable onPress={() => onPick(why)} accessibilityRole="button"
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: t.card, borderWidth: 1, borderColor: t.border, opacity: pressed ? 0.7 : 1 })}>
-      <Icon name={icon} size={22} color={t.primary} />
-      <View style={{ flex: 1 }}>
-        <T style={{ fontWeight: '600' }}>{title}</T>
-        <T v="small">{hint}</T>
-      </View>
-    </Pressable>
-  );
   return (
     <View style={{ gap: 8 }}>
       <T v="h3">De ce nu-ți place?</T>
-      <Opt icon="close-circle-outline" title="Nu-mi place felul ăsta" hint="Nu-l mai pun deloc, sub niciun nume" why="fel" />
-      <Opt icon="nutrition-outline" title="Nu-mi place un ingredient" hint="Alegi care, și nu-l mai pun nicăieri" why="ingredient" />
-      <Opt icon="time-outline" title="E prea complicat" hint="Pun acum ceva mai simplu și rapid" why="greu" />
-      <Opt icon="calendar-outline" title="Doar nu acum" hint="Pun altceva, dar felul rămâne pentru altă dată" why="azi" />
+      <WhyRow icon="close-circle-outline" title="Nu-mi place felul ăsta" hint="Nu-l mai pun deloc, sub niciun nume" onPress={() => onPick('fel')} />
+      <WhyRow icon="nutrition-outline" title="Nu-mi place un ingredient" hint="Alegi care, și nu-l mai pun nicăieri" onPress={() => onPick('ingredient')} />
+      <WhyRow icon="time-outline" title="E prea complicat" hint="Pun acum ceva mai simplu și rapid" onPress={() => onPick('greu')} />
+      <WhyRow icon="calendar-outline" title="Doar nu acum" hint="Pun altceva, dar felul rămâne pentru altă dată" onPress={() => onPick('azi')} />
       <Btn title="Înapoi" variant="ghost" small onPress={onBack} />
     </View>
   );

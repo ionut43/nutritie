@@ -46,7 +46,7 @@ export default function Prices() {
                           onChange={(v) => setPrice(i.id, v / (STORE[store].index || 1))} />
                       )}
                       {custom && !real ? (
-                        <Pressable hitSlop={8} onPress={() => setPrice(i.id, undefined)}><Icon name="refresh" size={18} color={t.muted} /></Pressable>
+                        <Pressable hitSlop={8} onPress={() => setPrice(i.id, undefined)} accessibilityRole="button" accessibilityLabel={tr('Înapoi la prețul estimat')}><Icon name="refresh" size={18} color={t.muted} /></Pressable>
                       ) : <View style={{ width: 18 }} />}
                     </Row>
                   </View>
@@ -68,7 +68,7 @@ function PriceInput({ value, custom, onChange }: { value: number; custom: boolea
     <Row gap={4}>
       <TextInput
         value={txt} onChangeText={setTxt} keyboardType="decimal-pad" selectTextOnFocus
-        onEndEditing={() => { const v = parseFloat(txt.replace(',', '.')); if (Number.isFinite(v) && v >= 0 && v !== value) onChange(v); else setTxt(String(value)); }}
+        onBlur={() => { const v = parseFloat(txt.replace(',', '.')); if (Number.isFinite(v) && v >= 0 && v !== value) onChange(v); else setTxt(String(value)); }}
         style={{ width: 64, textAlign: 'right', fontSize: 16, fontWeight: '700', color: custom ? t.warn : t.text, borderBottomWidth: 1, borderColor: t.border, paddingVertical: 4 }}
       />
       <T v="small">lei</T>

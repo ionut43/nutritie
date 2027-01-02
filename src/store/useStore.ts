@@ -4,15 +4,15 @@ import { type SyncShadow, forgetPrivate, renameMemberId } from '../sync/docs';
 import { ING, setCustomIngredients } from '../data/ingredients';
 import { setLang, type Lang } from '../i18n/tr';
 import { currentId, RECIPE, RECIPES, setCustomRecipes } from '../data/recipes';
-import { clearNutritionCache , perServing } from '../logic/nutrition';
+import { clearNutritionCache, mergeRestrictions, recipeFits } from '../logic/nutrition';
 import { buildTaste, rejected, type Ratings } from '../logic/taste';
-import { addDays, fromISO, todayISO, toISO } from '../logic/dates';
+import { addDays, daysBetween, fromISO, todayISO, toISO } from '../logic/dates';
 import { addToPantry, consumeRecipe, uid } from '../logic/pantry';
 import {
   generatePlan, replaceSessionRecipe, replaceSingleMeal, SLOT_ORDER, setLabelSlots, withShopping, type PlanInput,
   trimPlanSlots,
   mealMacros, mealParts, sessionMeals, sidesLabel,
-  refitPlan, alternativesFor, dishFamily,
+  refitPlan, alternativesFor, dishFamily, presentMembers,
 } from '../logic/planner';
 import type {
   Cuisine,
@@ -111,8 +111,8 @@ interface State {
   setSyncBase: (b: Record<string, string>) => void;
   setSyncShadow: (s: SyncShadow) => void;
   setSyncStatus: (s: SyncStatus) => void;
-  /** aplică ce a venit de pe celelalte telefoane (fără să pornească refacerea planului) */
-  applyRemote: (patch: Partial<Pick<State, 'members' | 'plans' | 'pantry' | 'settings' | 'customRecipes' | 'customIngredients'>>) => void;
+  /** aplică ce a venit de pe celelalte telefoane (fără să pornească refacerea planului); la planurile combinate (`merged`) se reface lista */
+  applyRemote: (patch: Partial<Pick<State, 'members' | 'plans' | 'pantry' | 'settings' | 'customRecipes' | 'customIngredients'>>, merged?: string[]) => void;
   /** un membru primește alt id peste tot (profilul tău la intrarea în familie; un membru adăugat de mână care
    *  e de fapt cineva din familie cu telefonul lui); dacă există deja cineva cu id-ul nou, rămâne acela */
   renameMember: (from: string, to: string) => void;
@@ -238,6 +238,17 @@ const refOf = (p: WeekPlan, key: string) => {
 };
 export const eatenKey = (memberId: string, day: number, slot: Slot) => `${memberId}|${day}|${slot}`;
 
+/** planuri care dispar sau se refac: ce ai mâncat din ele rămâne în jurnal ca masă notată de tine, iar notele mesei nu trec pe alt fel */
+function detachPlans(old: WeekPlan[], s: { foodLog: FoodLogEntry[]; mealRatings: Record<string, 1 | -1> }): { foodLog: FoodLogEntry[]; mealRatings: Record<string, 1 | -1> } {
+  const gone = new Map(old.map((p) => [p.id, p]));
+  if (!gone.size) return { foodLog: s.foodLog, mealRatings: s.mealRatings };
+  const foodLog = s.foodLog.map((f) => {
+    const p = f.planId ? gone.get(f.planId) : undefined;
+    return p && f.mealKey ? { ...f, planId: undefined, mealKey: undefined, slot: f.mealKey.split('|')[2] as Slot, ref: f.ref ?? refOf(p, f.mealKey) } : f;
+  });
+  return { foodLog, mealRatings: Object.fromEntries(Object.entries(s.mealRatings).filter(([k]) => !gone.has(k.split('|')[0]))) };
+}
+
 function syncRegistry(recipes: Recipe[], ingredients: Ingredient[]) {
   setCustomIngredients(ingredients);
   setCustomRecipes(recipes);
@@ -248,6 +259,12 @@ const bumpSkip = (ratings: Ratings, id: string): Ratings => {
   const r = ratings[id] ?? { up: 0, down: 0, skip: 0 };
   return { ...ratings, [id]: { ...r, skip: r.skip + 1 } };
 };
+
+/** prețurile cele mai noi: cele luate de tine sau cele venite cu aplicația */
+function applyPrices(own?: LivePrices) {
+  const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt);
+  setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices);
+}
 
 /** datele pentru backup (fără stări temporare) */
 export function exportData() {
@@ -273,6 +290,30 @@ export const useStore = create<State>()(
           out[k] = end >= today ? withShopping(p, { pantry, prices, storePrices: sp }) : p;
         }
         return out;
+      };
+
+      /** o masă debifată: dacă între timp cineva a plecat din casă sau a trecut o alergie, se potrivește din nou ca restul planului */
+      const reopened = (planId: string, keys: string[]) => {
+        const s = get();
+        const ids = new Set(s.members.map((m) => m.id));
+        const open = new Set(keys.map((k) => k.split('|').slice(-2).join('|')));
+        const plan = s.plans[planId];
+        if (!plan) return;
+        const rs = mergeRestrictions(presentMembers(s.members, plan.household));
+        const stale = plan.meals.some((m) => open.has(`${m.day}|${m.slot}`) && (m.shares.some((x) => !x.memberId.startsWith('guest') && !ids.has(x.memberId))
+          || mealParts(m).some((x) => RECIPE[x.recipeId] && !recipeFits(RECIPE[x.recipeId], rs))));
+        if (stale) s.refitPlans();
+      };
+
+      /** ce s-a gătit singur la „am mâncat-o” (mic dejun, gustări), ca o apăsare greșită să se poată da înapoi cu tot cu cămara */
+      const autoCooked = new Map<string, { before: PantryItem[]; after: PantryItem[]; sessions: string[] }>();
+      const uncook = (planId: string, key: string) => {
+        const u = autoCooked.get(`${planId}#${key}`);
+        autoCooked.delete(`${planId}#${key}`);
+        const s = get(), p = s.plans[planId];
+        if (!u || !p || s.pantry !== u.after) return; // cămara s-a schimbat între timp: nu calc peste
+        const np = { ...p, sessions: p.sessions.map((x) => (u.sessions.includes(x.id) ? { ...x, done: false } : x)) };
+        set({ pantry: u.before, plans: refreshPlans({ ...s.plans, [planId]: np }, u.before, s.prices) });
       };
 
       return {
@@ -365,7 +406,15 @@ export const useStore = create<State>()(
         setSyncBase: (syncBase) => set(Object.keys(syncBase).length ? { syncBase } : { syncBase, syncShadow: {} }),
         setSyncShadow: (syncShadow) => set({ syncShadow }),
         setSyncStatus: (syncStatus) => set({ syncStatus }),
-        applyRemote: (patch) => {
+        applyRemote: (patch0, merged = []) => {
+          const patch: Partial<State> = { ...patch0 };
+          if (patch.plans) {
+            const s = get(), now = patch.plans;
+            Object.assign(patch, detachPlans(Object.values(s.plans).filter((p) => now[p.id]?.createdAt !== p.createdAt), s));
+            // doar planurile combinate aici: pe celelalte le-a socotit deja telefonul care le-a trimis (prețurile diferă de la unul la altul)
+            const mix = Object.fromEntries(merged.filter((id) => now[id]).map((id) => [id, now[id]]));
+            if (merged.length) patch.plans = { ...now, ...refreshPlans(mix, patch.pantry ?? s.pantry, s.prices) };
+          }
           set(patch);
           if (patch.customRecipes || patch.customIngredients) { const s = get(); syncRegistry(s.customRecipes, s.customIngredients); }
         },
@@ -374,13 +423,38 @@ export const useStore = create<State>()(
           if (!from || from === to || !s.members.some((m) => m.id === from)) return;
           const exists = s.members.some((m) => m.id === to);
           const slice = { members: exists ? s.members.filter((m) => m.id !== from) : s.members, plans: s.plans, foodLog: s.foodLog, weightLog: s.weightLog, mealRatings: s.mealRatings, activeMemberId: s.activeMemberId };
-          set(renameMemberId(slice, from, to));
+          const next = renameMemberId(slice, from, to);
+          // amândoi erau deja în plan: rămâne unul singur, cu o singură porție
+          const today = todayISO();
+          let twice = false;
+          next.plans = Object.fromEntries(Object.entries(next.plans).map(([k, p]) => {
+            const ids = p.household.memberIds;
+            if (new Set(ids).size === ids.length) return [k, p];
+            twice = true;
+            const day = daysBetween(p.startISO, today);
+            const one = <X extends { memberId: string }>(sh: X[], m: { day: number; slot: Slot }) => (
+              m.day >= day && !p.eaten.some((e) => e.endsWith(`|${m.day}|${m.slot}`))
+                ? sh.filter((x) => x.memberId !== to) // porția se socotește din nou mai jos, la refacere
+                : sh.filter((x, i) => sh.findIndex((y) => y.memberId === x.memberId) === i));
+            return [k, { ...p, household: { ...p.household, memberIds: [...new Set(ids)] },
+              meals: p.meals.map((m) => ({ ...m, shares: one(m.shares, m), sides: m.sides?.map((x) => ({ ...x, shares: one(x.shares, m) })) })) }];
+          }));
+          set(next);
+          if (twice) get().refitPlans();
         },
         markBackup: () => set({ lastBackupISO: new Date().toISOString() }),
         importData: (data) => {
           const d = (data as { app?: string; state?: Record<string, unknown> }) ?? {};
-          if (d.app !== 'nutritie' || !d.state || !Array.isArray(d.state.members)) return false;
-          const next = { ...initial, ...(d.state as Partial<typeof initial>), onboarded: true, family: get().family, syncBase: {}, syncShadow: {}, syncStatus: get().syncStatus };
+          if (d.app !== 'nutritie' || !d.state || !Array.isArray(d.state.members) || d.state.members.some((m) => !(m as Member | null)?.id)) return false;
+          try {
+          // blocarea cu amprentă ține de telefon, nu de date: pe un telefon fără amprentă te-ar încuia afară
+          const next = { ...initial, ...(d.state as Partial<typeof initial>), onboarded: true, lockEnabled: get().lockEnabled, family: get().family, syncBase: {}, syncShadow: {}, syncStatus: get().syncStatus };
+          // ești într-o familie: profilul din backup e al tău, deci ia id-ul pe care îl știe familia (altfel apari de două ori)
+          const mine = next.members.find((m) => m.isMain), here = get().members.find((m) => m.isMain);
+          if (next.family && mine && here && mine.id !== here.id) {
+            const { plans, foodLog, weightLog, mealRatings } = next;
+            Object.assign(next, renameMemberId({ members: next.members.filter((m) => m.id !== here.id), plans, foodLog, weightLog, mealRatings }, mine.id, here.id), { activeMemberId: here.id });
+          }
           // backup-uri din versiuni mai vechi: aceleași reparații ca la actualizare
           next.settings = { ...DEFAULT_SETTINGS, ...next.settings };
           if ((next.settings.theme as string) === 'caiet') next.settings.theme = 'email';
@@ -390,8 +464,10 @@ export const useStore = create<State>()(
           next.plans = Object.fromEntries(Object.entries(next.plans ?? {}).filter(([, p]) =>
             p.meals.every((m) => RECIPE[m.recipeId] || (next.customRecipes ?? []).some((c) => c.id === m.recipeId))));
           syncRegistry(next.customRecipes ?? [], next.customIngredients ?? []);
+          applyPrices(next.livePrices);
           set(next);
           return true;
+          } catch { return false; }
         },
 
         completeOnboarding: (members, settings, taste = {}) => {
@@ -510,14 +586,14 @@ export const useStore = create<State>()(
             // un singur plan activ pe zi: planurile care se suprapun cu noul plan sunt înlocuite
             const plans: Record<string, WeekPlan> = {};
             for (const [k, p] of Object.entries(s.plans)) {
-              const overlap = Math.abs(fromISO(p.startISO).getTime() - fromISO(startISO).getTime()) < 7 * 86400000;
+              const overlap = Math.abs(daysBetween(p.startISO, startISO)) < 7; // pe zile, nu pe ore: la ora de vară săptămâna are 167 de ore
               if (!overlap || p.startISO < startISO && p.shoppingDone) plans[k] = p;
             }
             // păstrează doar planurile ultimelor 8 săptămâni
             const cutoff = toISO(addDays(new Date(), -56));
             for (const k of Object.keys(plans)) if (plans[k].startISO < cutoff) delete plans[k];
             plans[plan.id] = plan;
-            return { plans };
+            return { plans, ...detachPlans(Object.values(s.plans).filter((p) => plans[p.id] !== p), s) };
           });
           return plan;
         },
@@ -530,8 +606,9 @@ export const useStore = create<State>()(
         }),
         deletePlan: (id) => set((s) => {
           const plans = { ...s.plans };
+          const old = plans[id];
           delete plans[id];
-          return { plans };
+          return { plans, ...(old ? detachPlans([old], s) : {}) };
         }),
         replaceSession: (planId, sessionId, recipeId) => set((s) => {
           const p = s.plans[planId];
@@ -594,7 +671,13 @@ export const useStore = create<State>()(
             pantry = addToPantry(pantry, it.ingId, it.packages * ING[it.ingId].pkg);
           }
           const remaining = p.shopping.filter((i) => !ingIds.includes(i.ingId) && i.packages > 0);
-          const np: WeekPlan = { ...p, shoppingDone: remaining.length === 0 ? true : p.shoppingDone };
+          // ce ai cumpărat iese din coș: dacă mai trebuie o dată, apare nebifat
+          const at = Date.now();
+          const np: WeekPlan = {
+            ...p, shoppingDone: remaining.length === 0 ? true : p.shoppingDone,
+            shopping: p.shopping.map((i) => (i.checked && ingIds.includes(i.ingId) ? { ...i, checked: undefined } : i)),
+            shopAt: { ...p.shopAt, ...Object.fromEntries(ingIds.map((x) => [x, at])) },
+          };
           const plans = refreshPlans({ ...s.plans, [planId]: np }, pantry, s.prices);
           const store = p.store ?? s.settings.mainStore ?? 'altul';
           const spend = paid && paid > 0
@@ -622,7 +705,7 @@ export const useStore = create<State>()(
             for (const m of p.meals.filter((x) => x.day === day && x.shares.some((sh) => sh.memberId === main.id))) {
               const key = eatenKey(main.id, m.day, m.slot);
               if (p.eaten.includes(key) || p.skipped?.includes(key)) continue;
-              if (s.foodLog.some((f) => f.dateISO === dateISO && f.slot === m.slot && !f.mealKey && ownedBy(main.id, main.id, f.memberId))) continue;
+              if (s.foodLog.some((f) => f.dateISO === dateISO && f.slot === m.slot && !f.mealKey && !f.extra && ownedBy(main.id, main.id, f.memberId))) continue;
               out.push({ planId: p.id, day: m.day, slot: m.slot, recipeId: m.recipeId });
             }
           }
@@ -645,6 +728,8 @@ export const useStore = create<State>()(
             plans: { ...s.plans, [planId]: { ...p, eaten: p.eaten.filter((k) => k !== key), skipped: [...new Set([...(p.skipped ?? []), key])] } },
             foodLog: s.foodLog.filter((f) => !(f.planId === planId && f.mealKey === key)),
           });
+          uncook(planId, key);
+          reopened(planId, [key]);
         },
         toggleEaten: (planId, day, slot, asTodo, override) => {
           const s = get();
@@ -660,15 +745,20 @@ export const useStore = create<State>()(
               plans: { ...s.plans, [planId]: { ...p, eaten: p.eaten.filter((k) => k !== key), skipped: asTodo ? p.skipped : [...new Set([...(p.skipped ?? []), key])] } },
               foodLog: s.foodLog.filter((f) => !(f.planId === planId && f.mealKey === key)),
             });
+            uncook(planId, key);
+            reopened(planId, [key]);
             return;
           }
           // o masă care se pregătește pe loc (mic dejun, gustare) se consideră pregătită când e mâncată
           // ce se pregătește pe loc (mic dejun, gustare, salata de lângă) se consideră pregătit când e mâncat
+          const r = RECIPE[meal.recipeId];
+          if (!r) return; // rețeta cuiva din familie n-a ajuns încă pe telefonul ăsta
+          const auto: string[] = [];
           for (const part of mealParts(meal)) {
             const ses = p.sessions.find((x) => x.id === part.sessionId);
-            if (ses && !ses.done && sessionMeals(p, ses.id).length === 1) get().cookSession(planId, ses.id);
+            if (ses && !ses.done && sessionMeals(p, ses.id).length === 1) { get().cookSession(planId, ses.id); auto.push(ses.id); }
           }
-          const r = RECIPE[meal.recipeId];
+          if (auto.length) autoCooked.set(`${planId}#${key}`, { before: s.pantry, after: get().pantry, sessions: auto });
           const mm = mealMacros(meal, main.id, override);
           const extra = sidesLabel(meal);
           const cur = get().plans[planId];
@@ -707,15 +797,18 @@ export const useStore = create<State>()(
         },
 
         addFood: (e) => set((s) => ({ foodLog: [...s.foodLog, { ...e, id: uid('f') }] })),
-        removeFood: (id) => set((s) => {
-          const f = s.foodLog.find((x) => x.id === id);
-          let plans = s.plans;
-          if (f?.planId && f.mealKey && plans[f.planId]) {
-            const p = plans[f.planId];
-            plans = { ...plans, [f.planId]: { ...p, eaten: p.eaten.filter((k) => k !== f.mealKey) } };
-          }
-          return { foodLog: s.foodLog.filter((x) => x.id !== id), plans };
-        }),
+        removeFood: (id) => {
+          const f = get().foodLog.find((x) => x.id === id);
+          set((s) => {
+            let plans = s.plans;
+            if (f?.planId && f.mealKey && plans[f.planId]) {
+              const p = plans[f.planId];
+              plans = { ...plans, [f.planId]: { ...p, eaten: p.eaten.filter((k) => k !== f.mealKey) } };
+            }
+            return { foodLog: s.foodLog.filter((x) => x.id !== id), plans };
+          });
+          if (f?.planId && f.mealKey) reopened(f.planId, [f.mealKey]);
+        },
         addWeight: (kg, dateISO = todayISO()) => set((s) => {
           const mid = activeId(s);
           const weightLog = [...s.weightLog.filter((w) => !(w.dateISO === dateISO && (w.memberId ?? mainId(s)) === mid)), { dateISO, kg, memberId: mid }]
@@ -726,13 +819,16 @@ export const useStore = create<State>()(
         }),
         removeWeight: (dateISO) => set((s) => {
           const mid = activeId(s);
-          return { weightLog: s.weightLog.filter((w) => !(w.dateISO === dateISO && (w.memberId ?? mainId(s)) === mid)) };
+          const weightLog = s.weightLog.filter((w) => !(w.dateISO === dateISO && (w.memberId ?? mainId(s)) === mid));
+          // caloriile se socotesc din ultima cântărire rămasă
+          const last = weightLog.filter((w) => (w.memberId ?? mainId(s)) === mid).sort((a, b) => a.dateISO.localeCompare(b.dateISO)).pop();
+          return { weightLog, members: last ? s.members.map((m) => (m.id === mid ? { ...m, weightKg: last.kg } : m)) : s.members };
         }),
         adjustKcal: (delta) => set((s) => {
           const mid = activeId(s);
           return { members: s.members.map((m) => (m.id === mid ? { ...m, kcalAdjust: m.kcalAdjust + delta } : m)) };
         }),
-        resetAll: () => { syncRegistry([], []); set({ ...initial }); },
+        resetAll: () => { syncRegistry([], []); set({ ...initial, lang: get().lang }); },
       };
     },
     {
@@ -776,9 +872,7 @@ export const useStore = create<State>()(
           return;
         }
         syncRegistry(state.customRecipes ?? [], state.customIngredients ?? []);
-        const own = state.livePrices;
-        const bundledNewer = !!BUNDLED_PRICES.fetchedAt && (!own || String(BUNDLED_PRICES.fetchedAt) > own.fetchedAt);
-        setLivePrices(bundledNewer ? BUNDLED_PRICES.prices as never : own?.prices);
+        applyPrices(state.livePrices);
         allowWrites();
         useStore.setState({ hydrated: true, loadError: undefined });
       },

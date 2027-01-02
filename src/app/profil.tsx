@@ -4,7 +4,7 @@ import { tr } from '../i18n/tr';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Platform, Pressable, View } from 'react-native';
-import { daysBetween, todayISO, toISO, addDays, fromISO, weekdayMon } from '../logic/dates';
+import { agoDays, daysBetween, todayISO, toISO, addDays, fromISO, weekdayMon } from '../logic/dates';
 import { fmtRon } from '../logic/format';
 import { STORE } from '../logic/stores';
 import { foodSpent } from '../logic/types';
@@ -23,7 +23,7 @@ export function ProfileScreen() {
   if (!main) return null;
   const monday = toISO(addDays(fromISO(todayISO()), -weekdayMon(new Date())));
   const spent = spend.filter((x) => x.dateISO >= monday).reduce((a, x) => a + foodSpent(x), 0);
-  const backupDays = lastBackupISO ? Math.max(0, daysBetween(lastBackupISO.slice(0, 10), todayISO())) : null;
+  const backupDays = lastBackupISO ? Math.max(0, daysBetween(toISO(new Date(lastBackupISO)), todayISO())) : null;
 
   return (
     <Screen>
@@ -65,7 +65,7 @@ export function ProfileScreen() {
       </Group>
 
       <Group title="Aplicația">
-        <LineRow icon="cloud-outline" title="Backup" value={backupDays === null ? 'niciodată' : `acum ${backupDays} zile`} valueColor={backupDays === null ? t.warn : undefined} onPress={() => router.push('/backup')} />
+        <LineRow icon="cloud-outline" title="Backup" value={backupDays === null ? 'niciodată' : agoDays(backupDays)} valueColor={backupDays === null ? t.warn : undefined} onPress={() => router.push('/backup')} />
         <LineRow icon="notifications-outline" title={Platform.OS === 'web' ? 'Siguranță' : 'Notificări și siguranță'} onPress={() => router.push('/notificari')} />
         <LineRow icon="add-circle-outline" title="Funcții în plus" onPress={() => router.push('/functii')} />
         <LineRow icon="chatbubble-outline" title="Ajutor și despre" onPress={() => router.push('/ajutor')} last />

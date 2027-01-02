@@ -809,7 +809,8 @@ export function buildOnce(input: PlanInput, costWeight: number): WeekPlan {
       const yesterday = meals.find((m) => m.day === d - 1 && m.slot === slot)?.recipeId;
       const sameDayOther = meals.find((m) => m.day === d && !MAIN_SLOTS.includes(m.slot))?.recipeId;
       const lockedQ = input.locked?.find((l) => l.day === d && l.slot === slot);
-      const r = (lockedQ && recipes.find((x) => x.id === lockedQ.recipeId))
+      const lockedR = lockedQ ? recipes.find((x) => x.id === lockedQ.recipeId) : undefined;
+      const r = (lockedR && recipeFits(lockedR, rs) && fastAllows(fastDays[d], lockedR) ? lockedR : undefined)
         || best(cands.filter((c) => c.id !== yesterday), slot, 'quick', [yesterday, sameDayOther])
         || best(cands, slot, 'quick', [yesterday, sameDayOther]);
       if (r && !rot.includes(r.id)) rot.push(r.id);
@@ -1362,7 +1363,8 @@ export function refitPlan(plan0: WeekPlan, input: PlanInput, fromDay: number): {
     if (!r) return false;
     return !!r.hidden || !recipeFits(r, rs) || input.disliked.includes(id) || !hasEquipment(r, input.settings.equipment) || days.some((d) => !fastAllows(plan.fastDays[d], r));
   };
-  const eaten = new Set(plan.eaten);
+  // bifele sunt „membru|zi|masă”; ce a mâncat oricine din casă nu se mai schimbă
+  const eaten = new Set(plan.eaten.map((k) => k.split('|').slice(-2).join('|')));
   const open = (m: PlannedMeal) => m.day >= fromDay && !eaten.has(mealKey(m.day, m.slot));
   let changed = 0;
   // 1. ciorba sau garnitura de lângă felul principal: o scot
@@ -1415,9 +1417,9 @@ export function refitPlan(plan0: WeekPlan, input: PlanInput, fromDay: number): {
     if (m) p = replaceSessionRecipe(p, m.sessionId, m.recipeId, input);
   }
   // n-am găsit nicio rețetă potrivită (dietă foarte strictă): îți spun, nu ascund
-  if (noAlt.size) {
-    const w = `Nu am găsit altă rețetă potrivită pentru: ${[...noAlt].join(', ')}. Schimb-o de mână sau adaugă o rețetă a ta.`;
-    if (!p.warnings.includes(w)) p = { ...p, warnings: [...p.warnings, w] };
-  }
+  const none = 'Nu am găsit altă rețetă potrivită';
+  const w = noAlt.size ? `${none} pentru: ${[...noAlt].join(', ')}. Schimb-o de mână sau adaugă o rețetă a ta.` : '';
+  // mesajul vechi dispare: altfel rămânea și după ce ai scos alergia, sau apărea de două ori
+  if (w ? !p.warnings.includes(w) : p.warnings.some((x) => x.startsWith(none))) p = { ...p, warnings: [...p.warnings.filter((x) => !x.startsWith(none)), ...(w ? [w] : [])] };
   return { plan: p, changed };
 }

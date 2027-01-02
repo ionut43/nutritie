@@ -1,7 +1,7 @@
 import { Alert } from '../i18n/Text';
 import { tr } from '../i18n/tr';
 import { Stack, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { MOMENT_LABEL, type Moment } from '../logic/recipeShare';
 import { friendly } from '../sync/family';
@@ -20,11 +20,14 @@ export default function Comunitate() {
   const [moment, setMoment] = useState<Moment | undefined>();
   const [me, setMe] = useState<string | undefined>();
 
-  const load = useCallback(async () => {
-    setErr(null);
-    try { setItems(await listPublic(q, moment)); } catch (e) { setErr(friendly(e)); setItems([]); }
+  useEffect(() => {
+    let old = false; // ai scris altceva între timp: răspunsul la căutarea veche nu mai contează
+    const h = setTimeout(async () => {
+      setErr(null);
+      try { const got = await listPublic(q, moment); if (!old) setItems(got); } catch (e) { if (!old) { setErr(friendly(e)); setItems([]); } }
+    }, 300);
+    return () => { old = true; clearTimeout(h); };
   }, [q, moment]);
-  useEffect(() => { const h = setTimeout(() => { void load(); }, 300); return () => clearTimeout(h); }, [load]);
   useEffect(() => { void myUserId().then(setMe); }, []);
 
   const report = (p: PublicRecipe) => {

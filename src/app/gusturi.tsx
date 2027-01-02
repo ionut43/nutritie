@@ -51,17 +51,20 @@ export default function TasteTest() {
   const fade = useRef(new Animated.Value(1)).current;
   const slide = useRef(new Animated.Value(0)).current;
   useEffect(() => { const k = cards.findIndex(({ c }) => !(person?.taste ?? {})[c.id]); setI(k < 0 ? cards.length : k); }, [who]);
+  const moving = useRef(false); // apăsat de două ori repede: o singură carte
   const answer = (a: TasteAnswer) => {
-    if (!person || !cards[i]) return;
+    if (!person || !cards[i] || moving.current) return;
+    moving.current = true;
     const card = cards[i].c;
-    a === 'da' ? success() : tick();
+    if (a === 'da') success(); else tick();
     upsertMember({ ...person, taste: { ...(person.taste ?? {}), [card.id]: a } });
     const dir = a === 'nu' ? -1 : a === 'da' ? 1 : 0;
     Animated.parallel([
       Animated.timing(fade, { toValue: 0, duration: 140, useNativeDriver: true }),
       Animated.timing(slide, { toValue: dir * 60, duration: 140, easing: Easing.in(Easing.quad), useNativeDriver: true }),
     ]).start(() => {
-      setI((x) => x + 1);
+      moving.current = false;
+      setI(i + 1);
       slide.setValue(-dir * 20);
       Animated.parallel([
         Animated.timing(fade, { toValue: 1, duration: 180, useNativeDriver: true }),
@@ -121,7 +124,7 @@ export default function TasteTest() {
             <View style={{ gap: 6 }}>
               <Row style={{ justifyContent: 'space-between' }}>
                 <T v="small">{i + 1} din {cards.length}</T>
-                {i > 0 && <Pressable onPress={() => { tick(); setI(i - 1); }} hitSlop={10}><T v="small" color={t.primary}>Înapoi</T></Pressable>}
+                {i > 0 && <Pressable accessibilityRole="button" onPress={() => { tick(); setI(i - 1); }} hitSlop={10}><T v="small" color={t.primary}>Înapoi</T></Pressable>}
               </Row>
               <View style={{ height: 6, borderRadius: 3, backgroundColor: t.arcTrack, overflow: 'hidden' }}>
                 <View style={{ width: `${Math.round((i / cards.length) * 100)}%`, height: 6, backgroundColor: t.primary, borderRadius: 3 }} />
@@ -138,7 +141,7 @@ export default function TasteTest() {
               <Choice label="Rar" hint="din când în când" icon="time-outline" color={t.text} bg={t.chip} onPress={() => answer('rar')} />
               <Choice label="Da" hint="îmi place" icon="heart" color={t.onPrimary} bg={t.primary} onPress={() => answer('da')} />
             </Row>
-            <Pressable onPress={() => router.replace(first ? '/alege' : '/')} hitSlop={10} style={{ alignSelf: 'center', padding: 8 }}>
+            <Pressable accessibilityRole="button" onPress={() => router.replace(first ? '/alege' : '/')} hitSlop={10} style={{ alignSelf: 'center', padding: 8 }}>
               <T v="small" color={t.muted}>{first ? 'Sar peste, fac testul mai târziu' : 'Termin mai târziu'}</T>
             </Pressable>
           </>

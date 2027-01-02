@@ -86,7 +86,7 @@ function NewWeek({ defaultStart, onCancel }: { defaultStart: string; onCancel?: 
         pathname: '/bucatarii', params: { start, ids: hh.memberIds.join(','), guests: String(guests), fast: applyFasting ? '1' : '0' },
       })} />
       <Btn title="Fă-l tu, fără întrebări" variant="secondary" onPress={() => { generate(start, hh, undefined, undefined, settings.lastWeekCuisines ? { cuisines: settings.lastWeekCuisines } : undefined); onCancel?.(); }} />
-      <Pressable onPress={() => setMore(!more)} hitSlop={8}>
+      <Pressable accessibilityRole="button" onPress={() => setMore(!more)} hitSlop={8}>
         <Row gap={6}>
           <Icon name={more ? 'chevron-up' : 'chevron-down'} color={t.muted} size={16} />
           <T v="small">Începe {start === today ? 'de azi' : `de ${DAY_NAMES[weekdayMon(fromISO(start))].toLowerCase()}`}{members.length > 1 ? `, pentru ${hh.memberIds.length} persoane` : ''}{guests ? ` și ${guests} musafiri` : ''}</T>
@@ -112,7 +112,7 @@ function NewWeek({ defaultStart, onCancel }: { defaultStart: string; onCancel?: 
           {settings.fasting !== 'niciunul' && (
             <ToggleRow title="Respectă postul" desc={fastDays ? `${fastDays} zile de post în perioada asta.` : 'Nicio zi de post în perioada asta.'} value={applyFasting} onChange={setApplyFasting} />
           )}
-          <Pressable onPress={() => router.push('/setari')}><T v="small" color={t.primary} style={{ fontWeight: '700' }}>Zilele de gătit, mesele pe zi și bugetul se schimbă din Setări</T></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/setari')}><T v="small" color={t.primary} style={{ fontWeight: '700' }}>Zilele de gătit, mesele pe zi și bugetul se schimbă din Setări</T></Pressable>
         </View>
       )}
       {onCancel && <Btn title="Înapoi la săptămâna curentă" variant="ghost" small onPress={onCancel} />}
@@ -219,13 +219,13 @@ function WeekView({ plan, onNew }: { plan: WeekPlan; onNew: () => void }) {
           <Btn title="Plan nou" variant="secondary" style={{ flex: 1 }} onPress={onNew} />
         </Row>
         <Row style={{ justifyContent: 'center', gap: 22, marginTop: 6 }}>
-          <Pressable hitSlop={8} onPress={() => Alert.alert('Alte mâncăruri?', lockedList.length
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => Alert.alert('Alte mâncăruri?', lockedList.length
             ? `Păstrez bucătăriile și cele ${lockedList.length} mese fixate cu lacătul, restul se schimbă. Lista de cumpărături se reface.`
             : 'Păstrez bucătăriile alese și schimb mâncărurile. Ca să păstrezi o masă, atinge-o și pune lacătul. Lista de cumpărături se reface.', [
             { text: 'Nu', style: 'cancel' },
             { text: 'Da', onPress: () => generate(plan.startISO, plan.household, undefined, plan.store, { wanted: plan.wanted, cuisines: plan.cuisines, locked: lockedList }) },
           ])}><T v="small" color={t.primary} style={{ fontWeight: '700' }}>Alte mâncăruri</T></Pressable>
-          <Pressable hitSlop={8} onPress={() => Alert.alert('Ștergi planul?', '', [
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => Alert.alert('Ștergi planul?', '', [
             { text: 'Nu', style: 'cancel' }, { text: 'Șterge', style: 'destructive', onPress: () => deletePlan(plan.id) },
           ])}><T v="small" color={t.muted} style={{ fontWeight: '700' }}>Șterge planul</T></Pressable>
         </Row>

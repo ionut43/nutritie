@@ -6,14 +6,14 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ING } from '../data/ingredients';
 import { RECIPE } from '../data/recipes';
 import { hasPicture } from '../logic/picture';
-import { addDays, DAY_NAMES, DAY_SHORT, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
+import { addDays, DAY_NAMES, DAY_SHORT, fromISO, toISO, weekdayMon } from '../logic/dates';
 import { computeTargets, exerciseKcal } from '../logic/energy';
 import { fastInfo } from '../logic/fasting';
 import { fmtRon, nf } from '../logic/format';
 import { daysLeft } from '../logic/pantry';
 import { mealLabel, mealMacros, sessionMeals, sidesLabel, SLOT_ORDER } from '../logic/planner';
 import { Toast } from '../ui/Toast';
-import type { FoodLogEntry, Member, PlannedMeal, Slot, WeekPlan } from '../logic/types';
+import { foodSpent, type FoodLogEntry, type Member, type PlannedMeal, type Slot, type WeekPlan } from '../logic/types';
 import { eatenKey, ownedBy, planForDate, useActiveMember, useFeature, useStore } from '../store/useStore';
 import { Btn, DISPLAY, DISPLAY_X, Divider, FoodImage, Icon, Row, T, useTheme } from '../ui/kit';
 import { MealSheet } from '../ui/MealSheet';
@@ -22,6 +22,7 @@ import { LineRow, PageTitle } from '../ui/table';
 import { AboutYou } from '../ui/AboutYou';
 import { WeightSection } from '../ui/Weight';
 import { success, tick } from '../ui/haptics';
+import { useToday } from '../ui/useToday';
 
 export function loggingStreak(dates: string[], today: string): number {
   const set = new Set(dates);
@@ -63,9 +64,12 @@ function You() {
     toastTimer.current = setTimeout(() => setToast(null), 4000);
   };
 
-  const today = todayISO();
+  const today = useToday();
   // ziua pe care o privești: azi, sau o zi trecută (săgețile de sus sau săptămâna de jos)
-  const [sel, setSel] = useState(today);
+  // „azi” nu se ține ca dată: după miezul nopții trece singur pe ziua nouă
+  const [other, setOther] = useState<string | null>(null);
+  const sel = other ?? today;
+  const setSel = (iso: string) => setOther(iso === today ? null : iso);
   const isToday = sel === today;
   const yesterdayISO = toISO(addDays(fromISO(today), -1));
   const myLog = useMemo(() => foodLog.filter((f) => ownedBy(main?.id, mainMemberId, f.memberId)), [foodLog, main?.id, mainMemberId]);
@@ -105,7 +109,7 @@ function You() {
   const cookToday = plan ? plan.sessions.filter((s) => s.day === day && !s.done && !s.nocook && sessionMeals(plan, s.id).length > 1) : [];
   const expiring = pantry.filter((p) => daysLeft(p, today) <= 2 && !ING[p.ingId]?.staple);
   const monday = toISO(addDays(fromISO(today), -weekdayMon(now)));
-  const spentWeek = spend.filter((x) => x.dateISO >= monday).reduce((a, x) => a + x.amount, 0);
+  const spentWeek = spend.filter((x) => x.dateISO >= monday).reduce((a, x) => a + foodSpent(x), 0);
 
   const check = (r: Extract<DayRow, { kind: 'plan' }>) => {
     if (!plan) return;
@@ -114,7 +118,7 @@ function You() {
     // „n-am mâncat-o” rămâne în fereastra mesei
     toggleEaten(plan.id, r.meal.day, r.meal.slot, was);
     const name = RECIPE[r.meal.recipeId]?.name ?? 'Masa';
-    if (was) { tick(); say(`Am scos ${name.toLowerCase()} din ce ai mâncat azi.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot)); }
+    if (was) { tick(); say(isToday ? `Am scos ${name.toLowerCase()} din ce ai mâncat azi.` : `Am scos ${name.toLowerCase()} din ziua asta.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot)); }
     else { success(); say(`Notat: ${name.toLowerCase()}.`, () => toggleEaten(plan.id, r.meal.day, r.meal.slot, r.state === 'todo')); }
   };
 
@@ -125,9 +129,9 @@ function You() {
         <PageTitle title="Doar pentru tine" sub="Familia nu vede nimic din pagina asta." onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{ gap: 10 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={10} accessibilityLabel={tr("Ziua de dinainte")} style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="chevron-back" size={20} /></Pressable>
-            <Pressable onPress={() => setSel(today)}><T v="h3">{isToday ? 'Azi' : sel === yesterdayISO ? 'Ieri' : `${DAY_NAMES[weekdayMon(selDate)]}, ${selDate.getDate()} ${MONTHS[selDate.getMonth()]}`}</T></Pressable>
-            <Pressable disabled={isToday} onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={10} accessibilityLabel={tr("Ziua următoare")} style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end', opacity: isToday ? 0.2 : 1 }}><Icon name="chevron-forward" size={20} /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setSel(toISO(addDays(selDate, -1)))} hitSlop={10} accessibilityLabel={tr("Ziua de dinainte")} style={{ width: 44, height: 44, justifyContent: 'center' }}><Icon name="chevron-back" size={20} /></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setSel(today)}><T v="h3">{isToday ? 'Azi' : sel === yesterdayISO ? 'Ieri' : `${DAY_NAMES[weekdayMon(selDate)]}, ${selDate.getDate()} ${MONTHS[selDate.getMonth()]}`}</T></Pressable>
+            <Pressable accessibilityRole="button" disabled={isToday} onPress={() => setSel(toISO(addDays(selDate, 1)))} hitSlop={10} accessibilityLabel={tr("Ziua următoare")} style={{ width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end', opacity: isToday ? 0.2 : 1 }}><Icon name="chevron-forward" size={20} /></Pressable>
           </Row>
           <Row style={{ alignItems: 'baseline', justifyContent: 'space-between' }}>
             <T v="hero">{eatenKcal.toLocaleString('ro-RO')} <T v="h2">kcal</T></T>
@@ -308,7 +312,7 @@ function DayNumbers({ main, log, spent, budget, onBudget, expiring, onPantry }: 
           </Pressable>
         )}
         <Divider />
-        <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ gap: 8 }}>
+        <Pressable onPress={() => { tick(); setOpen(!open); }} accessibilityRole="button" aria-expanded={open} style={{ gap: 8 }}>
           <Row style={{ justifyContent: 'space-between' }}>
             <T v="small">Ținta ta: <T v="small" color={t.text} style={{ fontWeight: '700' }}>{tg.kcal.toLocaleString('ro-RO')} kcal</T>, arzi {tg.tdee.toLocaleString('ro-RO')}</T>
             <Row gap={4}>
@@ -445,7 +449,7 @@ function NextChip({ label }: { label: string }) {
 function EatButton({ onPress }: { onPress: () => void }) {
   const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: false }} accessibilityLabel={tr("Am mâncat-o")}
+    <Pressable onPress={onPress} accessibilityRole="checkbox" aria-checked={false} accessibilityLabel={tr("Am mâncat-o")}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 46, borderRadius: 23,
         backgroundColor: t.primary, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
       <Icon name="checkmark-circle" size={22} color={t.onPrimary} />
@@ -466,7 +470,7 @@ function ExtraCard({ entry, onRemove }: { entry: FoodLogEntry; onRemove: () => v
         <T numberOfLines={1} style={{ fontFamily: DISPLAY, fontSize: 16 }}>{entry.label}</T>
         <T v="small">{entry.approx ? '≈ ' : ''}{Math.round(entry.kcal).toLocaleString('ro-RO')} kcal, {entry.extra ? 'pe lângă masa din plan' : 'adăugată de tine'}</T>
       </View>
-      <Pressable onPress={onRemove} hitSlop={10} accessibilityLabel={tr("Șterge")} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable accessibilityRole="button" onPress={onRemove} hitSlop={10} accessibilityLabel={tr("Șterge")} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="close" color={t.muted} size={20} />
       </Pressable>
     </View>
@@ -490,7 +494,7 @@ function CheckDot({ done, active, onPress, label }: { done: boolean; active: boo
     }
   }, [done]);
   return (
-    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={tr(label)}
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="checkbox" aria-checked={done} accessibilityLabel={tr(label)}
       style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', width: 40, height: 40, borderRadius: 20, borderWidth: 3, borderColor: t.accent,
         opacity: ring.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.7, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.9] }) }] }} />

@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Animated, Modal, PanResponder, Pressable, ScrollView, Share, View } from 'react-native';
 import { AISLE_LABEL, AISLE_ORDER, ING } from '../data/ingredients';
-import { addDays, fmtDate, fromISO, todayISO, toISO, weekdayMon } from '../logic/dates';
+import { addDays, fmtDate, fromISO, toISO, weekdayMon } from '../logic/dates';
 import { fmtPackage, fmtQty, fmtRon } from '../logic/format';
 import BUNDLED0 from '../data/prices_live.json';
 import { compareStores, priceAt, priceSource, splitCost, STORE, type StoreId, type StorePrices } from '../logic/stores';
@@ -15,6 +15,7 @@ import { Btn, Card, Chip, DISPLAY, Empty, Icon, NumberField, Pill, Row, Screen, 
 import { success, tick } from './haptics';
 import { LivePricesCard } from './LivePricesCard';
 import { LineRow } from './table';
+import { useToday } from './useToday';
 
 /** zona prețurilor venite cu aplicația */
 const BUNDLED = BUNDLED0 as { area?: { name: string } };
@@ -24,7 +25,7 @@ export function ShoppingView({ header }: { header: React.ReactNode }) {
   const router = useRouter();
   const { plans, toggleShopItem, buyItems, addPantry, settings, prices, storePrices, setPlanStore, spend, toggleBasic, livePrices } = useStore();
   const [detail, setDetail] = useState<ShoppingItem | null>(null);
-  const today = todayISO();
+  const today = useToday();
   const active = Object.values(plans)
     .filter((p) => toISO(addDays(fromISO(p.startISO), 6)) >= today)
     .sort((a, b) => a.startISO.localeCompare(b.startISO));
@@ -121,7 +122,7 @@ export function ShoppingView({ header }: { header: React.ReactNode }) {
           </>
         )}
         {cheapest && cheapest.store !== store && cheapest.cost < total - 5 && checked.length === 0 && (
-          <Pressable onPress={() => setPlanStore(plan.id, cheapest.store)} hitSlop={6}>
+          <Pressable accessibilityRole="button" onPress={() => setPlanStore(plan.id, cheapest.store)} hitSlop={6}>
             <T v="small" color={t.text} style={{ fontSize: 15, lineHeight: 20 }}>La {STORE[cheapest.store].name} ar ieși {fmtRon(cheapest.cost)}. <T v="small" color={t.primary} style={{ fontSize: 15, fontWeight: '700' }}>Mută lista acolo</T></T>
           </Pressable>
         )}
@@ -258,7 +259,7 @@ function SwipeRow({ s, price, guess, big, onToggle, onDetail }: { s: ShoppingIte
         <T numberOfLines={2} color={s.checked ? t.muted : t.text} style={{ fontSize: big ? 23 : 19, lineHeight: big ? 28 : 24, fontWeight: '600', textDecorationLine: s.checked ? 'line-through' : 'none' }}>{i.name}</T>
         <T color={t.muted} numberOfLines={2} style={{ fontSize: big ? 19 : 16, lineHeight: big ? 24 : 21 }}>{fmtPackage(s.ingId, s.packages)}{s.fromPantryG > 0 ? `, ai deja ${fmtQty(s.ingId, s.fromPantryG)}` : ''}</T>
       </Pressable>
-      <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityLabel={tr(i.name)} accessibilityState={{ checked: s.checked }}
+      <Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityLabel={tr(i.name)} aria-checked={s.checked}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 14 }}>
         <T style={{ fontFamily: DISPLAY, fontSize: big ? 20 : 18, fontVariant: ['tabular-nums'] }}>{guess ? '~' : ''}{fmtRon(price)}</T>
         <View style={{ width: dot, height: dot, borderRadius: dot / 2, borderWidth: 2.5, borderColor: s.checked ? t.primary : t.muted, backgroundColor: s.checked ? t.primary : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
@@ -318,7 +319,7 @@ function StorePicker({ visible, onClose, options, current, onPick, onManage }: {
         {options.map((o) => {
           const on = o.store === current;
           return (
-            <Pressable key={o.store} onPress={() => onPick(o.store)} accessibilityRole="radio" accessibilityState={{ selected: on }}
+            <Pressable key={o.store} onPress={() => onPick(o.store)} accessibilityRole="radio" aria-checked={on}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, borderBottomWidth: 1, borderBottomColor: t.border }}>
               <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: on ? 7 : 2, borderColor: on ? t.primary : t.muted }} />
               <View style={{ flex: 1 }}>

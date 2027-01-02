@@ -59,10 +59,10 @@ export default function RecipeDetail() {
         <View style={{ zIndex: 1 }}>
           <Cloth style={{ paddingTop: Math.max(insets.top, 14) + 6, paddingBottom: 30 }}>
             <Row style={{ justifyContent: 'space-between', paddingHorizontal: 16 }}>
-              <IconBtn icon="chevron-back" tone="card" onPress={() => router.back()} />
+              <IconBtn icon="chevron-back" label="Înapoi" tone="card" onPress={() => router.back()} />
               <Row>
-                {r.custom && <IconBtn icon="create" tone="card" onPress={() => router.push({ pathname: '/reteta-noua', params: { id: r.id } })} />}
-                <IconBtn icon={isLiked ? 'heart' : 'heart-outline'} tone="card" color={isLiked ? t.primary : undefined} onPress={() => toggleLike(r.id)} />
+                {r.custom && <IconBtn icon="create" label="Schimbă rețeta" tone="card" onPress={() => router.push({ pathname: '/reteta-noua', params: { id: r.id } })} />}
+                <IconBtn icon={isLiked ? 'heart' : 'heart-outline'} label={isLiked ? 'Nu mai e preferată' : 'Îmi place'} tone="card" color={isLiked ? t.primary : undefined} onPress={() => toggleLike(r.id)} />
               </Row>
             </Row>
             <View style={{ alignSelf: 'center' }}><Dish recipe={r} size={dish} /></View>
@@ -98,7 +98,7 @@ export default function RecipeDetail() {
 
           {conflict && <Notice tone="danger" icon="warning" text="Rețeta nu respectă dieta, alergiile sau ce nu mănâncă cineva din casă. Nu apare în planuri." />}
 
-          <Segmented options={[{ label: 'Ingrediente', value: 'ing' }, { label: `Cum se face (${r.steps.length} pași)`, value: 'pasi' }]} value={tab} onChange={setTab} />
+          <Segmented options={[{ label: 'Ingrediente', value: 'ing' }, { label: r.steps.length === 1 ? 'Cum se face (1 pas)' : `Cum se face (${r.steps.length} pași)`, value: 'pasi' }]} value={tab} onChange={setTab} />
 
           {tab === 'ing' && (
           <View style={{ gap: 10 }}>
@@ -149,7 +149,7 @@ export default function RecipeDetail() {
             <T v="small">Fibre {ps.fib.toFixed(1).replace('.', ',')} g, zaharuri {ps.sug.toFixed(1).replace('.', ',')} g, sare {ps.salt.toFixed(1).replace('.', ',')} g. Din USDA FoodData Central.</T>
           </Section>
 
-          <Pressable onPress={() => toggleDislike(r.id)}>
+          <Pressable accessibilityRole="button" onPress={() => toggleDislike(r.id)}>
             <Row gap={8} style={{ justifyContent: 'center', padding: 10 }}>
               <Icon name="thumbs-down" size={16} color={disliked.includes(r.id) ? t.danger : t.muted} />
               <T v="small" color={disliked.includes(r.id) ? t.danger : t.muted} style={{ fontWeight: '700' }}>

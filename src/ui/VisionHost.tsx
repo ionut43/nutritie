@@ -66,7 +66,7 @@ export function VisionHost() {
       const f = pageFile();
       if (f.exists) f.delete();
       f.create();
-      f.write(clipPageHtml(ortJs));
+      f.writeSync(clipPageHtml(ortJs)); // pagina se deschide imediat după: trebuie să fie scrisă toată
       setUri(f.uri);
     } catch (e) {
       for (const r of [...pending.values()]) fail(r.id, new Error(`Nu pot pregăti recunoașterea: ${e instanceof Error ? e.message : String(e)}`));
